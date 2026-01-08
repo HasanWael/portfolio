@@ -9,8 +9,8 @@ export default function Footer() {
     };
 
     const socialLinks = [
-        { name: "GitHub", url: "https://github.com", icon: <Github className="w-5 h-5" /> },
-        { name: "LinkedIn", url: "https://linkedin.com", icon: <Linkedin className="w-5 h-5" /> },
+        { name: "GitHub", url: "https://github.com/HasanWael", icon: <Github className="w-5 h-5" /> },
+        { name: "LinkedIn", url: "https://www.linkedin.com/in/hassan-kamel-948198225/", icon: <Linkedin className="w-5 h-5" /> },
     ];
 
     return (

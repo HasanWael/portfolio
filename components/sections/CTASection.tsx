@@ -6,7 +6,7 @@ import { Copy, Check, Mail, Github, Linkedin, Twitter } from "lucide-react";
 
 export default function CTASection() {
     const [copied, setCopied] = useState(false);
-    const email = "hasan@example.com"; // Replace with actual email if known, using placeholder for now
+    const email = "hasan.w.mustafa@gmail.com";
 
     const handleCopyEmail = () => {
         navigator.clipboard.writeText(email);
@@ -15,9 +15,8 @@ export default function CTASection() {
     };
 
     const socialLinks = [
-        { name: "GitHub", icon: <Github className="w-5 h-5" />, url: "https://github.com" },
-        { name: "LinkedIn", icon: <Linkedin className="w-5 h-5" />, url: "https://linkedin.com" },
-        // Add more if needed
+        { name: "GitHub", icon: <Github className="w-5 h-5" />, url: "https://github.com/HasanWael" },
+        { name: "LinkedIn", icon: <Linkedin className="w-5 h-5" />, url: "https://www.linkedin.com/in/hassan-kamel-948198225/" },
     ];
 
     return (
@@ -47,26 +46,55 @@ export default function CTASection() {
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                        {/* Copy Email Button */}
-                        <div className="relative">
-                            <motion.button
+                        {/* Email Split Button */}
+                        <div className="relative z-10">
+                            <motion.div
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
-                                onClick={handleCopyEmail}
-                                className="flex items-center gap-3 bg-near-black text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-accent transition-colors duration-300 shadow-lg hover:shadow-xl"
+                                className="shiny-cta flex bg-accent text-white rounded-full transition-all duration-200 !overflow-visible group shadow-lg hover:shadow-xl"
                             >
-                                {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
-                                {copied ? "Email Copied!" : "Copy Email"}
-                            </motion.button>
+                                {/* Mail Action (Primary) */}
+                                <a
+                                    href={`mailto:${email}`}
+                                    className="flex items-center gap-3 px-8 py-4 hover:bg-accent-hover transition-colors font-semibold text-lg rounded-l-full"
+                                    aria-label="Send Email"
+                                >
+                                    <Mail className="w-5 h-5" />
+                                    Send Email
+                                </a>
 
-                            {/* Floating Email Address Helper (Optional, or just tooltip) */}
+                                {/* Divider */}
+                                <div className="py-4">
+                                    <div className="w-[1px] h-full bg-white/20" />
+                                </div>
+
+                                {/* Copy Email Action (Secondary) */}
+                                <div className="relative">
+                                    <button
+                                        onClick={handleCopyEmail}
+                                        className="cursor-pointer flex items-center justify-center px-6 h-full hover:bg-accent-hover transition-colors peer rounded-r-full"
+                                        aria-label="Copy Email Address"
+                                    >
+                                        {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+                                    </button>
+
+                                    {/* Tooltip */}
+                                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-near-black text-white pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50">
+                                        {copied ? "Copied!" : "Copy email"}
+                                        {/* Arrow */}
+                                        <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-near-black" />
+                                    </span>
+                                </div>
+                            </motion.div>
+
+                            {/* Helper Text (Only shows when copied) */}
                             <AnimatePresence>
                                 {copied && (
                                     <motion.div
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="absolute left-1/2 -translate-x-1/2 -bottom-10 text-sm text-accent font-medium whitespace-nowrap"
+                                        className="absolute left-1/2 -translate-x-1/2 -bottom-10 text-sm text-gray-500 font-medium whitespace-nowrap bg-white px-3 py-1 rounded-full shadow-sm border border-gray-100"
                                     >
                                         {email}
                                     </motion.div>

@@ -114,13 +114,7 @@ export default function ScrollIndicator() {
                             }
                         >
                             {section.name}
-                            {/* Arrow - pointing left on mobile, right on desktop */}
-                            <span
-                                className={`absolute top-1/2 -translate-y-1/2 border-4 border-transparent
-                                    -left-1 md:-left-auto md:-right-1
-                                    ${isDarkTheme ? "border-r-white md:border-r-transparent md:border-l-white" : "border-r-near-black md:border-r-transparent md:border-l-near-black"}`
-                                }
-                            />
+
                         </span>
 
                         {/* Diamond shape (inactive) */}
