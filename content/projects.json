@@ -1,0 +1,157 @@
+[
+    {
+        "id": "project-1",
+        "slug": "l7ale7-tracker",
+        "title": "L7ale7 Tracker",
+        "shortDescription": "A comprehensive personal finance tracker with AI-powered insights.",
+        "techStack": [
+            "Flutter",
+            "Firebase",
+            "Dart",
+            "Riverpod"
+        ],
+        "thumbnail": "/images/projects/project-1-thumb.jpg",
+        "featured": true,
+        "overview": "A beautifully designed personal finance application that helps users track expenses, set budgets, and gain insights into their spending habits through AI-powered analysis.",
+        "role": "Lead Developer",
+        "responsibilities": [
+            "Designed the app architecture using Riverpod state management",
+            "Implemented custom UI components and animations",
+            "Integrated Firebase for authentication and real-time data sync",
+            "Built AI-powered chatbot for financial insights"
+        ],
+        "challenges": [
+            {
+                "title": "Real-time Budget Calculations",
+                "description": "Needed to calculate and display dynamic budget metrics without lag.",
+                "solution": "Implemented efficient state management with Riverpod and optimized database queries."
+            }
+        ],
+        "outcomes": [
+            "4.8 star rating on app stores",
+            "10,000+ active users"
+        ],
+        "screenshots": [],
+        "github": "https://github.com",
+        "live": "#"
+    },
+    {
+        "id": "project-2",
+        "slug": "ecommerce-app",
+        "title": "E-Commerce Platform",
+        "shortDescription": "A full-featured e-commerce mobile app with seamless checkout.",
+        "techStack": [
+            "React Native",
+            "TypeScript",
+            "Node.js",
+            "Stripe"
+        ],
+        "thumbnail": "/images/projects/project-2-thumb.jpg",
+        "featured": true,
+        "overview": "A modern e-commerce application with product browsing, cart management, and secure payment processing.",
+        "role": "Full Stack Developer",
+        "responsibilities": [
+            "Built the frontend with React Native",
+            "Developed RESTful API endpoints",
+            "Integrated Stripe payment gateway"
+        ],
+        "challenges": [
+            {
+                "title": "Payment Integration",
+                "description": "Ensuring secure and seamless payment flow.",
+                "solution": "Implemented Stripe with proper error handling and retry logic."
+            }
+        ],
+        "outcomes": [
+            "Processed $50,000+ in transactions",
+            "99.9% uptime"
+        ],
+        "screenshots": [],
+        "github": "https://github.com",
+        "live": "#"
+    },
+    {
+        "id": "project-3",
+        "slug": "task-manager",
+        "title": "Task Flow",
+        "shortDescription": "A minimalist task management app with smart reminders.",
+        "techStack": [
+            "Flutter",
+            "BLoC",
+            "SQLite"
+        ],
+        "thumbnail": "/images/projects/project-3-thumb.jpg",
+        "featured": true,
+        "overview": "A clean, minimal task management app focused on productivity and user experience.",
+        "role": "Solo Developer",
+        "responsibilities": [
+            "Designed and built the entire application",
+            "Implemented local data persistence",
+            "Created custom animations"
+        ],
+        "challenges": [],
+        "outcomes": [
+            "Featured on Flutter Gems",
+            "5,000+ downloads"
+        ],
+        "screenshots": [],
+        "github": "https://github.com",
+        "live": "#"
+    },
+    {
+        "id": "project-4",
+        "slug": "weather-app",
+        "title": "Weather Forecast",
+        "shortDescription": "Beautiful weather app with animated backgrounds and 7-day forecasts.",
+        "techStack": [
+            "Flutter",
+            "REST API",
+            "Lottie"
+        ],
+        "thumbnail": "/images/projects/project-4-thumb.jpg",
+        "featured": false,
+        "overview": "A visually stunning weather application with dynamic backgrounds that change based on weather conditions.",
+        "role": "Mobile Developer",
+        "responsibilities": [
+            "Integrated OpenWeather API",
+            "Created animated weather backgrounds",
+            "Implemented location-based forecasting"
+        ],
+        "challenges": [],
+        "outcomes": [
+            "Smooth 60fps animations",
+            "Accurate 7-day forecasts"
+        ],
+        "screenshots": [],
+        "github": "https://github.com",
+        "live": "#"
+    },
+    {
+        "id": "project-5",
+        "slug": "fitness-tracker",
+        "title": "FitPro",
+        "shortDescription": "Fitness tracking app with workout plans and progress analytics.",
+        "techStack": [
+            "Flutter",
+            "Firebase",
+            "Health Kit"
+        ],
+        "thumbnail": "/images/projects/project-5-thumb.jpg",
+        "featured": false,
+        "overview": "A comprehensive fitness application that tracks workouts, monitors health metrics, and provides personalized training plans.",
+        "role": "Lead Developer",
+        "responsibilities": [
+            "Integrated with Health Kit APIs",
+            "Built custom charts for progress tracking",
+            "Designed workout plan algorithms"
+        ],
+        "challenges": [],
+        "outcomes": [
+            "Helped users achieve fitness goals",
+            "Integrated with Apple Health"
+        ],
+        "screenshots": [],
+        "github": "https://github.com",
+        "live": "#"
+    }
+]
