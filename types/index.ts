@@ -29,18 +29,18 @@ export interface SkillsData {
   categories: SkillCategory[];
 }
 
+export interface CaseStudyLinks {
+  live?: string;
+  figma?: string;
+}
+
 export interface CaseStudy {
   id: string;
-  slug: string;
   title: string;
-  summary: string;
+  subtitle: string;
+  description: string;
   thumbnail: string;
-  problem: string;
-  process: string[];
-  solution: string;
-  outcome: string;
-  beforeImage: string;
-  afterImage: string;
+  links: CaseStudyLinks;
 }
 
 export interface Section {

@@ -21,22 +21,59 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio | Flutter Developer & UI/UX Engineer",
+  metadataBase: new URL("https://your-portfolio-domain.com"), // TODO: Update with actual domain
+  title: {
+    default: "Hasan | Flutter Developer & UI/UX Engineer",
+    template: "%s | Hasan",
+  },
   description:
-    "Personal portfolio showcasing Flutter development, UI/UX design thinking, and engineering taste. Built for clarity, performance, and impact.",
+    "Portfolio of Hasan, a Flutter Developer and UI/UX Engineer specializing in high-performance mobile apps and intuitive design systems.",
   keywords: [
     "Flutter Developer",
     "UI/UX Engineer",
-    "Mobile Development",
-    "Web Development",
+    "Mobile App Development",
+    "React Native",
+    "Web Design",
     "Portfolio",
+    "Hasan",
   ],
-  authors: [{ name: "Portfolio Owner" }],
+  authors: [{ name: "Hasan" }],
+  creator: "Hasan",
   openGraph: {
-    title: "Portfolio | Flutter Developer & UI/UX Engineer",
-    description:
-      "Personal portfolio showcasing Flutter development, UI/UX design thinking, and engineering taste.",
     type: "website",
+    locale: "en_US",
+    url: "https://your-portfolio-domain.com",
+    title: "Hasan | Flutter Developer & UI/UX Engineer",
+    description:
+      "Crafting high-performance mobile experiences and pixel-perfect interfaces.",
+    siteName: "Hasan Portfolio",
+    images: [
+      {
+        url: "/og-image.png", // Ensure this exists in public/
+        width: 1200,
+        height: 630,
+        alt: "Hasan Portfolio Showcase",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hasan | Flutter Developer & UI/UX Engineer",
+    description:
+      "Specializing in Flutter development and UI/UX design. Check out my latest projects.",
+    images: ["/og-image.png"],
+    creator: "@yourhandle", // Update if available
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 
