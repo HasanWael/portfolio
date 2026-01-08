@@ -1,0 +1,151 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { motion } from "framer-motion";
+
+interface Section {
+    id: string;
+    name: string;
+}
+
+const sections: Section[] = [
+    { id: "hero", name: "Hero" },
+    { id: "projects", name: "Projects" },
+    { id: "skills", name: "Skills" },
+    { id: "case-studies", name: "Case Studies" },
+    { id: "cta", name: "Contact" },
+    { id: "footer", name: "Footer" },
+];
+
+export default function ScrollIndicator() {
+    const [activeSection, setActiveSection] = useState<string>("hero");
+
+    const handleScroll = useCallback(() => {
+        const scrollPosition = window.scrollY + window.innerHeight / 2;
+
+        for (const section of sections) {
+            const element = document.getElementById(section.id);
+            if (element) {
+                const { offsetTop, offsetHeight } = element;
+                if (
+                    scrollPosition >= offsetTop &&
+                    scrollPosition < offsetTop + offsetHeight
+                ) {
+                    setActiveSection(section.id);
+                    break;
+                }
+            }
+        }
+    }, []);
+
+    useEffect(() => {
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll(); // Initial check
+
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, [handleScroll]);
+
+    const [visibleTooltip, setVisibleTooltip] = useState<string | null>(null);
+
+    useEffect(() => {
+        setVisibleTooltip(activeSection);
+        const timer = setTimeout(() => {
+            setVisibleTooltip(null);
+        }, 2000);
+
+        return () => clearTimeout(timer);
+    }, [activeSection]);
+
+    const scrollToSection = (sectionId: string) => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+            element.scrollIntoView({ behavior: "smooth" });
+        }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent, sectionId: string) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            scrollToSection(sectionId);
+        }
+    };
+
+    const darkSections = ["footer"];
+    const isDarkTheme = darkSections.includes(activeSection);
+
+    return (
+        <nav
+            aria-label="Section navigation"
+            className="fixed right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-4 md:right-8"
+        >
+            {sections.map((section) => {
+                const isActive = activeSection === section.id;
+                const isTooltipVisible = visibleTooltip === section.id;
+
+                return (
+                    <button
+                        key={section.id}
+                        onClick={() => scrollToSection(section.id)}
+                        onKeyDown={(e) => handleKeyDown(e, section.id)}
+                        aria-label={`Navigate to ${section.name}`}
+                        aria-current={isActive ? "true" : undefined}
+                        className="group relative w-4 h-4 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
+                    >
+                        {/* Tooltip */}
+                        <span
+                            className={`absolute right-full mr-4 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium rounded-md pointer-events-none transition-all duration-300 whitespace-nowrap shadow-lg
+                                ${isTooltipVisible
+                                    ? "opacity-100 translate-x-0"
+                                    : "opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+                                }
+                                ${isDarkTheme
+                                    ? "bg-white text-near-black"
+                                    : "bg-near-black text-white"
+                                }`
+                            }
+                        >
+                            {section.name}
+                            {/* Arrow pointing right */}
+                            <span
+                                className={`absolute top-1/2 -translate-y-1/2 -right-1 border-4 border-transparent 
+                                    ${isDarkTheme ? "border-l-white" : "border-l-near-black"}`
+                                }
+                            />
+                        </span>
+
+                        {/* Diamond shape (inactive) */}
+                        <motion.div
+                            className="absolute w-2.5 h-2.5 bg-accent"
+                            initial={false}
+                            animate={{
+                                rotate: isActive ? 0 : 45,
+                                scale: isActive ? 0 : 1,
+                                opacity: isActive ? 0 : 1,
+                            }}
+                            transition={{
+                                duration: 0.3,
+                                ease: [0.4, 0, 0.2, 1],
+                            }}
+                        />
+
+                        {/* Square outline (active) */}
+                        <motion.div
+                            className="absolute w-3 h-3 border-2 border-accent bg-transparent"
+                            initial={false}
+                            animate={{
+                                scale: isActive ? 1 : 0,
+                                opacity: isActive ? 1 : 0,
+                            }}
+                            transition={{
+                                duration: 0.3,
+                                ease: [0.4, 0, 0.2, 1],
+                            }}
+                        />
+                    </button>
+                );
+            })}
+        </nav>
+    );
+}
