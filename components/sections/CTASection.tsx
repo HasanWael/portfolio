@@ -51,7 +51,7 @@ export default function CTASection() {
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
-                                className="shiny-cta flex bg-accent text-white rounded-full transition-all duration-200 !overflow-visible group shadow-lg hover:shadow-xl"
+                                className="flex bg-accent text-white rounded-full transition-all duration-200 group shadow-lg hover:shadow-xl"
                             >
                                 {/* Mail Action (Primary) */}
                                 <a
