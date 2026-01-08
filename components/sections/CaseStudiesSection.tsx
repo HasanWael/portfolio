@@ -76,30 +76,27 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3 mt-auto">
-                    {study.links.live && (
-                        <a
-                            href={study.links.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-near-black text-white rounded-lg text-sm font-semibold hover:bg-accent transition-colors duration-300"
-                        >
-                            <ExternalLink className="w-4 h-4" />
-                            Live Website
-                        </a>
-                    )}
-
                     {study.links.figma && (
                         <a
                             href={study.links.figma}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border ${study.links.live
-                                    ? "bg-white text-near-black border-gray-200 hover:border-gray-400"
-                                    : "bg-near-black text-white hover:bg-accent border-transparent"
-                                }`}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-near-black text-white hover:bg-accent border-transparent"
                         >
                             <Figma className="w-4 h-4" />
                             View Figma
+                        </a>
+                    )}
+
+                    {study.links.live && (
+                        <a
+                            href={study.links.live}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-white text-near-black border-gray-200 hover:border-gray-400"
+                        >
+                            <ExternalLink className="w-4 h-4" />
+                            Live Website
                         </a>
                     )}
                 </div>

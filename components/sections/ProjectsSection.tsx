@@ -49,7 +49,10 @@ export default function ProjectsSection() {
                     transition={{ duration: 0.6 }}
                     className="mb-16"
                 >
-                    <h2 className="text-section-title font-semibold text-near-black text-center">
+                    <h2
+                        className="text-section-title font-bold text-near-black text-center mb-4"
+                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                    >
                         Featured Projects
                     </h2>
                     <p className="text-body text-gray-600 mt-4 text-center">

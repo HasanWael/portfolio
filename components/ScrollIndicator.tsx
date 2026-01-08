@@ -13,7 +13,7 @@ const sections: Section[] = [
     { id: "projects", name: "Projects" },
     { id: "skills", name: "Skills" },
     { id: "case-studies", name: "Case Studies" },
-    { id: "cta", name: "Contact" },
+    { id: "contact", name: "Contact" },
     { id: "footer", name: "Footer" },
 ];
 
@@ -21,6 +21,12 @@ export default function ScrollIndicator() {
     const [activeSection, setActiveSection] = useState<string>("hero");
 
     const handleScroll = useCallback(() => {
+        // Special check for bottom of page to force activate footer
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
+            setActiveSection("footer");
+            return;
+        }
+
         const scrollPosition = window.scrollY + window.innerHeight / 2;
 
         for (const section of sections) {
@@ -72,7 +78,7 @@ export default function ScrollIndicator() {
         }
     };
 
-    const darkSections = ["footer"];
+    const darkSections: string[] = []; // Removed "footer" as per user request to keep tooltips black
     const isDarkTheme = darkSections.includes(activeSection);
 
     return (

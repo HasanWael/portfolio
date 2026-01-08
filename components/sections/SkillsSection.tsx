@@ -102,7 +102,10 @@ export default function SkillsSection() {
                     transition={{ duration: 0.6 }}
                     className="mb-16 text-center"
                 >
-                    <h2 className="text-section-title font-semibold text-near-black text-center">
+                    <h2
+                        className="text-section-title font-bold text-near-black text-center mb-4"
+                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                    >
                         Skills & Tools
                     </h2>
                     <p className="text-body text-gray-600 mt-4 text-center max-w-2xl mx-auto">
