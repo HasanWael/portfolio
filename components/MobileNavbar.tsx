@@ -1,0 +1,194 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import {
+    Menu,
+    Home,
+    Briefcase,
+    Sparkles,
+    LayoutGrid,
+    AtSign,
+} from "lucide-react";
+
+/* Navigation Items with Icons */
+const navItems = [
+    { name: "Home", href: "#hero", icon: Home },
+    { name: "Projects", href: "#projects", icon: Briefcase },
+    { name: "Skills", href: "#skills", icon: Sparkles },
+    { name: "Case Studies", href: "#case-studies", icon: LayoutGrid },
+    { name: "Contact", href: "#contact", icon: AtSign },
+];
+
+interface MobileNavbarProps {
+    onOpenChange?: (isOpen: boolean) => void;
+}
+
+export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const navRef = useRef<HTMLDivElement>(null);
+
+    // Notify parent when open state changes
+    useEffect(() => {
+        onOpenChange?.(isOpen);
+    }, [isOpen, onOpenChange]);
+
+    // Handle click outside to close
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                isOpen &&
+                navRef.current &&
+                !navRef.current.contains(event.target as Node)
+            ) {
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [isOpen]);
+
+    // Prevent body scroll when nav is open
+    useEffect(() => {
+        if (isOpen) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "";
+        }
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [isOpen]);
+
+    const scrollToSection = (
+        e: React.MouseEvent<HTMLAnchorElement>,
+        href: string
+    ) => {
+        e.preventDefault();
+        const element = document.querySelector(href);
+        if (element) {
+            element.scrollIntoView({ behavior: "smooth" });
+        }
+        setIsOpen(false);
+    };
+
+    return (
+        <div className="md:hidden">
+            {/* Floating Burger Button */}
+            <AnimatePresence>
+                {!isOpen && (
+                    <motion.button
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                        onClick={() => setIsOpen(true)}
+                        className="fixed top-6 right-6 z-50 w-12 h-12 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center cursor-pointer hover:shadow-lg transition-shadow"
+                        aria-label="Open navigation menu"
+                    >
+                        <Menu className="w-5 h-5 text-near-black" strokeWidth={2.5} />
+                    </motion.button>
+                )}
+            </AnimatePresence>
+
+            {/* Backdrop */}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40"
+                        aria-hidden="true"
+                    />
+                )}
+            </AnimatePresence>
+
+            {/* Slide-in Navbar - Floating Pill Design */}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.nav
+                        ref={navRef}
+                        initial={{ x: "100%" }}
+                        animate={{ x: 0 }}
+                        exit={{ x: "100%" }}
+                        transition={{
+                            type: "spring",
+                            damping: 25,
+                            stiffness: 300,
+                        }}
+                        className="fixed top-6 right-4 bottom-6 w-[140px] bg-white/95 backdrop-blur-md border border-gray-200 rounded-4xl shadow-xl z-50 flex flex-col py-6 px-4"
+                        aria-label="Mobile navigation"
+                    >
+                        {/* Avatar Section */}
+                        <Link
+                            href="#hero"
+                            onClick={(e) => scrollToSection(e, "#hero")}
+                            className="flex flex-col items-center gap-2 group"
+                        >
+                            <div className="relative w-14 h-14 rounded-full overflow-hidden border border-gray-200">
+                                <Image
+                                    src="/avatar.png"
+                                    alt="Hasan avatar"
+                                    fill
+                                    className="object-cover"
+                                    sizes="56px"
+                                />
+                            </div>
+                            <span className="text-xs text-gray-600 text-center leading-tight group-hover:text-near-black transition-colors">
+                                Glad you&apos;re
+                                <br />
+                                here
+                            </span>
+                        </Link>
+
+                        {/* Spacer after avatar */}
+                        <div className="h-10" />
+
+                        {/* Navigation Links */}
+                        <ul className="flex flex-col items-center gap-6 flex-1">
+                            {navItems.map((link) => {
+                                const IconComponent = link.icon;
+                                return (
+                                    <li key={link.name}>
+                                        <Link
+                                            href={link.href}
+                                            onClick={(e) =>
+                                                scrollToSection(e, link.href)
+                                            }
+                                            className="flex flex-col items-center gap-1 text-gray-600 hover:text-accent transition-colors duration-200 group"
+                                        >
+                                            <IconComponent
+                                                className="w-6 h-6"
+                                                strokeWidth={1.5}
+                                            />
+                                            <span className="text-xs font-medium">
+                                                {link.name}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+
+                        {/* Spacer before logo */}
+                        <div className="h-8" />
+
+                        {/* HSN. Logo */}
+                        <div className="text-center">
+                            <span className="text-sm font-serif text-gray-400 tracking-wider opacity-60">
+                                HSN.
+                            </span>
+                        </div>
+                    </motion.nav>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}

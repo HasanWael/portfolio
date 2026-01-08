@@ -30,7 +30,7 @@ export default function Navbar() {
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.2 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-50"
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden md:block"
         >
             <div className="flex items-center gap-8 bg-white/90 backdrop-blur-md border border-gray-200 rounded-full px-6 py-3 shadow-md whitespace-nowrap min-w-max">
                 {/* Logo & Avatar Section */}

@@ -1,5 +1,6 @@
 import ScrollIndicator from "@/components/ScrollIndicator";
 import Navbar from "@/components/Navbar";
+import MobileNavbar from "@/components/MobileNavbar";
 import HeroSection from "@/components/sections/HeroSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import SkillsSection from "@/components/sections/SkillsSection";
@@ -11,6 +12,7 @@ export default function Home() {
   return (
     <>
       <Navbar />
+      <MobileNavbar />
       <ScrollIndicator />
       <div className="min-h-screen">
         {/* Hero Section */}
