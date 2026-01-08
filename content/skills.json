@@ -1,0 +1,67 @@
+{
+    "categories": [
+        {
+            "name": "Mobile App Development",
+            "skills": [
+                {
+                    "name": "Flutter",
+                    "icon": "flutter"
+                },
+                {
+                    "name": "Dart",
+                    "icon": "dart"
+                },
+                {
+                    "name": "Firebase",
+                    "icon": "firebase"
+                },
+                {
+                    "name": "Git",
+                    "icon": "git"
+                },
+                {
+                    "name": "GitHub",
+                    "icon": "github"
+                }
+            ]
+        },
+        {
+            "name": "Back-End Development",
+            "skills": [
+                {
+                    "name": "Java",
+                    "icon": "java"
+                },
+                {
+                    "name": "Python",
+                    "icon": "python"
+                },
+                {
+                    "name": "MySQL",
+                    "icon": "mysql"
+                },
+                {
+                    "name": "ERD Modeling",
+                    "icon": "database"
+                }
+            ]
+        },
+        {
+            "name": "UI/UX Design",
+            "skills": [
+                {
+                    "name": "Figma",
+                    "icon": "figma"
+                },
+                {
+                    "name": "Stitch",
+                    "icon": "stitch"
+                },
+                {
+                    "name": "Behance",
+                    "icon": "behance"
+                }
+            ]
+        }
+    ]
+}
