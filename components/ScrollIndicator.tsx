@@ -84,7 +84,7 @@ export default function ScrollIndicator() {
     return (
         <nav
             aria-label="Section navigation"
-            className="fixed right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-4 md:right-8"
+            className="fixed left-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-4 md:left-auto md:right-8"
         >
             {sections.map((section) => {
                 const isActive = activeSection === section.id;
@@ -99,12 +99,13 @@ export default function ScrollIndicator() {
                         aria-current={isActive ? "true" : undefined}
                         className="group relative w-4 h-4 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
                     >
-                        {/* Tooltip */}
+                        {/* Tooltip - left side on mobile, right side on desktop */}
                         <span
-                            className={`absolute right-full mr-4 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium rounded-md pointer-events-none transition-all duration-300 whitespace-nowrap shadow-lg
+                            className={`absolute top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium rounded-md pointer-events-none transition-all duration-300 whitespace-nowrap shadow-lg
+                                left-full ml-4 md:left-auto md:right-full md:ml-0 md:mr-4
                                 ${isTooltipVisible
                                     ? "opacity-100 translate-x-0"
-                                    : "opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+                                    : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 md:translate-x-2 md:group-hover:translate-x-0"
                                 }
                                 ${isDarkTheme
                                     ? "bg-white text-near-black"
@@ -113,10 +114,11 @@ export default function ScrollIndicator() {
                             }
                         >
                             {section.name}
-                            {/* Arrow pointing right */}
+                            {/* Arrow - pointing left on mobile, right on desktop */}
                             <span
-                                className={`absolute top-1/2 -translate-y-1/2 -right-1 border-4 border-transparent 
-                                    ${isDarkTheme ? "border-l-white" : "border-l-near-black"}`
+                                className={`absolute top-1/2 -translate-y-1/2 border-4 border-transparent
+                                    -left-1 md:-left-auto md:-right-1
+                                    ${isDarkTheme ? "border-r-white md:border-r-transparent md:border-l-white" : "border-r-near-black md:border-r-transparent md:border-l-near-black"}`
                                 }
                             />
                         </span>
