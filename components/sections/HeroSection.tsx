@@ -13,13 +13,13 @@ export default function HeroSection() {
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#f0f0f0_1px,transparent_1px),linear-gradient(to_bottom,#f0f0f0_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-30" />
 
             <div className="container mx-auto px-section-x py-section-y relative z-10">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-20">
+                <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-0">
                     {/* Left Content */}
                     <motion.div
                         initial={{ opacity: 0, x: -40 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1], delay: 0.4 }}
-                        className="flex-1 max-w-xl"
+                        className="flex-1 w-full lg:w-1/2 flex flex-col justify-center"
                     >
                         {/* Logo */}
                         <motion.div
@@ -36,23 +36,14 @@ export default function HeroSection() {
 
                         {/* Headline */}
                         <h1 className="text-hero font-bold text-near-black leading-tight mb-6">
-                            Hi, my
+                            Welcome
                             <br />
-                            name is{" "}
-                            <span className="relative">
-                                Hasan
-                                <motion.span
-                                    initial={{ scaleX: 0 }}
-                                    animate={{ scaleX: 1 }}
-                                    transition={{ duration: 0.6, delay: 1 }}
-                                    className="absolute -bottom-2 left-0 w-full h-3 bg-accent/20 -z-10 origin-left"
-                                />
-                            </span>
-                            .
+                            I&apos;m Hasan
+                            <span className="text-accent">.</span>
                         </h1>
 
                         {/* Role Descriptor */}
-                        <p className="text-body text-gray-600 leading-relaxed mb-8">
+                        <p className="text-body text-gray-600 leading-relaxed mb-8 max-w-lg">
                             I&apos;m a{" "}
                             <span className="font-semibold text-near-black">
                                 Flutter Developer & UI/UX Engineer
@@ -75,7 +66,7 @@ export default function HeroSection() {
                                 View My Work
                             </a>
                             <a
-                                href="#cta"
+                                href="#contact"
                                 className="border-2 border-near-black text-near-black hover:bg-near-black hover:text-white px-8 py-4 rounded-lg font-semibold transition-all duration-200"
                             >
                                 Get in Touch
@@ -88,7 +79,7 @@ export default function HeroSection() {
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1], delay: 0.6 }}
-                        className="flex-1 flex justify-center lg:justify-end lg:pr-48"
+                        className="flex-1 w-full lg:w-1/2 flex justify-center items-center"
                     >
                         <div className="relative">
                             {/* Background accent shape */}

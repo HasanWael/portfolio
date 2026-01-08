@@ -4,12 +4,13 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 
-const navLinks = [
-    { name: "work", href: "#projects" },
-    { name: "case studies", href: "#case-studies" },
+/* Navigation Items */
+const navItems = [
+    { name: "home", href: "#hero" }, // or "/"
+    { name: "projects", href: "#projects" },
     { name: "skills", href: "#skills" },
-    { name: "about", href: "#about" },
-    { name: "contact", href: "#cta" },
+    { name: "case studies", href: "#case-studies" },
+    { name: "contact", href: "#contact" },
 ];
 
 export default function Navbar() {
@@ -57,16 +58,16 @@ export default function Navbar() {
 
                 {/* Navigation Links */}
                 <ul className="flex items-center gap-6">
-                    {navLinks.map((link) => (
+                    {navItems.map((link) => (
                         <li key={link.name}>
-                            <a
+                            <Link
                                 href={link.href}
                                 onClick={(e) => scrollToSection(e, link.href)}
                                 className="text-sm text-gray-600 hover:text-accent transition-colors duration-200 relative group"
                             >
                                 {link.name}
                                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all duration-200 group-hover:w-full" />
-                            </a>
+                            </Link>
                         </li>
                     ))}
                 </ul>

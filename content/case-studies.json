@@ -1,38 +1,43 @@
 [
     {
-        "id": "case-study-1",
-        "slug": "case-study-1",
-        "title": "Redesigning the Onboarding Flow",
-        "summary": "How I improved user activation by 35% through intentional UX design.",
-        "thumbnail": "/images/case-studies/case-study-1-thumb.jpg",
-        "problem": "Users were dropping off during the onboarding process due to too many steps and unclear instructions.",
-        "process": [
-            "Conducted user interviews to identify pain points",
-            "Created low-fidelity wireframes",
-            "Tested with 10 users and iterated",
-            "Delivered high-fidelity mockups"
-        ],
-        "solution": "Reduced onboarding to 3 steps with clear progress indicators and contextual help.",
-        "outcome": "User activation increased by 35% within the first month.",
-        "beforeImage": "/images/case-studies/case-study-1-before.jpg",
-        "afterImage": "/images/case-studies/case-study-1-after.jpg"
+        "id": "alsafwa",
+        "title": "Al Safwa – Constructions",
+        "subtitle": "Mobile and Desktop UI/UX Design",
+        "description": "Designed a full mobile and desktop website interface for a construction company using Figma, emphasizing clear navigation, strong visual hierarchy, and a modern corporate aesthetic.",
+        "thumbnail": "/images/alsafwa-thumb.png",
+        "links": {
+            "live": "https://alsafwa-construcion.vercel.app/",
+            "figma": "https://www.figma.com/design/RC2Ave5MFdivimcysuM4ev/Al-Safwa-Constructor?node-id=266-308&t=O31crFkGrE9zksxV-1"
+        }
     },
     {
-        "id": "case-study-2",
-        "slug": "case-study-2",
-        "title": "Building a Design System from Scratch",
-        "summary": "Creating consistency across a growing product with a scalable design system.",
-        "thumbnail": "/images/case-studies/case-study-2-thumb.jpg",
-        "problem": "Inconsistent UI patterns were causing confusion and slowing down development.",
-        "process": [
-            "Audited existing components",
-            "Defined design tokens and principles",
-            "Built reusable component library",
-            "Documented usage guidelines"
-        ],
-        "solution": "A comprehensive design system with 50+ components and detailed documentation.",
-        "outcome": "Reduced design-to-development handoff time by 50%.",
-        "beforeImage": "/images/case-studies/case-study-2-before.jpg",
-        "afterImage": "/images/case-studies/case-study-2-after.jpg"
+        "id": "kanba",
+        "title": "Kanba – Furniture",
+        "subtitle": "Multi-page UI/UX Website Design",
+        "description": "Designed a modern multi-page furniture website using Figma, focusing on clean layout, typography, and responsive component structure.",
+        "thumbnail": "/images/kanba-thumb.png",
+        "links": {
+            "figma": "https://www.figma.com/design/q2ZLXXyv5YPcqZaOjTDATh/Furniture-Website?node-id=22-2&t=ORzFAN9ruKx7xAOZ-1"
+        }
+    },
+    {
+        "id": "nueshub",
+        "title": "NuesHub",
+        "subtitle": "Newsletter Website with Dashboard & Analytics",
+        "description": "Created a complete newsletter platform UI including onboarding, content management, and analytics dashboards, focusing on clean layouts and data-driven design with a unique user and admin UX.",
+        "thumbnail": "/images/nueshub-thumb.png",
+        "links": {
+            "figma": "https://www.figma.com/design/2zGVveam5iCQKUYAXFu5lm/NuesHub?node-id=91-1872&t=rzuxH0BP7NLexwn6-1"
+        }
+    },
+    {
+        "id": "hotbox",
+        "title": "HotBox",
+        "subtitle": "UI/UX Mobile App Design",
+        "description": "Built a mobile UI for a pizza delivery app in Figma, with user-friendly flows for ordering pizza.",
+        "thumbnail": "/images/hotbox-thumb.png",
+        "links": {
+            "figma": "https://www.figma.com/design/2rbI0j1BwHOyG9KBdLgMC1/HotBox-Pizza-App?node-id=0-1&t=wzJxIZnss9gQ8av0-1"
+        }
     }
 ]

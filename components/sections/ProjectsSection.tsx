@@ -100,9 +100,9 @@ export default function ProjectsSection() {
                                 onClick={nextSlide}
                                 disabled={!canGoNext}
                                 aria-label="Next projects"
-                                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 ${canGoNext
-                                    ? "bg-accent text-white hover:bg-accent-hover"
-                                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${canGoNext
+                                    ? "border-accent text-accent hover:bg-accent hover:text-white"
+                                    : "border-gray-300 text-gray-300 cursor-not-allowed"
                                     }`}
                             >
                                 <ChevronRight className="w-5 h-5" />
@@ -163,7 +163,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="group"
+            className="group flex flex-col h-full"
         >
             <div className="bg-white rounded-2xl p-6 h-full flex flex-col border border-gray-100 transition-all duration-300 hover:border-accent/30 hover:shadow-xl hover:-translate-y-2">
                 {/* Project Title */}
@@ -212,34 +212,21 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                     </div>
                 </div>
 
-                {/* Project Links */}
-                <div className="flex items-center gap-4 pt-2 border-t border-gray-100">
-                    <a
-                        href="#"
-                        className="flex items-center gap-2 text-sm text-gray-600 hover:text-accent transition-colors duration-200 group/link"
-                    >
-                        <Github className="w-4 h-4" />
-                        <span>Github</span>
-                        <motion.span
-                            initial={{ x: 0 }}
-                            whileHover={{ x: 2 }}
-                            className="opacity-0 group-hover/link:opacity-100 transition-opacity"
-                        >
-                            →
-                        </motion.span>
-                    </a>
+                {/* Project Links - Updated Style */}
+                <div className="flex flex-wrap items-center gap-3 mt-auto pt-4 border-t border-gray-100">
                     <a
                         href={`/projects/${project.slug}`}
-                        className="flex items-center gap-2 text-sm text-gray-600 hover:text-accent transition-colors duration-200 group/link"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-near-black text-white rounded-lg text-sm font-semibold hover:bg-accent transition-colors duration-300 flex-1 justify-center"
                     >
                         <ExternalLink className="w-4 h-4" />
-                        <span>View</span>
-                        <motion.span
-                            initial={{ x: 0 }}
-                            className="opacity-0 group-hover/link:opacity-100 transition-opacity"
-                        >
-                            →
-                        </motion.span>
+                        View Details
+                    </a>
+                    <a
+                        href="#"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-white text-near-black border-gray-200 hover:border-gray-400 flex-1 justify-center"
+                    >
+                        <Github className="w-4 h-4" />
+                        Github
                     </a>
                 </div>
             </div>
