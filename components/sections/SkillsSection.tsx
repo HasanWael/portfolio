@@ -91,7 +91,7 @@ export default function SkillsSection() {
     return (
         <section
             id="skills"
-            className="section-snap flex items-center bg-white min-h-screen py-20"
+            className="section-snap flex items-center bg-background min-h-screen py-20"
         >
             <div className="container mx-auto px-section-x">
                 {/* Section Header */}
@@ -103,12 +103,12 @@ export default function SkillsSection() {
                     className="mb-16 text-center"
                 >
                     <h2
-                        className="text-section-title font-bold text-near-black text-center mb-4"
+                        className="text-section-title font-bold text-foreground text-center mb-4"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                     >
                         Skills & Tools
                     </h2>
-                    <p className="text-body text-gray-600 mt-4 text-center max-w-2xl mx-auto">
+                    <p className="text-body text-text-secondary mt-4 text-center max-w-2xl mx-auto">
                         Technologies and tools I use to bring ideas to life
                     </p>
                 </motion.div>
@@ -124,7 +124,7 @@ export default function SkillsSection() {
                             transition={{ duration: 0.5, delay: categoryIndex * 0.1 }}
                         >
                             {/* Category Title */}
-                            <h3 className="text-xl font-semibold text-near-black mb-8 flex items-center gap-3">
+                            <h3 className="text-xl font-semibold text-foreground mb-8 flex items-center gap-3">
                                 <span className="w-8 h-1 bg-accent rounded-full" />
                                 {category.name}
                             </h3>
@@ -171,7 +171,7 @@ function SkillCard({ skill, index }: SkillCardProps) {
             className="group relative"
         >
             <div
-                className="bg-gray-50 hover:bg-gray-100 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 border border-gray-100 hover:border-gray-200 hover:shadow-lg cursor-pointer min-h-[140px]"
+                className="bg-surface hover:bg-surface-elevated rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 border border-border hover:border-accent/50 hover:shadow-lg cursor-pointer min-h-[140px]"
                 style={{
                     ["--hover-color" as string]: hoverColor,
                 }}
@@ -180,7 +180,7 @@ function SkillCard({ skill, index }: SkillCardProps) {
                 <motion.div
                     whileHover={{ rotate: [0, -10, 10, 0] }}
                     transition={{ duration: 0.4 }}
-                    className={isImageIcon ? "" : "text-gray-600 group-hover:text-[var(--hover-color)] transition-colors duration-300"}
+                    className={isImageIcon ? "" : "text-text-secondary group-hover:text-[var(--hover-color)] transition-colors duration-300"}
                 >
                     {isImageIcon ? (
                         <Image
@@ -196,7 +196,7 @@ function SkillCard({ skill, index }: SkillCardProps) {
                 </motion.div>
 
                 {/* Skill Name */}
-                <span className="text-sm font-medium text-gray-700 group-hover:text-near-black transition-colors duration-300 text-center">
+                <span className="text-sm font-medium text-text-secondary group-hover:text-foreground transition-colors duration-300 text-center">
                     {skill.name}
                 </span>
 

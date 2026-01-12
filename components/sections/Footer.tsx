@@ -14,14 +14,15 @@ export default function Footer() {
     ];
 
     return (
-        <footer id="footer" className="bg-near-black text-white py-12 border-t border-gray-800">
+        <footer id="footer" className="bg-[#000000] text-white py-12 border-t border-[#1f2937]">
             <div className="container mx-auto px-section-x">
                 <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-6">
 
                     {/* Copyright */}
                     <div className="text-center md:text-left md:justify-self-start">
                         <h3 className="text-xl font-bold mb-1" style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}>
-                            HSN.
+                            HSN
+                            <span className="text-accent">.</span>
                         </h3>
                         <p className="text-gray-400 text-sm">
                             © {new Date().getFullYear()} Hasan. All rights reserved.
@@ -56,7 +57,7 @@ export default function Footer() {
                 </div>
 
                 {/* Optional: Navigation Links */}
-                <div className="mt-12 pt-8 border-t border-gray-800 flex flex-wrap justify-center gap-8 text-sm text-gray-400">
+                <div className="mt-12 pt-8 border-t border-[#1f2937] flex flex-wrap justify-center gap-8 text-sm text-gray-400">
                     <a href="#hero" className="hover:text-white transition-colors">Home</a>
                     <a href="#projects" className="hover:text-white transition-colors">Work</a>
                     <a href="#case-studies" className="hover:text-white transition-colors">Case Studies</a>

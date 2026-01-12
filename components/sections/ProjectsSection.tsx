@@ -38,7 +38,7 @@ export default function ProjectsSection() {
     return (
         <section
             id="projects"
-            className="section-snap flex items-center bg-off-white min-h-screen py-20"
+            className="section-snap flex items-center bg-surface min-h-screen py-20"
         >
             <div className="container mx-auto px-section-x">
                 {/* Section Header */}
@@ -50,12 +50,12 @@ export default function ProjectsSection() {
                     className="mb-16"
                 >
                     <h2
-                        className="text-section-title font-bold text-near-black text-center mb-4"
+                        className="text-section-title font-bold text-foreground text-center mb-4"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                     >
                         Featured Projects
                     </h2>
-                    <p className="text-body text-gray-600 mt-4 text-center">
+                    <p className="text-body text-text-secondary mt-4 text-center">
                         A selection of my recent work
                     </p>
                 </motion.div>
@@ -92,7 +92,7 @@ export default function ProjectsSection() {
                                 aria-label="Previous projects"
                                 className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${canGoPrev
                                     ? "border-accent text-accent hover:bg-accent hover:text-white"
-                                    : "border-gray-300 text-gray-300 cursor-not-allowed"
+                                    : "border-border text-border cursor-not-allowed"
                                     }`}
                             >
                                 <ChevronLeft className="w-5 h-5" />
@@ -105,7 +105,7 @@ export default function ProjectsSection() {
                                 aria-label="Next projects"
                                 className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${canGoNext
                                     ? "border-accent text-accent hover:bg-accent hover:text-white"
-                                    : "border-gray-300 text-gray-300 cursor-not-allowed"
+                                    : "border-border text-border cursor-not-allowed"
                                     }`}
                             >
                                 <ChevronRight className="w-5 h-5" />
@@ -123,7 +123,7 @@ export default function ProjectsSection() {
                                     aria-label={`Go to slide ${i + 1}`}
                                     className={`w-2 h-2 rounded-full transition-all duration-300 ${i === currentIndex
                                         ? "bg-accent w-6"
-                                        : "bg-gray-300 hover:bg-gray-400"
+                                        : "bg-border hover:bg-text-secondary/40"
                                         }`}
                                 />
                             ))}
@@ -168,9 +168,9 @@ function ProjectCard({ project, index }: ProjectCardProps) {
             transition={{ duration: 0.5, delay: index * 0.1 }}
             className="group flex flex-col h-full"
         >
-            <div className="bg-white rounded-2xl p-6 h-full flex flex-col border border-gray-100 transition-all duration-300 hover:border-accent/30 hover:shadow-xl hover:-translate-y-2">
+            <div className="bg-surface-elevated rounded-2xl p-6 h-full flex flex-col border border-border transition-all duration-300 hover:border-accent/30 hover:shadow-xl hover:-translate-y-2">
                 {/* Project Title */}
-                <h3 className="text-xl font-semibold text-near-black mb-3 group-hover:text-accent transition-colors duration-200">
+                <h3 className="text-xl font-semibold text-foreground mb-3 group-hover:text-accent transition-colors duration-200">
                     {project.title}
                 </h3>
 
@@ -187,7 +187,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 </div>
 
                 {/* Thumbnail with Device Frame */}
-                <div className="relative flex-1 min-h-[200px] mb-4 rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+                <div className="relative flex-1 min-h-[200px] mb-4 rounded-xl overflow-hidden bg-gradient-to-br from-surface to-border">
                     <div className="absolute inset-0 flex items-center justify-center">
                         {/* Device Frame */}
                         <div className="relative w-full h-full p-4">
@@ -216,17 +216,17 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 </div>
 
                 {/* Project Links - Updated Style */}
-                <div className="flex flex-wrap items-center gap-3 mt-auto pt-4 border-t border-gray-100">
+                <div className="flex flex-wrap items-center gap-3 mt-auto pt-4 border-t border-border">
                     <a
                         href={`/projects/${project.slug}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-near-black text-white rounded-lg text-sm font-semibold hover:bg-accent transition-colors duration-300 flex-1 justify-center"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background rounded-lg text-sm font-semibold hover:bg-accent transition-colors duration-300 flex-1 justify-center"
                     >
                         <ExternalLink className="w-4 h-4" />
                         View Details
                     </a>
                     <a
                         href="#"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-white text-near-black border-gray-200 hover:border-gray-400 flex-1 justify-center"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-background text-foreground border-border hover:border-accent flex-1 justify-center"
                     >
                         <Github className="w-4 h-4" />
                         Github

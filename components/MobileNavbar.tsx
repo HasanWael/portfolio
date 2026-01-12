@@ -88,10 +88,10 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                         exit={{ opacity: 0, scale: 0.8 }}
                         transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                         onClick={() => setIsOpen(true)}
-                        className="fixed top-6 right-6 z-50 w-12 h-12 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center cursor-pointer hover:shadow-lg transition-shadow"
+                        className="fixed top-6 right-6 z-50 w-12 h-12 rounded-full bg-[#0A0A0A] border border-white/10 shadow-md flex items-center justify-center cursor-pointer hover:shadow-lg transition-shadow"
                         aria-label="Open navigation menu"
                     >
-                        <Menu className="w-5 h-5 text-near-black" strokeWidth={2.5} />
+                        <Menu className="w-5 h-5 text-white" strokeWidth={2.5} />
                     </motion.button>
                 )}
             </AnimatePresence>
@@ -123,7 +123,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                             damping: 25,
                             stiffness: 300,
                         }}
-                        className="fixed top-6 right-4 bottom-6 w-[140px] bg-white/95 backdrop-blur-md border border-gray-200 rounded-4xl shadow-xl z-50 flex flex-col py-6 px-4"
+                        className="fixed top-6 right-4 bottom-6 w-[140px] bg-[#0A0A0A]/95 backdrop-blur-md border border-white/10 rounded-4xl shadow-xl z-50 flex flex-col py-6 px-4"
                         aria-label="Mobile navigation"
                     >
                         {/* Avatar Section */}
@@ -132,7 +132,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                             onClick={(e) => scrollToSection(e, "#hero")}
                             className="flex flex-col items-center gap-2 group"
                         >
-                            <div className="relative w-14 h-14 rounded-full overflow-hidden border border-gray-200">
+                            <div className="relative w-14 h-14 rounded-full overflow-hidden border border-white/10">
                                 <Image
                                     src="/avatar.png"
                                     alt="Hasan avatar"
@@ -141,7 +141,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                                     sizes="56px"
                                 />
                             </div>
-                            <span className="text-xs text-gray-600 text-center leading-tight group-hover:text-near-black transition-colors">
+                            <span className="text-xs text-white/60 text-center leading-tight group-hover:text-white transition-colors">
                                 Glad you&apos;re
                                 <br />
                                 here
@@ -162,7 +162,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                                             onClick={(e) =>
                                                 scrollToSection(e, link.href)
                                             }
-                                            className="flex flex-col items-center gap-1 text-gray-600 hover:text-accent transition-colors duration-200 group"
+                                            className="flex flex-col items-center gap-1 text-white/60 hover:text-accent transition-colors duration-200 group"
                                         >
                                             <IconComponent
                                                 className="w-6 h-6"
@@ -182,7 +182,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
 
                         {/* HSN. Logo */}
                         <div className="text-center">
-                            <span className="text-sm font-serif text-gray-400 tracking-wider opacity-60">
+                            <span className="text-sm font-serif text-white/20 tracking-wider">
                                 HSN.
                             </span>
                         </div>

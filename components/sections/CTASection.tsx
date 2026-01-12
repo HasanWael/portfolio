@@ -22,7 +22,7 @@ export default function CTASection() {
     return (
         <section
             id="contact" // Changed ID to contact to match navbar link usually
-            className="section-snap flex items-center justify-center bg-white min-h-[60vh] py-20"
+            className="section-snap flex items-center justify-center bg-background min-h-[60vh] py-20"
         >
             <div className="container mx-auto px-section-x text-center">
                 <motion.div
@@ -33,14 +33,14 @@ export default function CTASection() {
                     className="max-w-3xl mx-auto"
                 >
                     <h2
-                        className="text-4xl md:text-5xl lg:text-6xl font-bold text-near-black mb-6 leading-tight"
+                        className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                     >
                         Let&apos;s build something <br />
                         <span className="text-accent">amazing together.</span>
                     </h2>
 
-                    <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
+                    <p className="text-xl text-text-secondary mb-10 max-w-2xl mx-auto">
                         I&apos;m currently available for freelance projects and open to new opportunities.
                         If you have a project that needs some creative touch, I&apos;d love to hear about it.
                     </p>
@@ -79,10 +79,10 @@ export default function CTASection() {
                                     </button>
 
                                     {/* Tooltip */}
-                                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-near-black text-white pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50">
+                                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-foreground text-background pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50">
                                         {copied ? "Copied!" : "Copy email"}
                                         {/* Arrow */}
-                                        <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-near-black" />
+                                        <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-foreground" />
                                     </span>
                                 </div>
                             </motion.div>
@@ -94,7 +94,7 @@ export default function CTASection() {
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="absolute left-1/2 -translate-x-1/2 -bottom-10 text-sm text-gray-500 font-medium whitespace-nowrap bg-white px-3 py-1 rounded-full shadow-sm border border-gray-100"
+                                        className="absolute left-1/2 -translate-x-1/2 -bottom-10 text-sm text-text-secondary font-medium whitespace-nowrap bg-background px-3 py-1 rounded-full shadow-sm border border-border"
                                     >
                                         {email}
                                     </motion.div>
@@ -112,7 +112,7 @@ export default function CTASection() {
                                     rel="noopener noreferrer"
                                     whileHover={{ scale: 1.1, rotate: 5 }}
                                     whileTap={{ scale: 0.9 }}
-                                    className="w-12 h-12 flex items-center justify-center rounded-full bg-gray-100 text-near-black hover:bg-white hover:text-accent hover:shadow-md transition-all duration-300 border border-transparent hover:border-gray-100"
+                                    className="w-12 h-12 flex items-center justify-center rounded-full bg-surface text-foreground hover:bg-background hover:text-accent hover:shadow-md transition-all duration-300 border border-transparent hover:border-border"
                                     aria-label={link.name}
                                 >
                                     {link.icon}

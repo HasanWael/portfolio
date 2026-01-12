@@ -9,7 +9,7 @@ export default function CaseStudiesSection() {
     return (
         <section
             id="case-studies"
-            className="section-snap flex items-center bg-off-white min-h-screen py-20"
+            className="section-snap flex items-center bg-surface min-h-screen py-20"
         >
             <div className="container mx-auto px-section-x">
                 {/* Section Header */}
@@ -21,12 +21,12 @@ export default function CaseStudiesSection() {
                     className="mb-16 text-center"
                 >
                     <h2
-                        className="text-section-title font-bold text-near-black leading-tight mb-4"
+                        className="text-section-title font-bold text-foreground leading-tight mb-4"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                     >
                         UI/UX Case Studies
                     </h2>
-                    <p className="text-gray-600 max-w-2xl mx-auto">
+                    <p className="text-text-secondary max-w-2xl mx-auto">
                         Exploring design solutions and user experiences
                     </p>
                 </motion.div>
@@ -49,10 +49,10 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col h-full"
+            className="group bg-surface-elevated rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border flex flex-col h-full"
         >
             {/* Thumbnail */}
-            <div className="relative aspect-[16/9] overflow-hidden bg-gray-100">
+            <div className="relative aspect-[16/9] overflow-hidden bg-surface">
                 <Image
                     src={study.thumbnail}
                     alt={study.title}
@@ -64,13 +64,13 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
 
             {/* Content */}
             <div className="p-8 flex flex-col flex-grow">
-                <h3 className="text-xl font-bold text-near-black mb-1 group-hover:text-accent transition-colors">
+                <h3 className="text-xl font-bold text-foreground mb-1 group-hover:text-accent transition-colors">
                     {study.title}
                 </h3>
-                <p className="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wide">
+                <p className="text-sm font-medium text-text-secondary mb-4 uppercase tracking-wide">
                     {study.subtitle}
                 </p>
-                <p className="text-gray-600 leading-relaxed mb-6 flex-grow">
+                <p className="text-text-secondary leading-relaxed mb-6 flex-grow">
                     {study.description}
                 </p>
 
@@ -81,7 +81,7 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
                             href={study.links.figma}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-near-black text-white hover:bg-accent border-transparent"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-foreground text-background hover:bg-accent border-transparent"
                         >
                             <Figma className="w-4 h-4" />
                             View Figma
@@ -93,7 +93,7 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
                             href={study.links.live}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-white text-near-black border-gray-200 hover:border-gray-400"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-background text-foreground border-border hover:border-accent"
                         >
                             <ExternalLink className="w-4 h-4" />
                             Live Website

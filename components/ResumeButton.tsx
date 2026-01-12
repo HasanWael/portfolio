@@ -25,17 +25,17 @@ export default function ResumeButton() {
                 <a
                     href="/Hasan_Resume.pdf"
                     download="Hasan_Resume.pdf"
-                    className="flex items-center justify-center px-3 h-full hover:bg-accent-hover transition-colors peer rounded-r-full"
+                    className="flex items-center justify-center px-4 h-full hover:bg-accent-hover transition-colors peer rounded-r-full"
                     aria-label="Download Resume"
                 >
                     <Download className="w-8 h-4" />
                 </a>
 
                 {/* Tooltip */}
-                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-near-black text-white pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50">
+                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-foreground text-background pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50">
                     Download resume
                     {/* Arrow */}
-                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-near-black" />
+                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-foreground" />
                 </span>
             </div>
         </div>

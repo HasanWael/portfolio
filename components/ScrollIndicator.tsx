@@ -19,6 +19,25 @@ const sections: Section[] = [
 
 export default function ScrollIndicator() {
     const [activeSection, setActiveSection] = useState<string>("hero");
+    const [isDarkMode, setIsDarkMode] = useState(false);
+
+    useEffect(() => {
+        // Initial check
+        setIsDarkMode(document.documentElement.classList.contains('dark'));
+
+        // Observe class changes on html element
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.attributeName === 'class') {
+                    setIsDarkMode(document.documentElement.classList.contains('dark'));
+                }
+            });
+        });
+
+        observer.observe(document.documentElement, { attributes: true });
+
+        return () => observer.disconnect();
+    }, []);
 
     const handleScroll = useCallback(() => {
         // Special check for bottom of page to force activate footer
@@ -78,8 +97,10 @@ export default function ScrollIndicator() {
         }
     };
 
-    const darkSections: string[] = []; // Removed "footer" as per user request to keep tooltips black
-    const isDarkTheme = darkSections.includes(activeSection);
+    // Tooltip should be LIGHT if:
+    // 1. The global theme is DARK
+    // 2. We are in the FOOTER (which is always dark)
+    const shouldShowLightTooltip = isDarkMode || activeSection === "footer";
 
     return (
         <nav
@@ -97,7 +118,7 @@ export default function ScrollIndicator() {
                         onKeyDown={(e) => handleKeyDown(e, section.id)}
                         aria-label={`Navigate to ${section.name}`}
                         aria-current={isActive ? "true" : undefined}
-                        className="group relative w-4 h-4 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
+                        className="group relative w-4 h-4 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
                     >
                         {/* Tooltip - left side on mobile, right side on desktop */}
                         <span
@@ -107,7 +128,7 @@ export default function ScrollIndicator() {
                                     ? "opacity-100 translate-x-0"
                                     : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 md:translate-x-2 md:group-hover:translate-x-0"
                                 }
-                                ${isDarkTheme
+                                ${shouldShowLightTooltip
                                     ? "bg-white text-near-black"
                                     : "bg-near-black text-white"
                                 }`

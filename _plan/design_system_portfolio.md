@@ -12,12 +12,33 @@ This document defines the **design system** for the personal portfolio website. 
 colors: {
   white: '#FFFFFF',
   offWhite: '#FAFAFA',
-  black: '#000000',
+  black: '#121212',
   nearBlack: '#0A0A0A',
+
+  // Dark mode base
+  darkBackground: '#121212',
+  darkSurface: '#1E1E1E',
+  darkSurfaceElevated: '#2A2A2A',
 }
 ```
+### 1.2 Semantic Color Tokens
 
-### 1.2 Gray Scale
+**Light Mode**
+- Background: `#FFFFFF`
+- Surface: `#FAFAFA`
+- Primary Text: `#0A0A0A`
+- Secondary Text: `#666666`
+- Border: `#E5E5E5`
+
+**Dark Mode**
+- Background: `#121212`
+- Surface: `#1E1E1E`
+- Surface Elevated: `#2A2A2A`
+- Primary Text: `#FFFFFF`
+- Secondary Text: `#B3B3B3`
+- Border: `#2A2A2A`
+
+### 1.3 Gray Scale
 
 ```ts
 gray: {
@@ -26,10 +47,13 @@ gray: {
   300: '#D4D4D4',
   600: '#666666',
   900: '#999999',
+
+  darkTextSecondary: '#B3B3B3',
+  darkBorder: '#2A2A2A',
 }
 ```
 
-### 1.3 Accent Color — Electric Blue
+### 1.4 Accent Color — Electric Blue
 
 ```ts
 accent: {
