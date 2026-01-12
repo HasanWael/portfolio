@@ -127,6 +127,16 @@ body {
   scrollbar-width: none;
 }
 
+/* Utility to hide scrollbar for specific elements */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* ===================================
    Section Scroll Snap
    =================================== */

@@ -11,6 +11,7 @@ import {
     Sparkles,
     LayoutGrid,
     AtSign,
+    FileText,
 } from "lucide-react";
 
 /* Navigation Items with Icons */
@@ -53,15 +54,20 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
         };
     }, [isOpen]);
 
-    // Prevent body scroll when nav is open
+    // Close navbar on scroll
     useEffect(() => {
+        const handleScroll = () => {
+            if (isOpen) {
+                setIsOpen(false);
+            }
+        };
+
         if (isOpen) {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "";
+            window.addEventListener("scroll", handleScroll, { passive: true });
         }
+
         return () => {
-            document.body.style.overflow = "";
+            window.removeEventListener("scroll", handleScroll);
         };
     }, [isOpen]);
 
@@ -115,15 +121,15 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                 {isOpen && (
                     <motion.nav
                         ref={navRef}
-                        initial={{ x: "100%" }}
-                        animate={{ x: 0 }}
-                        exit={{ x: "100%" }}
+                        initial={{ x: "100%", y: "-50%" }}
+                        animate={{ x: 0, y: "-50%" }}
+                        exit={{ x: "100%", y: "-50%" }}
                         transition={{
                             type: "spring",
                             damping: 25,
                             stiffness: 300,
                         }}
-                        className="fixed top-6 right-4 bottom-6 w-[140px] bg-background/95 backdrop-blur-md border border-border rounded-4xl shadow-xl z-50 flex flex-col py-6 px-4"
+                        className="fixed top-1/2 right-4 w-[140px] max-h-[85vh] overflow-y-auto bg-background/95 backdrop-blur-md border border-border rounded-4xl shadow-xl z-50 flex flex-col py-6 px-4 no-scrollbar"
                         aria-label="Mobile navigation"
                     >
                         {/* Avatar Section */}
@@ -149,10 +155,10 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                         </Link>
 
                         {/* Spacer after avatar */}
-                        <div className="h-10" />
+                        <div className="h-14 shrink-0" />
 
                         {/* Navigation Links */}
-                        <ul className="flex flex-col items-center gap-6 flex-1">
+                        <ul className="flex flex-col items-center gap-8">
                             {navItems.map((link) => {
                                 const IconComponent = link.icon;
                                 return (
@@ -175,10 +181,23 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                                     </li>
                                 );
                             })}
+                            {/* Resume Link */}
+                            <li>
+                                <a
+                                    href="/Hasan_Resume.pdf"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex flex-col items-center gap-1 text-text-secondary hover:text-accent transition-colors duration-200 group"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    <FileText className="w-6 h-6" strokeWidth={1.5} />
+                                    <span className="text-xs font-medium">Resume</span>
+                                </a>
+                            </li>
                         </ul>
 
                         {/* Spacer before logo */}
-                        <div className="h-8" />
+                        <div className="h-16 shrink-0" />
 
                         {/* HSN. Logo */}
                         <div className="text-center">
