@@ -156,10 +156,10 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                         </Link>
 
                         {/* Spacer after avatar */}
-                        <div className="h-14 shrink-0" />
+                        <div className="h-8 shrink-0" />
 
                         {/* Navigation Links */}
-                        <ul className="flex flex-col items-center gap-8">
+                        <ul className="flex flex-col items-center gap-6">
                             {navItems.map((link) => {
                                 const IconComponent = link.icon;
                                 return (
@@ -203,14 +203,14 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                         </div>
 
                         {/* Spacer before logo */}
-                        <div className="h-8 shrink-0" />
+                        <div className="h-2 shrink-0" />
 
                         {/* HSN. Logo */}
-                        <div className="text-center">
+                        {/* <div className="text-center">
                             <span className="text-sm font-serif text-text-secondary/40 tracking-wider">
                                 HSN.
                             </span>
-                        </div>
+                        </div> */}
                     </motion.nav>
                 )}
             </AnimatePresence>
