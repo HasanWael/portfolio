@@ -219,7 +219,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 <div className="flex flex-wrap items-center gap-3 mt-auto pt-4 border-t border-border">
                     <a
                         href={`/projects/${project.slug}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background rounded-lg text-sm font-semibold hover:bg-accent transition-colors duration-300 flex-1 justify-center"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background rounded-lg text-sm font-semibold hover:bg-accent hover:text-white transition-colors duration-300 flex-1 justify-center"
                     >
                         <ExternalLink className="w-4 h-4" />
                         View Details

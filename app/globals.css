@@ -25,6 +25,7 @@
 
   /* Semantic Tokens (Light Mode) */
   --background: var(--color-white);
+  --foreground: var(--color-near-black);
   --surface: var(--color-off-white);
   --surface-elevated: var(--color-white);
   --text-primary: var(--color-near-black);
@@ -35,6 +36,7 @@
 .dark {
   /* Dark Mode Semantic Overrides */
   --background: #121212;
+  --foreground: #FFFFFF;
   --surface: #1E1E1E;
   --surface-elevated: #2A2A2A;
   --text-primary: #FFFFFF;
@@ -52,6 +54,10 @@
   --color-surface-elevated: var(--surface-elevated);
   --color-text-secondary: var(--text-secondary);
   --color-border: var(--border);
+
+  /* Custom Colors */
+  --color-near-black: #0A0A0A;
+  --color-off-white: #FAFAFA;
 
   /* Gray Scale */
   --color-gray-100: var(--color-gray-100);

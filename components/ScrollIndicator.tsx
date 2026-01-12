@@ -19,25 +19,7 @@ const sections: Section[] = [
 
 export default function ScrollIndicator() {
     const [activeSection, setActiveSection] = useState<string>("hero");
-    const [isDarkMode, setIsDarkMode] = useState(false);
-
-    useEffect(() => {
-        // Initial check
-        setIsDarkMode(document.documentElement.classList.contains('dark'));
-
-        // Observe class changes on html element
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.attributeName === 'class') {
-                    setIsDarkMode(document.documentElement.classList.contains('dark'));
-                }
-            });
-        });
-
-        observer.observe(document.documentElement, { attributes: true });
-
-        return () => observer.disconnect();
-    }, []);
+    // Removed isDarkMode state and observer as we now use CSS semantic tokens
 
     const handleScroll = useCallback(() => {
         // Special check for bottom of page to force activate footer
@@ -97,11 +79,6 @@ export default function ScrollIndicator() {
         }
     };
 
-    // Tooltip should be LIGHT if:
-    // 1. The global theme is DARK
-    // 2. We are in the FOOTER (which is always dark)
-    const shouldShowLightTooltip = isDarkMode || activeSection === "footer";
-
     return (
         <nav
             aria-label="Section navigation"
@@ -128,10 +105,7 @@ export default function ScrollIndicator() {
                                     ? "opacity-100 translate-x-0"
                                     : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 md:translate-x-2 md:group-hover:translate-x-0"
                                 }
-                                ${shouldShowLightTooltip
-                                    ? "bg-white text-near-black"
-                                    : "bg-near-black text-white"
-                                }`
+                                bg-foreground text-background`
                             }
                         >
                             {section.name}

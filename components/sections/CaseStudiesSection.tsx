@@ -81,7 +81,7 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
                             href={study.links.figma}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-foreground text-background hover:bg-accent border-transparent"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-foreground text-background hover:bg-accent hover:text-white border-transparent"
                         >
                             <Figma className="w-4 h-4" />
                             View Figma

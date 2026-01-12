@@ -6,6 +6,7 @@ import { Copy, Check, Mail, Github, Linkedin, Twitter } from "lucide-react";
 
 export default function CTASection() {
     const [copied, setCopied] = useState(false);
+    // Removed isDarkMode state and local observer as we now use CSS semantic tokens for theming
     const email = "hasan.w.mustafa@gmail.com";
 
     const handleCopyEmail = () => {
@@ -79,7 +80,7 @@ export default function CTASection() {
                                     </button>
 
                                     {/* Tooltip */}
-                                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-foreground text-background pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50">
+                                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 text-xs font-medium rounded-md pointer-events-none opacity-0 -translate-y-2 peer-hover:opacity-100 peer-hover:translate-y-0 transition-all duration-200 whitespace-nowrap shadow-lg z-50 bg-foreground text-background">
                                         {copied ? "Copied!" : "Copy email"}
                                         {/* Arrow */}
                                         <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-foreground" />
