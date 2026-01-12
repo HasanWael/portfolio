@@ -82,7 +82,7 @@ export default function ScrollIndicator() {
     return (
         <nav
             aria-label="Section navigation"
-            className="fixed left-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-4 md:left-auto md:right-8"
+            className="fixed left-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3 md:left-auto md:right-8 md:gap-4"
         >
             {sections.map((section) => {
                 const isActive = activeSection === section.id;
@@ -95,11 +95,11 @@ export default function ScrollIndicator() {
                         onKeyDown={(e) => handleKeyDown(e, section.id)}
                         aria-label={`Navigate to ${section.name}`}
                         aria-current={isActive ? "true" : undefined}
-                        className="group relative w-4 h-4 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
+                        className="group relative w-3.5 h-3.5 md:w-4 md:h-4 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
                     >
                         {/* Tooltip - left side on mobile, right side on desktop */}
                         <span
-                            className={`absolute top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium rounded-md pointer-events-none transition-all duration-300 whitespace-nowrap shadow-lg
+                            className={`absolute top-1/2 -translate-y-1/2 px-2 py-1 text-[10px] md:px-3 md:py-1.5 md:text-xs font-medium rounded-md pointer-events-none transition-all duration-300 whitespace-nowrap shadow-lg
                                 left-full ml-4 md:left-auto md:right-full md:ml-0 md:mr-4
                                 ${isTooltipVisible
                                     ? "opacity-100 translate-x-0"
@@ -114,7 +114,7 @@ export default function ScrollIndicator() {
 
                         {/* Diamond shape (inactive) */}
                         <motion.div
-                            className="absolute w-2.5 h-2.5 bg-accent"
+                            className="absolute w-2 h-2 md:w-2.5 md:h-2.5 bg-accent"
                             initial={false}
                             animate={{
                                 rotate: isActive ? 0 : 45,
@@ -129,7 +129,7 @@ export default function ScrollIndicator() {
 
                         {/* Square outline (active) */}
                         <motion.div
-                            className="absolute w-3 h-3 border-2 border-accent bg-transparent"
+                            className="absolute w-2.5 h-2.5 md:w-3 md:h-3 border-2 border-accent bg-transparent"
                             initial={false}
                             animate={{
                                 scale: isActive ? 1 : 0,
