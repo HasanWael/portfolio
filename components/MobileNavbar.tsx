@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 import {
     Menu,
     Home,
@@ -196,8 +197,13 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                             </li>
                         </ul>
 
+                        {/* Theme Toggle - Inside the pill */}
+                        <div className="flex justify-center mt-12">
+                            <ThemeToggle />
+                        </div>
+
                         {/* Spacer before logo */}
-                        <div className="h-16 shrink-0" />
+                        <div className="h-8 shrink-0" />
 
                         {/* HSN. Logo */}
                         <div className="text-center">
