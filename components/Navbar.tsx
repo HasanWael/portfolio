@@ -9,11 +9,11 @@ import ThemeToggle from "./ThemeToggle";
 
 /* Navigation Items */
 const navItems = [
-    { name: "home", href: "#hero" }, // or "/"
-    { name: "projects", href: "#projects" },
-    { name: "skills", href: "#skills" },
-    { name: "case studies", href: "#case-studies" },
-    { name: "contact", href: "#contact" },
+    { name: "Home", href: "#hero" }, // or "/"
+    { name: "Projects", href: "#projects" },
+    { name: "Skills", href: "#skills" },
+    { name: "Case Studies", href: "#case-studies" },
+    { name: "Contact", href: "#contact" },
 ];
 
 export default function Navbar() {

@@ -8,9 +8,9 @@ import ThemeToggle from "./ThemeToggle";
 import {
     Menu,
     Home,
-    Briefcase,
+    TabletSmartphone,
     Sparkles,
-    LayoutGrid,
+    Brush,
     AtSign,
     FileText,
 } from "lucide-react";
@@ -18,9 +18,9 @@ import {
 /* Navigation Items with Icons */
 const navItems = [
     { name: "Home", href: "#hero", icon: Home },
-    { name: "Projects", href: "#projects", icon: Briefcase },
+    { name: "Projects", href: "#projects", icon: TabletSmartphone },
     { name: "Skills", href: "#skills", icon: Sparkles },
-    { name: "Case Studies", href: "#case-studies", icon: LayoutGrid },
+    { name: "Designs", href: "#case-studies", icon: Brush },
     { name: "Contact", href: "#contact", icon: AtSign },
 ];
 
@@ -185,7 +185,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                             {/* Resume Link */}
                             <li>
                                 <a
-                                    href="/Hasan_Resume.pdf"
+                                    href="/resume/Hasan_Resume.pdf"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="flex flex-col items-center gap-1 text-text-secondary hover:text-accent transition-colors duration-200 group"
@@ -198,12 +198,12 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                         </ul>
 
                         {/* Theme Toggle - Inside the pill */}
-                        <div className="flex justify-center mt-12">
+                        <div className="flex justify-center mt-8">
                             <ThemeToggle />
                         </div>
 
                         {/* Spacer before logo */}
-                        <div className="h-2 shrink-0" />
+                        {/* <div className="h-2 shrink-0" /> */}
 
                         {/* HSN. Logo */}
                         {/* <div className="text-center">

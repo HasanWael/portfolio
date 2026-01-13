@@ -7,7 +7,7 @@ export default function ResumeButton() {
         <div className="flex items-center bg-accent text-white rounded-full transition-all duration-200 group">
             {/* View Resume (Main Action) */}
             <a
-                href="/Hasan_Resume.pdf"
+                href="/resume/Hasan_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-5 h-full hover:bg-accent-hover transition-colors font-semibold rounded-l-full"
@@ -23,7 +23,7 @@ export default function ResumeButton() {
             {/* Download Resume (Secondary Action) */}
             <div className="relative h-full">
                 <a
-                    href="/Hasan_Resume.pdf"
+                    href="/resume/Hasan_Resume.pdf"
                     download="Hasan_Resume.pdf"
                     className="flex items-center justify-center px-4 h-full hover:bg-accent-hover transition-colors peer rounded-r-full"
                     aria-label="Download Resume"
