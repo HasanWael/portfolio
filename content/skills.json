@@ -40,6 +40,10 @@
                 {
                     "name": "Behance",
                     "icon": "Layout"
+                },
+                {
+                    "name": "New Skill",
+                    "icon": "Code"
                 }
             ]
         },
