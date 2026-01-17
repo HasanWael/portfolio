@@ -18,11 +18,19 @@ export interface Project {
   challenges: ProjectChallenge[];
   outcomes: string[];
   screenshots: string[];
+  github?: string;
+  live?: string;
+}
+
+export interface Skill {
+  name: string;
+  icon: string;
+  customIcon?: string; // Optional path to uploaded custom icon
 }
 
 export interface SkillCategory {
   name: string;
-  skills: string[];
+  skills: Skill[];
 }
 
 export interface SkillsData {

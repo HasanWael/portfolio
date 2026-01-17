@@ -17,32 +17,12 @@
                 },
                 {
                     "name": "Git",
-                    "icon": "git"
+                    "icon": "git",
+                    "customIcon": "/icons/1768689582388-git-icon.png"
                 },
                 {
                     "name": "GitHub",
                     "icon": "github"
-                }
-            ]
-        },
-        {
-            "name": "Back-End Development",
-            "skills": [
-                {
-                    "name": "Java",
-                    "icon": "java"
-                },
-                {
-                    "name": "Python",
-                    "icon": "python"
-                },
-                {
-                    "name": "MySQL",
-                    "icon": "mysql"
-                },
-                {
-                    "name": "ERD Modeling",
-                    "icon": "database"
                 }
             ]
         },
@@ -55,11 +35,34 @@
                 },
                 {
                     "name": "Stitch",
-                    "icon": "stitch"
+                    "icon": "Palette"
                 },
                 {
                     "name": "Behance",
-                    "icon": "behance"
+                    "icon": "Layout"
+                }
+            ]
+        },
+        {
+            "name": "Back-End Development",
+            "skills": [
+                {
+                    "name": "Java",
+                    "icon": "java",
+                    "customIcon": "/icons/1768690062092-java-programming-language-icon.png"
+                },
+                {
+                    "name": "Python",
+                    "icon": "python",
+                    "customIcon": "/icons/1768690369618-python-programming-language-icon.png"
+                },
+                {
+                    "name": "MySQL",
+                    "icon": "mysql"
+                },
+                {
+                    "name": "ERD Modeling",
+                    "icon": "database"
                 }
             ]
         }

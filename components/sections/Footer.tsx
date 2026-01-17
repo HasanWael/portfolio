@@ -60,7 +60,7 @@ export default function Footer() {
                 <div className="mt-12 pt-8 border-t border-border flex flex-wrap justify-center gap-8 text-sm text-text-secondary">
                     <a href="#hero" className="hover:text-foreground transition-colors">Home</a>
                     <a href="#projects" className="hover:text-foreground transition-colors">Work</a>
-                    <a href="#case-studies" className="hover:text-foreground transition-colors">Case Studies</a>
+                    <a href="#case-studies" className="hover:text-foreground transition-colors">Designs</a>
                     <a href="#skills" className="hover:text-foreground transition-colors">Skills</a>
                     <a href="#contact" className="hover:text-foreground transition-colors">Contact</a>
                 </div>

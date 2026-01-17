@@ -12,7 +12,7 @@ const navItems = [
     { name: "Home", href: "#hero" }, // or "/"
     { name: "Projects", href: "#projects" },
     { name: "Skills", href: "#skills" },
-    { name: "Case Studies", href: "#case-studies" },
+    { name: "Designs", href: "#case-studies" },
     { name: "Contact", href: "#contact" },
 ];
 

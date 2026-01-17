@@ -12,7 +12,7 @@ const sections: Section[] = [
     { id: "hero", name: "Hero" },
     { id: "projects", name: "Projects" },
     { id: "skills", name: "Skills" },
-    { id: "case-studies", name: "Case Studies" },
+    { id: "case-studies", name: "Designs" },
     { id: "contact", name: "Contact" },
     { id: "footer", name: "Footer" },
 ];
