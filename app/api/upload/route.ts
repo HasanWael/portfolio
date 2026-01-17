@@ -20,30 +20,37 @@ export async function POST(request: NextRequest) {
         const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '');
         const filename = `${Date.now()}-${safeName}`;
         const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+        const filepath = path.join(uploadDir, filename);
 
-        // Ensure directory exists
+        // Try to save locally (will fail in Vercel Production)
+        let localSaved = false;
         try {
             await mkdir(uploadDir, { recursive: true });
+            await writeFile(filepath, buffer);
+            localSaved = true;
         } catch (e) {
-            // Ignore error if it already exists, or let it fail if it's a real permission issue
-            console.log("Directory might exist or error creating it:", e);
+            console.log('Local write skipped (Read-only FS or error):', e);
         }
 
-        const filepath = path.join(uploadDir, filename);
-        await writeFile(filepath, buffer);
+        let gitUrl: string | undefined;
 
         // Sync to GitHub
-        if (process.env.GITHUB_TOKEN) {
+        if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO) {
             try {
                 const gitPath = `public/uploads/${filename}`;
                 await commitToGithub(gitPath, buffer, `Upload image ${filename} via CMS`);
+                gitUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPO}/main/public/uploads/${filename}`;
             } catch (error) {
                 console.error('Failed to sync uploaded image to GitHub:', error);
             }
         }
 
-        // The URL is relative to the public directory
-        const url = `/uploads/${filename}`;
+        if (!localSaved && !gitUrl) {
+            return NextResponse.json({ success: false, error: 'Storage failed: Cannot save locally (Read-only) and GitHub sync failed.' }, { status: 500 });
+        }
+
+        // Prefer local URL if saved (dev mode), otherwise fallback to GitHub Raw URL
+        const url = localSaved ? `/uploads/${filename}` : gitUrl;
 
         return NextResponse.json({ success: true, url });
     } catch (error) {
