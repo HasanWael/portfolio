@@ -44,7 +44,7 @@ async function saveContent<T>(filePath: string, relativePath: string, data: T, c
     }
 
     // 2. Commit to GitHub (Source of truth for Prod)
-    if (process.env.GITHUB_TOKEN) {
+    if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO) {
         const gitResult = await commitToGithub(relativePath, jsonString, commitMessage);
         if (gitResult.success) {
             gitSaveWorked = true;
@@ -52,13 +52,21 @@ async function saveContent<T>(filePath: string, relativePath: string, data: T, c
             gitErrorMsg = gitResult.error;
             console.error(`GitHub Sync Failed: ${gitResult.error}`);
         }
+    } else if (!localSaveWorked) {
+        // If we failed locally (Prod) and don't have GitHub config, we are stuck.
+        return {
+            success: false,
+            localSaved: false,
+            gitSaved: false,
+            error: 'Server Misconfigured: GITHUB_TOKEN or GITHUB_REPO is missing in Vercel.'
+        };
     }
 
     return {
         success: localSaveWorked || gitSaveWorked,
         localSaved: localSaveWorked,
         gitSaved: gitSaveWorked,
-        error: !localSaveWorked && !gitSaveWorked ? 'Failed to save to both local and GitHub' : undefined,
+        error: !localSaveWorked && !gitSaveWorked ? (gitErrorMsg || 'Failed to save to both local and GitHub') : undefined,
         gitError: gitErrorMsg
     };
 }
