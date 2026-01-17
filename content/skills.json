@@ -27,27 +27,6 @@
             ]
         },
         {
-            "name": "UI/UX Design",
-            "skills": [
-                {
-                    "name": "Figma",
-                    "icon": "figma"
-                },
-                {
-                    "name": "Stitch",
-                    "icon": "Palette"
-                },
-                {
-                    "name": "Behance",
-                    "icon": "Layout"
-                },
-                {
-                    "name": "hello",
-                    "icon": "Globe"
-                }
-            ]
-        },
-        {
             "name": "Back-End Development",
             "skills": [
                 {
@@ -67,6 +46,23 @@
                 {
                     "name": "ERD Modeling",
                     "icon": "database"
+                }
+            ]
+        },
+        {
+            "name": "UI/UX Design",
+            "skills": [
+                {
+                    "name": "Figma",
+                    "icon": "figma"
+                },
+                {
+                    "name": "Stitch",
+                    "icon": "Palette"
+                },
+                {
+                    "name": "Behance",
+                    "icon": "Layout"
                 }
             ]
         }
