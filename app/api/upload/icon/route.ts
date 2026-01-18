@@ -62,8 +62,8 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'Storage failed: Cannot save locally (Read-only) and GitHub sync failed.' }, { status: 500 });
         }
 
-        // Prefer local URL if saved (dev mode), otherwise fallback to GitHub Raw URL
-        const url = localSaved ? `/icons/${filename}` : gitUrl;
+        // Prefer local URL if saved (dev mode), otherwise fallback to Proxy URL (which fetches from GitHub)
+        const url = localSaved ? `/icons/${filename}` : `/api/icons/${filename}`;
 
         return NextResponse.json({ success: true, url });
     } catch (error) {
