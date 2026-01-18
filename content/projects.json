@@ -47,7 +47,7 @@
             "Stripe"
         ],
         "thumbnail": "/uploads/1768687358284-adam-kool-ndN00KmbJ1c-unsplash.jpg",
-        "featured": false,
+        "featured": true,
         "overview": "A modern e-commerce application with product browsing, cart management, and secure payment processing.",
         "role": "Full Stack Developer",
         "responsibilities": [
@@ -136,7 +136,7 @@
             "Firebase",
             "Health Kit"
         ],
-        "thumbnail": "/api/images/1768695269657-thelasttree.jpg",
+        "thumbnail": "/api/images/1768695191151-thelasttree.jpg",
         "featured": false,
         "overview": "A comprehensive fitness application that tracks workouts, monitors health metrics, and provides personalized training plans.",
         "role": "Lead Developer",
