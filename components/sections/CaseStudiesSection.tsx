@@ -3,9 +3,13 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { ExternalLink, Figma, ArrowUpRight } from "lucide-react";
-import caseStudiesData from "@/content/case-studies.json";
+import { CaseStudy } from "@/types";
 
-export default function CaseStudiesSection() {
+interface CaseStudiesSectionProps {
+    caseStudies: CaseStudy[];
+}
+
+export default function CaseStudiesSection({ caseStudies }: CaseStudiesSectionProps) {
     return (
         <section
             id="case-studies"
@@ -33,7 +37,7 @@ export default function CaseStudiesSection() {
 
                 {/* Case Studies Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                    {caseStudiesData.map((study, index) => (
+                    {caseStudies.map((study, index) => (
                         <CaseStudyCard key={study.id} study={study} index={index} />
                     ))}
                 </div>

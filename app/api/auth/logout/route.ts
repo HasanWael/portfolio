@@ -1,19 +1,8 @@
 import { NextResponse } from 'next/server';
+import { createSupabaseServerClient } from '@/lib/supabase';
 
-/**
- * POST /api/auth/logout
- * Clears the session cookie and redirects to login
- */
 export async function POST() {
-    const response = NextResponse.json({ success: true });
-
-    response.cookies.set('admin_session', '', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 0, // Expire immediately
-        path: '/',
-    });
-
-    return response;
+    const supabase = await createSupabaseServerClient();
+    await supabase.auth.signOut();
+    return NextResponse.json({ success: true });
 }

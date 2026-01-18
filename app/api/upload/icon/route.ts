@@ -1,12 +1,17 @@
-'use server';
-
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-import { commitToGithub } from '@/lib/github';
+import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
     try {
+        // 1. Verify Authentication
+        const supabase = await createSupabaseServerClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+            console.error('Upload blocked: User not authenticated');
+            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+        }
+
         const data = await request.formData();
         const file: File | null = data.get('file') as unknown as File;
 
@@ -20,53 +25,33 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'Invalid file type. Only PNG, JPG, SVG, WEBP, GIF allowed.' }, { status: 400 });
         }
 
-        // Validate file size (max 500KB for icons)
-        const maxSize = 500 * 1024; // 500KB
-        if (file.size > maxSize) {
-            return NextResponse.json({ success: false, error: 'File too large. Max 500KB for icons.' }, { status: 400 });
-        }
-
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Save to public/icons (dedicated folder for skill icons)
+        // Save to public/icons (bucket folder)
         const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '');
-        const filename = `${Date.now()}-${safeName}`;
-        const uploadDir = path.join(process.cwd(), 'public', 'icons');
-        const filepath = path.join(uploadDir, filename);
+        const filename = `icons/${Date.now()}-${safeName}`; // Store in 'icons/' folder within 'uploads' bucket
 
-        // Try to save locally (will fail in Vercel Production)
-        let localSaved = false;
-        try {
-            await mkdir(uploadDir, { recursive: true });
-            await writeFile(filepath, buffer);
-            localSaved = true;
-        } catch (e) {
-            console.log('Local write skipped (Read-only FS or error):', e);
+        // 2. Upload using Admin Client (Bypass RLS)
+        const supabaseAdmin = createSupabaseAdminClient();
+        const { data: uploadData, error } = await supabaseAdmin.storage
+            .from('uploads') // Using the same 'uploads' bucket
+            .upload(filename, buffer, {
+                contentType: file.type,
+                upsert: false
+            });
+
+        if (error) {
+            console.error('Supabase Storage Error:', error);
+            return NextResponse.json({ success: false, error: 'Upload failed: ' + error.message }, { status: 500 });
         }
 
-        let gitUrl: string | undefined;
+        const { data: { publicUrl } } = supabaseAdmin.storage
+            .from('uploads')
+            .getPublicUrl(filename);
 
-        // Sync to GitHub
-        if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO) {
-            try {
-                const gitPath = `public/icons/${filename}`;
-                await commitToGithub(gitPath, buffer, `Upload icon ${filename} via CMS`);
-                gitUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPO}/main/public/icons/${filename}`;
-            } catch (error) {
-                console.error('Failed to sync uploaded icon to GitHub:', error);
-            }
-        }
-
-        if (!localSaved && !gitUrl) {
-            return NextResponse.json({ success: false, error: 'Storage failed: Cannot save locally (Read-only) and GitHub sync failed.' }, { status: 500 });
-        }
-
-        // Prefer local URL if saved (dev mode), otherwise fallback to Proxy URL (which fetches from GitHub)
-        const url = localSaved ? `/icons/${filename}` : `/api/icons/${filename}`;
-
-        return NextResponse.json({ success: true, url });
-    } catch (error) {
+        return NextResponse.json({ success: true, url: publicUrl });
+    } catch (error: any) {
         console.error('Icon upload error:', error);
         return NextResponse.json({ success: false, error: 'Upload failed' }, { status: 500 });
     }

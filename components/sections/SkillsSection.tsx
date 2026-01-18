@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
-import skillsData from "@/content/skills.json";
 import * as LucideIcons from "lucide-react";
+import { SkillCategory, Skill } from "@/types";
 
 // Legacy image-based icons (for backwards compatibility)
 const LegacyImageIcons: Record<string, string> = {
@@ -55,17 +55,6 @@ const skillColors: Record<string, string> = {
     behance: "#1769FF",
 };
 
-interface Skill {
-    name: string;
-    icon: string;
-    customIcon?: string;
-}
-
-interface SkillCategory {
-    name: string;
-    skills: Skill[];
-}
-
 // Helper to get Lucide icon component by name
 function getLucideIcon(iconName: string): React.ComponentType<{ size?: number; className?: string }> | null {
     // Try exact match first
@@ -92,9 +81,11 @@ function getIconColor(iconName: string): string {
     return skillColors[lowerName] || "#6366F1"; // Default to indigo
 }
 
-export default function SkillsSection() {
-    const categories: SkillCategory[] = skillsData.categories;
+interface SkillsSectionProps {
+    categories: SkillCategory[];
+}
 
+export default function SkillsSection({ categories }: SkillsSectionProps) {
     return (
         <section
             id="skills"

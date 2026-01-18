@@ -4,12 +4,13 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Github, ExternalLink } from "lucide-react";
-import projectsData from "@/content/projects.json";
 import { Project } from "@/types";
 
-const projects: Project[] = projectsData;
+interface ProjectsSectionProps {
+    projects: Project[];
+}
 
-export default function ProjectsSection() {
+export default function ProjectsSection({ projects }: ProjectsSectionProps) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
 

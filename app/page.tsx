@@ -7,8 +7,15 @@ import SkillsSection from "@/components/sections/SkillsSection";
 import CaseStudiesSection from "@/components/sections/CaseStudiesSection";
 import CTASection from "@/components/sections/CTASection";
 import Footer from "@/components/sections/Footer";
+import { getProjects, getSkills, getCaseStudies } from "./admin/actions";
 
-export default function Home() {
+export const revalidate = 60; // Revalidate at most every 60 seconds
+
+export default async function Home() {
+  const projects = await getProjects();
+  const skillsData = await getSkills();
+  const caseStudies = await getCaseStudies();
+
   return (
     <>
       <Navbar />
@@ -19,13 +26,13 @@ export default function Home() {
         <HeroSection />
 
         {/* Projects Section */}
-        <ProjectsSection />
+        <ProjectsSection projects={projects} />
 
         {/* Skills Section */}
-        <SkillsSection />
+        <SkillsSection categories={skillsData.categories} />
 
         {/* Case Studies Section */}
-        <CaseStudiesSection />
+        <CaseStudiesSection caseStudies={caseStudies} />
 
         {/* Call to Action Section */}
         <CTASection />

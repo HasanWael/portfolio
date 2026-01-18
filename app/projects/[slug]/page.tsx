@@ -1,16 +1,15 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import ProjectPageClient from "./ProjectPageClient";
-import projectsData from "@/content/projects.json";
+import { getProjects } from "@/app/admin/actions";
 import { Project } from "@/types";
-
-const projects: Project[] = projectsData as Project[];
 
 interface PageProps {
     params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
+    const projects = await getProjects();
     return projects.map((project) => ({
         slug: project.slug,
     }));
@@ -18,6 +17,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
+    const projects = await getProjects();
     const project = projects.find((p) => p.slug === slug);
 
     if (!project) {
@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProjectPage({ params }: PageProps) {
     const { slug } = await params;
+    const projects = await getProjects();
     const project = projects.find((p) => p.slug === slug);
 
     if (!project) {

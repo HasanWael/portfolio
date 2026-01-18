@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-import { commitToGithub } from '@/lib/github';
+import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
     try {
+        // 1. Verify Authentication
+        const supabase = await createSupabaseServerClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+            console.error('Upload blocked: User not authenticated');
+            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+        }
+
         const data = await request.formData();
         const file: File | null = data.get('file') as unknown as File;
 
@@ -15,45 +22,32 @@ export async function POST(request: NextRequest) {
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Save to public/uploads
-        // Ensure filename is safe and unique-ish
+        // Sanitize filename
         const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '');
         const filename = `${Date.now()}-${safeName}`;
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-        const filepath = path.join(uploadDir, filename);
 
-        // Try to save locally (will fail in Vercel Production)
-        let localSaved = false;
-        try {
-            await mkdir(uploadDir, { recursive: true });
-            await writeFile(filepath, buffer);
-            localSaved = true;
-        } catch (e) {
-            console.log('Local write skipped (Read-only FS or error):', e);
+        // 2. Upload using Admin Client (Bypass RLS for reliability/speed)
+        const supabaseAdmin = createSupabaseAdminClient();
+        const { data: uploadData, error } = await supabaseAdmin.storage
+            .from('uploads')
+            .upload(filename, buffer, {
+                contentType: file.type,
+                upsert: false
+            });
+
+        if (error) {
+            console.error('Supabase Storage Error:', error);
+            return NextResponse.json({ success: false, error: 'Upload failed: ' + error.message }, { status: 500 });
         }
 
-        let gitUrl: string | undefined;
+        // Get Public URL (Use standard client or manual construction)
+        const { data: { publicUrl } } = supabaseAdmin.storage
+            .from('uploads')
+            .getPublicUrl(filename);
 
-        // Sync to GitHub
-        if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO) {
-            try {
-                const gitPath = `public/uploads/${filename}`;
-                await commitToGithub(gitPath, buffer, `Upload image ${filename} via CMS`);
-                gitUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPO}/main/public/uploads/${filename}`;
-            } catch (error) {
-                console.error('Failed to sync uploaded image to GitHub:', error);
-            }
-        }
+        return NextResponse.json({ success: true, url: publicUrl });
 
-        if (!localSaved && !gitUrl) {
-            return NextResponse.json({ success: false, error: 'Storage failed: Cannot save locally (Read-only) and GitHub sync failed.' }, { status: 500 });
-        }
-
-        // Prefer local URL if saved (dev mode), otherwise fallback to Proxy URL (which fetches from GitHub)
-        const url = localSaved ? `/uploads/${filename}` : `/api/images/${filename}`;
-
-        return NextResponse.json({ success: true, url });
-    } catch (error) {
+    } catch (error: any) {
         console.error('Upload error:', error);
         return NextResponse.json({ success: false, error: 'Upload failed' }, { status: 500 });
     }
