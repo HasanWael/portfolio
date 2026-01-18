@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { LogOut } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import { ToastProvider } from '../components/ui/Toast';
@@ -29,7 +30,13 @@ export default function AdminLayout({
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex items-center justify-between h-16">
                             <div className="flex items-center gap-3">
-                                <span className="text-2xl font-bold text-black dark:text-white" style={{ fontFamily: 'var(--font-playfair)' }}>HSN.</span>
+                                <Link
+                                    href="/"
+                                    className="text-2xl font-bold text-black dark:text-white hover:text-accent dark:hover:text-accent transition-colors"
+                                    style={{ fontFamily: 'var(--font-playfair)' }}
+                                >
+                                    HSN.
+                                </Link>
                             </div>
 
                             <ThemeToggle />
