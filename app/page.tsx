@@ -12,9 +12,11 @@ import { getProjects, getSkills, getCaseStudies } from "./admin/actions";
 export const revalidate = 60; // Revalidate at most every 60 seconds
 
 export default async function Home() {
-  const projects = await getProjects();
+  const allProjects = await getProjects();
+  const projects = allProjects.filter((project) => project.visibility);
   const skillsData = await getSkills();
-  const caseStudies = await getCaseStudies();
+  const allCaseStudies = await getCaseStudies();
+  const caseStudies = allCaseStudies.filter((study) => study.visibility);
 
   return (
     <>

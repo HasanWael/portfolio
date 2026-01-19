@@ -92,10 +92,20 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                     {/* Left: Icon + Title + Tech Stack */}
                     <div className="flex items-start gap-6">
                         {/* App Icon */}
-                        <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-2xl bg-gradient-to-br from-accent to-accent-light flex items-center justify-center shadow-lg flex-shrink-0">
-                            <span className="text-white text-3xl lg:text-4xl font-bold">
-                                {project.title.charAt(0)}
-                            </span>
+                        <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-2xl overflow-hidden shadow-lg flex-shrink-0">
+                            {project.appIcon ? (
+                                <img
+                                    src={project.appIcon}
+                                    alt={`${project.title} icon`}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <div className="w-full h-full bg-gradient-to-br from-accent to-accent-light flex items-center justify-center">
+                                    <span className="text-white text-3xl lg:text-4xl font-bold">
+                                        {project.title.charAt(0)}
+                                    </span>
+                                </div>
+                            )}
                         </div>
 
                         {/* Title & Meta */}

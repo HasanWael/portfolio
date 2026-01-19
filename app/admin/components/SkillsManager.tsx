@@ -188,119 +188,121 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.95, opacity: 0 }}
-                    className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden"
+                    className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-hidden flex flex-col"
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
-                    <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+                    <div className="p-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
                         <h3 className="text-lg font-semibold dark:text-white">Choose Icon</h3>
                         <button onClick={onClose} className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
                             <X size={20} className="text-gray-500" />
                         </button>
                     </div>
 
-                    {/* Current Selection */}
-                    <div className="p-4 bg-gray-50 dark:bg-[#252525] border-b border-gray-200 dark:border-gray-800">
-                        <p className="text-xs text-gray-500 mb-2">Current Icon</p>
-                        <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-white dark:bg-[#1E1E1E] rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center">
-                                <IconPreview icon={currentIcon} customIcon={currentCustomIcon} size={28} />
-                            </div>
-                            <div>
-                                <p className="font-medium text-sm dark:text-white">
-                                    {currentCustomIcon ? 'Custom Icon' : currentIcon || 'None'}
-                                </p>
-                                <p className="text-xs text-gray-400">
-                                    {currentCustomIcon ? 'Uploaded image' : 'Lucide icon'}
-                                </p>
+                    <div className="flex-1">
+                        {/* Current Selection */}
+                        <div className="p-3 bg-gray-50 dark:bg-[#252525] border-b border-gray-200 dark:border-gray-800">
+                            <p className="text-xs text-gray-500 mb-2">Current Icon</p>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-white dark:bg-[#1E1E1E] rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center">
+                                    <IconPreview icon={currentIcon} customIcon={currentCustomIcon} size={24} />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm dark:text-white">
+                                        {currentCustomIcon ? 'Custom Icon' : currentIcon || 'None'}
+                                    </p>
+                                    <p className="text-xs text-gray-400">
+                                        {currentCustomIcon ? 'Uploaded image' : 'Lucide icon'}
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Upload Section */}
-                    <div className="p-4 border-b border-gray-200 dark:border-gray-800">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Upload Custom Icon</p>
-                        <button
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={isUploading}
-                            className="w-full flex items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg hover:border-accent hover:bg-accent/5 transition-all text-gray-500 hover:text-accent"
-                        >
-                            {isUploading ? (
-                                <Loader2 size={20} className="animate-spin" />
-                            ) : (
-                                <Upload size={20} />
-                            )}
-                            <span className="text-sm font-medium">
-                                {isUploading ? 'Uploading...' : 'Click to upload PNG, SVG, or JPG'}
-                            </span>
-                        </button>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                            onChange={handleUpload}
-                            className="hidden"
-                        />
-                        <p className="text-xs text-gray-400 mt-2 text-center">Max 500KB</p>
-                    </div>
+                        {/* Upload Section */}
+                        <div className="p-3 border-b border-gray-200 dark:border-gray-800">
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Upload Custom Icon</p>
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={isUploading}
+                                className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg hover:border-accent hover:bg-accent/5 transition-all text-gray-500 hover:text-accent"
+                            >
+                                {isUploading ? (
+                                    <Loader2 size={18} className="animate-spin" />
+                                ) : (
+                                    <Upload size={18} />
+                                )}
+                                <span className="text-sm font-medium">
+                                    {isUploading ? 'Uploading...' : 'Click to upload PNG, SVG, or JPG'}
+                                </span>
+                            </button>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                                onChange={handleUpload}
+                                className="hidden"
+                            />
+                            <p className="text-xs text-gray-400 mt-2 text-center">Max 500KB</p>
+                        </div>
 
-                    {/* Lucide Icons Section */}
-                    <div className="p-4">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Or Choose Lucide Icon</p>
+                        {/* Lucide Icons Section */}
+                        <div className="p-3">
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Or Choose Lucide Icon</p>
 
-                        {/* Search */}
-                        <input
-                            type="text"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Search icons..."
-                            className="w-full px-3 py-2 bg-gray-100 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 rounded-lg text-sm mb-3 outline-none focus:border-accent dark:text-white"
-                        />
+                            {/* Search */}
+                            <input
+                                type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Search icons..."
+                                className="w-full px-3 py-2 bg-gray-100 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 rounded-lg text-sm mb-3 outline-none focus:border-accent dark:text-white"
+                            />
 
-                        {/* Icon Grid */}
-                        <div className="grid grid-cols-6 gap-2 max-h-48 overflow-y-auto">
-                            {filteredIcons.map((iconName) => {
-                                const Icon = getLucideIcon(iconName);
-                                if (!Icon) return null;
+                            {/* Icon Grid */}
+                            <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto pr-1">
+                                {filteredIcons.map((iconName) => {
+                                    const Icon = getLucideIcon(iconName);
+                                    if (!Icon) return null;
 
-                                const isSelected = currentIcon === iconName && !currentCustomIcon;
+                                    const isSelected = currentIcon === iconName && !currentCustomIcon;
 
-                                return (
+                                    return (
+                                        <button
+                                            key={iconName}
+                                            onClick={() => {
+                                                onSelectIcon(iconName);
+                                                onClose();
+                                            }}
+                                            className={`p-2 rounded-lg flex items-center justify-center transition-all ${isSelected
+                                                ? 'bg-accent text-white'
+                                                : 'bg-gray-100 dark:bg-[#2A2A2A] hover:bg-accent/10 text-gray-600 dark:text-gray-400'
+                                                }`}
+                                            title={iconName}
+                                        >
+                                            <Icon size={18} />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Manual Input */}
+                            <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
+                                <p className="text-xs text-gray-400 mb-2">Or type any Lucide icon name:</p>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={currentIcon}
+                                        onChange={(e) => onSelectIcon(e.target.value)}
+                                        placeholder="e.g., Code, Database, Rocket"
+                                        className="flex-1 px-3 py-2 bg-gray-100 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-accent dark:text-white font-mono"
+                                    />
                                     <button
-                                        key={iconName}
-                                        onClick={() => {
-                                            onSelectIcon(iconName);
-                                            onClose();
-                                        }}
-                                        className={`p-3 rounded-lg flex items-center justify-center transition-all ${isSelected
-                                            ? 'bg-accent text-white'
-                                            : 'bg-gray-100 dark:bg-[#2A2A2A] hover:bg-accent/10 text-gray-600 dark:text-gray-400'
-                                            }`}
-                                        title={iconName}
+                                        onClick={onClose}
+                                        className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-hover transition-colors"
                                     >
-                                        <Icon size={20} />
+                                        Done
                                     </button>
-                                );
-                            })}
-                        </div>
-
-                        {/* Manual Input */}
-                        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-800">
-                            <p className="text-xs text-gray-400 mb-2">Or type any Lucide icon name:</p>
-                            <div className="flex gap-2">
-                                <input
-                                    type="text"
-                                    value={currentIcon}
-                                    onChange={(e) => onSelectIcon(e.target.value)}
-                                    placeholder="e.g., Code, Database, Rocket"
-                                    className="flex-1 px-3 py-2 bg-gray-100 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-accent dark:text-white font-mono"
-                                />
-                                <button
-                                    onClick={onClose}
-                                    className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-hover transition-colors"
-                                >
-                                    Done
-                                </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -583,17 +585,21 @@ export default function SkillsManager() {
         : null;
 
     return (
-        <div className="space-y-8 max-w-4xl mx-auto">
+        <>
             {/* Icon Picker Modal */}
             {iconPickerState && currentSkillForPicker && (
                 <IconPicker
                     isOpen={true}
                     onClose={() => setIconPickerState(null)}
                     onSelectIcon={(iconName) => {
-                        updateSkill(iconPickerState.categoryIndex, iconPickerState.skillIndex, 'icon', iconName);
+                        if (iconPickerState) {
+                            updateSkill(iconPickerState.categoryIndex, iconPickerState.skillIndex, 'icon', iconName);
+                        }
                     }}
                     onUploadIcon={(url) => {
-                        updateSkillCustomIcon(iconPickerState.categoryIndex, iconPickerState.skillIndex, url);
+                        if (iconPickerState) {
+                            updateSkillCustomIcon(iconPickerState.categoryIndex, iconPickerState.skillIndex, url);
+                        }
                     }}
                     currentIcon={currentSkillForPicker.icon}
                     currentCustomIcon={currentSkillForPicker.customIcon}
@@ -615,103 +621,108 @@ export default function SkillsManager() {
                 variant="danger"
             />
 
-            {/* Header Actions */}
-            <div className="flex justify-between items-center sticky top-0 bg-gray-50/80 dark:bg-[#121212]/80 backdrop-blur-sm py-4 z-10 border-b border-gray-200 dark:border-gray-800 -mx-4 px-4">
-                <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-semibold dark:text-white">Skills & Categories</h2>
-                    {hasChanges && <span className="text-xs text-amber-500 font-medium animate-pulse">• Unsaved changes</span>}
+            <div className="space-y-6">
+                {/* Header Actions */}
+                <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                        <h2 className="text-xl font-semibold dark:text-white">Skills & Categories</h2>
+                        {hasChanges && <span className="text-xs text-amber-500 font-medium animate-pulse">• Unsaved changes</span>}
+                    </div>
+                    <div className="flex gap-3">
+                        <button
+                            onClick={handleSave}
+                            disabled={!hasChanges || isSaving}
+                            className="bg-accent hover:bg-accent-hover text-white px-6 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                        >
+                            {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                            Save Changes
+                        </button>
+                    </div>
                 </div>
-                <div className="flex gap-3">
-                    <button
-                        onClick={addCategory}
-                        className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-2"
-                    >
-                        <Plus size={16} /> Add Category
-                    </button>
-                    <button
-                        onClick={handleSave}
-                        disabled={!hasChanges || isSaving}
-                        className="bg-accent hover:bg-accent-hover text-white px-6 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
-                    >
-                        {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                        Save Changes
-                    </button>
-                </div>
-            </div>
 
-            <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragStart={handleDragStart}
-                onDragEnd={(event) => {
-                    const { active, over } = event;
-                    if (!over) return;
+                <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragStart={handleDragStart}
+                    onDragEnd={(event) => {
+                        const { active, over } = event;
+                        if (!over) return;
 
-                    if (active.id.toString().startsWith('cat-')) {
-                        moveCategory(active.id.toString(), over.id.toString());
-                    } else if (active.id.toString().startsWith('skill-')) {
-                        moveSkill(active.id.toString(), over.id.toString());
-                    }
-                }}
-            >
-                <SortableContext
-                    items={data.categories.map(c => `cat-${c.name}`)}
-                    strategy={verticalListSortingStrategy}
+                        if (active.id.toString().startsWith('cat-')) {
+                            moveCategory(active.id.toString(), over.id.toString());
+                        } else if (active.id.toString().startsWith('skill-')) {
+                            moveSkill(active.id.toString(), over.id.toString());
+                        }
+                    }}
                 >
-                    <div className="space-y-6">
-                        {data.categories.map((category, catIndex) => (
-                            <SortableItem
-                                key={`cat-${category.name}`}
-                                id={`cat-${category.name}`}
-                                className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
-                            >
-                                {/* Category Header */}
-                                <div className="p-4 bg-gray-50 dark:bg-[#2A2A2A]/50 border-b border-gray-100 dark:border-gray-800 flex items-center gap-4">
-                                    <div className="cursor-grab active:cursor-grabbing p-1 touch-none">
-                                        <GripVertical className="text-gray-400" size={20} />
-                                    </div>
+                    <SortableContext
+                        items={data.categories.map(c => `cat-${c.name}`)}
+                        strategy={rectSortingStrategy}
+                    >
+                        {/* Categories Grid - Standard Grid Spacing */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {data.categories.map((category, catIndex) => (
+                                <SortableItem
+                                    key={`cat-${category.name}`}
+                                    id={`cat-${category.name}`}
+                                    className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-[#2A2A2A] shadow-sm hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-700 transition-all overflow-hidden flex flex-col group"
+                                >
+                                    {/* Category Header */}
+                                    <div className="p-4 flex items-start gap-3 bg-gray-50/50 dark:bg-white/[0.02]">
+                                        <div className="cursor-grab active:cursor-grabbing p-1 touch-none mt-0.5 opacity-50 hover:opacity-100">
+                                            <div className="grid grid-cols-2 gap-0.5">
+                                                {[...Array(6)].map((_, i) => (
+                                                    <div key={i} className="w-1 h-1 rounded-full bg-gray-400 dark:bg-gray-500" />
+                                                ))}
+                                            </div>
+                                        </div>
 
-                                    <div className="flex-1">
-                                        <input
-                                            type="text"
-                                            value={category.name}
-                                            onChange={(e) => updateCategoryName(catIndex, e.target.value)}
-                                            className="bg-transparent text-lg font-bold text-black dark:text-white outline-none placeholder-gray-400 w-full"
-                                            placeholder="Category Name"
-                                            onKeyDown={(e) => e.stopPropagation()} // Prevent drag trigger on input
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={category.name}
+                                                    onChange={(e) => updateCategoryName(catIndex, e.target.value)}
+                                                    className="bg-transparent text-base font-semibold text-black dark:text-white outline-none placeholder-gray-400 flex-1 min-w-0"
+                                                    placeholder="Category Name"
+                                                    onKeyDown={(e) => e.stopPropagation()}
+                                                    onPointerDown={(e) => e.stopPropagation()}
+                                                />
+                                                <span className="flex-shrink-0 px-2 py-0.5 bg-gray-100 dark:bg-[#2A2A2A] text-gray-500 dark:text-gray-400 text-xs font-medium rounded-full border border-gray-200 dark:border-gray-700">
+                                                    {category.skills.length}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={() => deleteCategory(catIndex)}
+                                            className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                                             onPointerDown={(e) => e.stopPropagation()}
-                                        />
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
                                     </div>
 
-                                    <button
-                                        onClick={() => deleteCategory(catIndex)}
-                                        className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                                    >
-                                        <Trash2 size={18} />
-                                    </button>
-                                </div>
-
-                                {/* Skills Grid */}
-                                <div className="p-6">
-                                    <SortableContext
-                                        items={category.skills.map(s => `skill-${catIndex}-${s.name}`)}
-                                        strategy={rectSortingStrategy}
-                                    >
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {/* Skills List */}
+                                    <div className="px-4 pb-4 pt-2 flex-1 flex flex-col gap-2">
+                                        <SortableContext
+                                            items={category.skills.map(s => `skill-${catIndex}-${s.name}`)}
+                                            strategy={verticalListSortingStrategy}
+                                        >
                                             {category.skills.map((skill, skillIndex) => (
                                                 <SortableSkillItem
                                                     key={`skill-${catIndex}-${skill.name}`}
                                                     id={`skill-${catIndex}-${skill.name}`}
-                                                    className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-[#252525] group touch-none"
+                                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-[#252525] border border-gray-100 dark:border-[#2A2A2A] group touch-none hover:border-accent dark:hover:border-accent transition-colors"
                                                 >
-                                                    {/* Icon Button */}
+                                                    {/* Icon */}
                                                     <button
                                                         onClick={() => setIconPickerState({ isOpen: true, categoryIndex: catIndex, skillIndex })}
-                                                        className="w-10 h-10 flex-shrink-0 bg-white dark:bg-[#1E1E1E] rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:border-accent hover:bg-accent/5 transition-all"
+                                                        className="w-8 h-8 flex-shrink-0 rounded-md bg-white dark:bg-[#1E1E1E] border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center hover:bg-accent/5 hover:border-accent/50 transition-all text-gray-500 dark:text-gray-400"
                                                         title="Click to change icon"
                                                         onPointerDown={(e) => e.stopPropagation()}
                                                     >
-                                                        <IconPreview icon={skill.icon} customIcon={skill.customIcon} size={20} />
+                                                        <IconPreview icon={skill.icon} customIcon={skill.customIcon} size={16} />
                                                     </button>
 
                                                     {/* Skill Name Input */}
@@ -720,62 +731,77 @@ export default function SkillsManager() {
                                                             type="text"
                                                             value={skill.name}
                                                             onChange={(e) => updateSkill(catIndex, skillIndex, 'name', e.target.value)}
-                                                            className="w-full bg-transparent text-sm font-medium text-black dark:text-white outline-none"
+                                                            className="w-full bg-transparent text-sm font-medium text-black dark:text-white outline-none placeholder-gray-400"
                                                             placeholder="Skill Name"
                                                             onKeyDown={(e) => e.stopPropagation()}
                                                             onPointerDown={(e) => e.stopPropagation()}
                                                         />
-                                                        <p className="text-xs text-gray-400 truncate">
-                                                            {skill.customIcon ? 'Custom icon' : `Icon: ${skill.icon}`}
-                                                        </p>
                                                     </div>
 
                                                     {/* Delete Button */}
                                                     <button
                                                         onClick={() => deleteSkill(catIndex, skillIndex)}
-                                                        className="p-1.5 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        className="p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                                                         onPointerDown={(e) => e.stopPropagation()}
                                                     >
                                                         <X size={14} />
                                                     </button>
+
+                                                    {/* Drag Handle */}
+                                                    <div className="cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <GripVertical size={14} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
+                                                    </div>
                                                 </SortableSkillItem>
                                             ))}
+                                        </SortableContext>
 
-                                            <button
-                                                onClick={() => addSkill(catIndex)}
-                                                className="flex items-center justify-center gap-2 p-4 rounded-lg border border-dashed border-gray-300 dark:border-gray-700 text-gray-400 hover:text-accent hover:border-accent hover:bg-accent/5 transition-all text-sm font-medium h-[74px]"
-                                            >
-                                                <Plus size={16} /> Add Skill
-                                            </button>
-                                        </div>
-                                    </SortableContext>
+                                        {/* Add Skill Button */}
+                                        <button
+                                            onClick={() => addSkill(catIndex)}
+                                            className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-dashed border-gray-200 dark:border-[#2A2A2A] text-gray-400 dark:text-gray-500 hover:text-accent hover:border-accent hover:bg-accent/5 dark:hover:text-accent dark:hover:border-accent transition-all text-xs font-semibold uppercase tracking-wide mt-1"
+                                            onPointerDown={(e) => e.stopPropagation()}
+                                        >
+                                            <Plus size={14} /> Add Skill
+                                        </button>
+                                    </div>
+                                </SortableItem>
+                            ))}
+
+                            {/* New Category Card */}
+                            <button
+                                onClick={addCategory}
+                                className="bg-gray-50 dark:bg-[#1E1E1E]/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-[#2A2A2A] hover:border-accent hover:bg-accent/5 dark:hover:border-accent dark:hover:bg-accent/5 transition-all flex flex-col items-center justify-center gap-3 py-12 px-6 group min-h-[200px]"
+                            >
+                                <div className="w-12 h-12 rounded-full bg-white dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-800 flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
+                                    <Plus size={24} className="text-gray-400 group-hover:text-accent transition-colors" />
                                 </div>
-                            </SortableItem>
-                        ))}
-                    </div>
-                </SortableContext>
-
-                {/* Drag Overlay (Optional visual polish) */}
-                <DragOverlay>
-                    {activeId && activeId.startsWith('cat-') ? (
-                        <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-accent shadow-xl p-4 opacity-90 w-[300px]">
-                            Category Item
+                                <div className="text-center">
+                                    <p className="text-gray-500 dark:text-gray-300 font-medium text-sm group-hover:text-accent transition-colors">Create New Category</p>
+                                </div>
+                            </button>
                         </div>
-                    ) : null}
-                    {activeId && activeId.startsWith('skill-') ? (
-                        <div className="bg-white dark:bg-[#1E1E1E] rounded-lg border border-accent shadow-xl p-3 opacity-90 w-[200px]">
-                            Skill Item
-                        </div>
-                    ) : null}
-                </DragOverlay>
+                    </SortableContext>
 
-            </DndContext>
+                    {/* Drag Overlay */}
+                    <DragOverlay>
+                        {activeId && activeId.startsWith('cat-') ? (
+                            <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border-2 border-accent shadow-2xl p-4 opacity-95 w-[300px]">
+                                <div className="flex items-center gap-2 text-black dark:text-white font-medium">
+                                    <GripVertical size={16} className="text-accent" />
+                                    Moving Category
+                                </div>
+                            </div>
+                        ) : null}
+                        {activeId && activeId.startsWith('skill-') ? (
+                            <div className="bg-white dark:bg-[#252525] rounded-lg border-2 border-accent shadow-2xl px-4 py-3 opacity-95 flex items-center gap-2">
+                                <div className="text-black dark:text-white text-sm font-medium">Moving Skill</div>
+                                <GripVertical size={14} className="text-accent" />
+                            </div>
+                        ) : null}
+                    </DragOverlay>
 
-            {data.categories.length === 0 && (
-                <div className="p-12 text-center border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-xl text-gray-400">
-                    No categories found. Add one to get started.
-                </div>
-            )}
-        </div>
+                </DndContext>
+            </div>
+        </>
     );
 }

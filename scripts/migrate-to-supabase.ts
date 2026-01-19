@@ -35,7 +35,7 @@ async function migrateProjects() {
             short_description: p.shortDescription,
             tech_stack: p.techStack,
             thumbnail: p.thumbnail,
-            featured: p.featured,
+            visibility: p.visibility ?? p.featured ?? true,
             overview: p.overview,
             role: p.role,
             responsibilities: p.responsibilities,

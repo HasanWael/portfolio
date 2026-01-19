@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { CaseStudy } from '@/types';
 import { getCaseStudies, saveCaseStudies } from '../actions';
-import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, Save, Loader2, Link as LinkIcon, ExternalLink } from 'lucide-react';
+import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, Save, Loader2, Link as LinkIcon, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import ImageUploader from './ImageUploader';
 import { motion } from 'framer-motion';
 import { useToast } from './ui/Toast';
@@ -46,7 +46,8 @@ export default function CaseStudiesManager() {
             links: {
                 live: '',
                 figma: ''
-            }
+            },
+            visibility: true
         };
         setFormData(newCaseStudy);
         setEditingId(newCaseStudy.id);
@@ -119,6 +120,21 @@ export default function CaseStudiesManager() {
 
         setCaseStudies(updatedList);
         await saveCaseStudies(updatedList);
+    }
+
+    async function toggleVisibility(id: string) {
+        const updatedList = caseStudies.map(p =>
+            p.id === id ? { ...p, visibility: !p.visibility } : p
+        );
+        setCaseStudies(updatedList);
+        const result = await saveCaseStudies(updatedList);
+
+        if (result.success) {
+            const item = updatedList.find(p => p.id === id);
+            toast.success(item?.visibility ? 'Design is now visible' : 'Design is now hidden');
+        } else {
+            toast.error('Failed to update visibility');
+        }
     }
 
     if (isLoading) {
@@ -195,6 +211,16 @@ export default function CaseStudiesManager() {
 
                         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
+                                onClick={() => toggleVisibility(item.id)}
+                                className={`p-2 rounded-lg transition-colors ${item.visibility
+                                    ? 'text-gray-500 hover:text-accent hover:bg-blue-50 dark:hover:bg-blue-900/10'
+                                    : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                    }`}
+                                title={item.visibility ? 'Hide from portfolio' : 'Show in portfolio'}
+                            >
+                                {item.visibility ? <Eye size={18} /> : <EyeOff size={18} />}
+                            </button>
+                            <button
                                 onClick={() => handleEdit(item)}
                                 className="p-2 text-gray-500 hover:text-accent hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded-lg transition-colors"
                                 title="Edit"
@@ -249,59 +275,88 @@ function CaseStudyEditor({
     };
 
     return (
-        <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
-            <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-bold dark:text-white">{caseStudy.id?.includes('case-') ? 'Edit Design' : 'Create Design'}</h3>
-                <div className="flex gap-3">
+        <div className="space-y-6">
+            {/* Header / Actions */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#1E1E1E] p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+                <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <span onClick={onCancel} className="cursor-pointer hover:text-black dark:hover:text-white">Designs</span>
+                        <ChevronDown size={14} className="-rotate-90" />
+                        <span className="text-black dark:text-white font-medium">{caseStudy.title || 'New Design'}</span>
+                    </div>
+                    <h2 className="text-2xl font-bold text-black dark:text-white tracking-tight">
+                        Edit Design Details
+                    </h2>
+                </div>
+                <div className="flex gap-3 w-full sm:w-auto">
                     <button
                         onClick={onCancel}
-                        className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                        className="flex-1 sm:flex-none px-5 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-[#2A2A2A] hover:bg-gray-200 dark:hover:bg-[#333] rounded-lg transition-colors"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={onSave}
                         disabled={isSaving}
-                        className="bg-accent hover:bg-accent-hover text-white px-6 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-70"
+                        className="flex-1 sm:flex-none bg-accent hover:bg-accent-hover text-white px-6 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:shadow-lg disabled:opacity-70 disabled:hover:shadow-none"
                     >
-                        {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                        Save Design
+                        {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+                        Save Changes
                     </button>
                 </div>
             </div>
 
-            <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                        <Input label="Title" value={caseStudy.title} onChange={v => updateField('title', v)} />
-                        <Input label="Subtitle" value={caseStudy.subtitle} onChange={v => updateField('subtitle', v)} />
-                    </div>
-                    <div className="space-y-4">
-                        <ImageUploader label="Thumbnail" value={caseStudy.thumbnail} onChange={v => updateField('thumbnail', v)} />
-                        <div className="grid grid-cols-2 gap-4">
-                            <Input
-                                label="Live Link"
-                                value={caseStudy.links?.live}
-                                onChange={v => updateLinks('live', v)}
-                                placeholder="https://..."
-                            />
-                            <Input
-                                label="Figma Link"
-                                value={caseStudy.links?.figma}
-                                onChange={v => updateLinks('figma', v)}
-                                placeholder="https://..."
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Main Content */}
+                <div className="lg:col-span-2 space-y-6">
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+                        <div className="space-y-6">
+                            <div className="grid grid-cols-1 gap-6">
+                                <Input label="Title" value={caseStudy.title} onChange={v => updateField('title', v)} />
+                                <Input label="Subtitle" value={caseStudy.subtitle} onChange={v => updateField('subtitle', v)} />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <Input
+                                    label="Live Link"
+                                    value={caseStudy.links?.live}
+                                    onChange={v => updateLinks('live', v)}
+                                    placeholder="https://..."
+                                />
+                                <Input
+                                    label="Figma Link"
+                                    value={caseStudy.links?.figma}
+                                    onChange={v => updateLinks('figma', v)}
+                                    placeholder="https://..."
+                                />
+                            </div>
+
+                            <TextArea
+                                label="Description"
+                                value={caseStudy.description}
+                                onChange={v => updateField('description', v)}
+                                rows={8}
                             />
                         </div>
                     </div>
                 </div>
 
-                <div className="space-y-4">
-                    <TextArea
-                        label="Description"
-                        value={caseStudy.description}
-                        onChange={v => updateField('description', v)}
-                        rows={6}
-                    />
+                {/* Sidebar */}
+                <div className="space-y-6">
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+                        <h4 className="text-sm font-bold text-black dark:text-white uppercase tracking-wider mb-4 flex justify-between items-center">
+                            Thumbnail
+                            <span className="text-[10px] bg-gray-100 dark:bg-[#2A2A2A] px-2 py-0.5 rounded text-gray-500">16:9</span>
+                        </h4>
+                        <div className="mb-2">
+                            <ImageUploader
+                                label=""
+                                value={caseStudy.thumbnail}
+                                onChange={v => updateField('thumbnail', v)}
+                            />
+                        </div>
+                        <p className="text-xs text-center text-gray-400 mt-2">Recommended: 1920x1080px, Max 5MB</p>
+                    </div>
                 </div>
             </div>
         </div>

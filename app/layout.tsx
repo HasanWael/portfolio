@@ -106,6 +106,7 @@ export default function RootLayout({
         />
       </head>
       <body
+        suppressHydrationWarning
         className={`${inter.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} antialiased font-sans transition-colors duration-300`}
       >
         <main>{children}</main>

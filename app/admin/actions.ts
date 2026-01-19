@@ -51,6 +51,7 @@ export async function getProjects(): Promise<Project[]> {
             ...p,
             shortDescription: p.short_description,
             techStack: techStack,
+            appIcon: p.app_icon,
             // outcomes, screenshots, challenges are same name
         };
     });
@@ -77,6 +78,10 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
                 const path = extractStoragePath(p.thumbnail);
                 if (path) filesToDelete.push(path);
             }
+            if (p.app_icon) {
+                const path = extractStoragePath(p.app_icon);
+                if (path) filesToDelete.push(path);
+            }
             if (p.screenshots && Array.isArray(p.screenshots)) {
                 p.screenshots.forEach((s: string) => {
                     const path = extractStoragePath(s);
@@ -93,6 +98,12 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
             // Check thumbnail change
             if (oldP.thumbnail && oldP.thumbnail !== newP.thumbnail) {
                 const path = extractStoragePath(oldP.thumbnail);
+                if (path) filesToDelete.push(path);
+            }
+
+            // Check app icon change
+            if (oldP.app_icon && oldP.app_icon !== newP.appIcon) {
+                const path = extractStoragePath(oldP.app_icon);
                 if (path) filesToDelete.push(path);
             }
 
@@ -136,7 +147,8 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
             short_description: p.shortDescription,
             tech_stack: p.techStack,
             thumbnail: p.thumbnail,
-            featured: p.featured,
+            app_icon: p.appIcon,
+            visibility: p.visibility,
             overview: p.overview,
             role: p.role,
             responsibilities: p.responsibilities,
@@ -306,7 +318,8 @@ export async function getCaseStudies(): Promise<CaseStudy[]> {
         links: {
             live: c.link_live,
             figma: c.link_figma
-        }
+        },
+        visibility: c.visibility
     }));
 }
 
@@ -364,6 +377,7 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
             thumbnail: c.thumbnail,
             link_live: c.links.live,
             link_figma: c.links.figma,
+            visibility: c.visibility,
             display_order: index,
             updated_at: new Date().toISOString()
         }));

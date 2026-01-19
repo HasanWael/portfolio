@@ -11,7 +11,8 @@ export interface Project {
   shortDescription: string;
   techStack: { label: string; color: string }[];
   thumbnail: string;
-  featured: boolean;
+  appIcon?: string;
+  visibility: boolean;
   overview: string;
   role: string;
   responsibilities: string[];
@@ -49,6 +50,7 @@ export interface CaseStudy {
   description: string;
   thumbnail: string;
   links: CaseStudyLinks;
+  visibility: boolean;
 }
 
 export interface Section {

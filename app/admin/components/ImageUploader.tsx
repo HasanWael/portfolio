@@ -21,6 +21,44 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
         setPreview(value);
     }, [value]);
 
+    const [fileInfo, setFileInfo] = useState<{ name: string; size: string | null } | null>(null);
+
+    function formatBytes(bytes: number, decimals = 1) {
+        if (!+bytes) return '0 B';
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+    }
+
+    useEffect(() => {
+        if (!value) {
+            setFileInfo(null);
+            return;
+        }
+
+        // Decode filename from URL and remove timestamps if possible (or just take last part)
+        // Usually Supabase adds 'folder/filename.ext'. We take the last part.
+        let name = value.split('/').pop() || 'Unknown';
+        try {
+            name = decodeURIComponent(name);
+            name = name.replace(/^\d+-/, '');
+        } catch (e) { }
+
+        const info = { name, size: null as string | null };
+        setFileInfo(info);
+
+        fetch(value, { method: 'HEAD' })
+            .then(res => {
+                const size = res.headers.get('content-length');
+                if (size) {
+                    setFileInfo(prev => prev ? { ...prev, size: formatBytes(parseInt(size)) } : null);
+                }
+            })
+            .catch(err => console.error('Error fetching image size:', err));
+    }, [value]);
+
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -40,7 +78,11 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
 
             if (data.success) {
                 onChange(data.url);
-                // setPreview(data.url); // Not strictly needed as useEffect handles it, but good for instant feedback
+                // Pre-set size immediately if possible, though useEffect will handle it
+                setFileInfo({
+                    name: file.name,
+                    size: formatBytes(file.size)
+                });
             } else {
                 toast.error('Upload failed: ' + (data.error || 'Unknown error'));
             }
@@ -49,14 +91,14 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
             toast.error('Something went wrong during upload.');
         } finally {
             setIsUploading(false);
-            // Reset input so same file can be selected again if needed
             if (fileInputRef.current) fileInputRef.current.value = '';
         }
     };
 
+    // ... existing handleRemove ...
+
     const handleRemove = () => {
         onChange('');
-        // setPreview(''); // useEffect will handle
     };
 
     return (
@@ -110,22 +152,30 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
                             <X size={18} />
                         </button>
                     </div>
-
-                    {/* URL Overlay for Copying/Editing if needed - keeping it simple for now, just visual */}
                 </div>
             )}
 
-            {/* Fallback URL Input */}
-            <div className="relative">
-                <input
-                    type="text"
-                    value={value || ''}
-                    onChange={(e) => onChange(e.target.value)}
-                    placeholder="Or paste image URL..."
-                    className="w-full pl-9 pr-3 py-2 bg-transparent border-b border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-400 focus:border-accent outline-none transition-colors placeholder:text-gray-300 dark:placeholder:text-gray-600"
-                />
-                <ImageIcon size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
-            </div>
+            {/* File Info or Fallback URL Input */}
+            {value && fileInfo ? (
+                <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-xs group hover:border-accent/30 transition-colors">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <ImageIcon size={14} className="text-gray-400 flex-shrink-0" />
+                        <span className="font-medium text-gray-700 dark:text-gray-300 truncate" title={fileInfo.name}>{fileInfo.name}</span>
+                    </div>
+                    <span className="text-gray-400 font-mono ml-2 flex-shrink-0 text-[10px]">{fileInfo.size || 'Loading...'}</span>
+                </div>
+            ) : (
+                <div className="relative">
+                    <input
+                        type="text"
+                        value={value || ''}
+                        onChange={(e) => onChange(e.target.value)}
+                        placeholder="Or paste image URL..."
+                        className="w-full pl-9 pr-3 py-2 bg-transparent border-b border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-400 focus:border-accent outline-none transition-colors placeholder:text-gray-300 dark:placeholder:text-gray-600"
+                    />
+                    <ImageIcon size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
+                </div>
+            )}
         </div>
     );
 }

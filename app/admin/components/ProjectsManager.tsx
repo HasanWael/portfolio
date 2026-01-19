@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Project, ProjectChallenge } from '@/types';
 import { getProjects, saveProjects } from '../actions';
-import { Plus, Pencil, Trash2, MoveUp, MoveDown, X, Save, Loader2, ChevronDown, ChevronUp, GripVertical, Globe, Github, LayoutGrid, FileText, Target, ShieldAlert, Layers, UserCircle, Award, Image as ImageIcon } from 'lucide-react';
+import { Plus, Pencil, Trash2, MoveUp, MoveDown, X, Save, Loader2, ChevronDown, ChevronUp, GripVertical, Globe, Github, LayoutGrid, FileText, Target, ShieldAlert, Layers, UserCircle, Award, Image as ImageIcon, Eye, EyeOff, Upload } from 'lucide-react';
 import ImageUploader from './ImageUploader';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from './ui/Toast';
@@ -44,7 +44,8 @@ export default function ProjectsManager() {
             shortDescription: '',
             techStack: [],
             thumbnail: '',
-            featured: false,
+            appIcon: '',
+            visibility: true,
             overview: '',
             role: '',
             responsibilities: [],
@@ -128,6 +129,21 @@ export default function ProjectsManager() {
         await saveProjects(updatedProjects);
     }
 
+    async function toggleVisibility(id: string) {
+        const updatedProjects = projects.map(p =>
+            p.id === id ? { ...p, visibility: !p.visibility } : p
+        );
+        setProjects(updatedProjects);
+        const result = await saveProjects(updatedProjects);
+
+        if (result.success) {
+            const project = updatedProjects.find(p => p.id === id);
+            toast.success(project?.visibility ? 'Project is now visible' : 'Project is now hidden');
+        } else {
+            toast.error('Failed to update visibility');
+        }
+    }
+
     if (isLoading) {
         return <div className="flex justify-center p-12 text-gray-400"><Loader2 className="animate-spin" /></div>;
     }
@@ -199,16 +215,21 @@ export default function ProjectsManager() {
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                                 <h3 className="font-medium text-black dark:text-white truncate">{project.title}</h3>
-                                {project.featured && (
-                                    <span className="px-1.5 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-[10px] font-bold uppercase tracking-wider rounded">
-                                        Featured
-                                    </span>
-                                )}
                             </div>
                             <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{project.shortDescription}</p>
                         </div>
 
                         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                                onClick={() => toggleVisibility(project.id)}
+                                className={`p-2 rounded-lg transition-colors ${project.visibility
+                                    ? 'text-gray-500 hover:text-accent hover:bg-blue-50 dark:hover:bg-blue-900/10'
+                                    : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                    }`}
+                                title={project.visibility ? 'Hide from portfolio' : 'Show in portfolio'}
+                            >
+                                {project.visibility ? <Eye size={18} /> : <EyeOff size={18} />}
+                            </button>
                             <button
                                 onClick={() => handleEdit(project)}
                                 className="p-2 text-gray-500 hover:text-accent hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded-lg transition-colors"
@@ -256,6 +277,58 @@ function ProjectEditor({
     allProjects: Project[]
 }) {
     const [activeTab, setActiveTab] = useState<'overview' | 'role' | 'challenges' | 'outcomes'>('overview');
+    const multipleFileInputRef = useRef<HTMLInputElement>(null);
+    const [isBulkUploading, setIsBulkUploading] = useState(false);
+    const toast = useToast();
+
+    const handleBulkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        setIsBulkUploading(true);
+        const newUrls: string[] = [];
+        const errors: string[] = [];
+
+        // Upload in parallel
+        const uploadPromises = Array.from(files).map(async (file) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    return data.url;
+                } else {
+                    errors.push(file.name);
+                    return null;
+                }
+            } catch (e) {
+                errors.push(file.name);
+                return null;
+            }
+        });
+
+        const results = await Promise.all(uploadPromises);
+        const successUrls = results.filter((url): url is string => url !== null);
+
+        if (successUrls.length > 0) {
+            // Need to directly call onChange here since updateField is defined later in closureScope which is fine, 
+            // but updateField uses project from props which is also fine.
+            // Wait, updateField is defined below this block now.
+            // I should move this handler BELOW updateField or use onChange directly.
+            // Using onChange directly:
+            const currentScreenshots = project.screenshots || [];
+            onChange({ ...project, screenshots: [...currentScreenshots, ...successUrls] });
+            toast.success(`Uploaded ${successUrls.length} screenshots`);
+        }
+
+        if (errors.length > 0) {
+            toast.error(`Failed to upload ${errors.length} files`);
+        }
+
+        setIsBulkUploading(false);
+        if (multipleFileInputRef.current) multipleFileInputRef.current.value = '';
+    };
 
     const updateField = (field: keyof Project, value: any) => {
         onChange({ ...project, [field]: value });
@@ -322,6 +395,16 @@ function ProjectEditor({
                                 <h3 className="text-lg font-bold text-black dark:text-white">Project Information</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">Core details and metadata for the project.</p>
                             </div>
+                        </div>
+
+                        {/* App Icon */}
+                        <div className="mb-6">
+                            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">App Icon</label>
+                            <ScreenshotRow
+                                value={project.appIcon || ''}
+                                onChange={v => updateField('appIcon', v)}
+                                onRemove={() => updateField('appIcon', '')}
+                            />
                         </div>
 
                         <div className="space-y-6">
@@ -489,6 +572,8 @@ function ProjectEditor({
 
                 {/* Right Column (Sidebar) */}
                 <div className="space-y-6">
+
+
                     {/* Thumbnail Card */}
                     <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
                         <h4 className="text-sm font-bold text-black dark:text-white uppercase tracking-wider mb-4 flex justify-between items-center">
@@ -510,54 +595,44 @@ function ProjectEditor({
                         <div className="flex justify-between items-center mb-4">
                             <h4 className="text-sm font-bold text-black dark:text-white uppercase tracking-wider">Screenshots</h4>
                             <button
-                                onClick={() => updateField('screenshots', [...(project.screenshots || []), ''])}
-                                className="text-xs text-accent hover:text-accent-hover font-medium flex items-center gap-1 transition-colors"
+                                onClick={() => multipleFileInputRef.current?.click()}
+                                disabled={isBulkUploading}
+                                className="text-xs text-accent hover:text-accent-hover font-medium flex items-center gap-1 transition-colors disabled:opacity-50"
                             >
-                                <Plus size={12} /> Add New
+                                {isBulkUploading ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
+                                {isBulkUploading ? 'Uploading...' : 'Add Screenshots'}
                             </button>
+                            <input
+                                ref={multipleFileInputRef}
+                                type="file"
+                                multiple
+                                accept="image/*"
+                                onChange={handleBulkUpload}
+                                className="hidden"
+                            />
                         </div>
 
-                        <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                        <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1">
                             {project.screenshots?.map((url, idx) => (
-                                <div key={idx} className="relative group bg-gray-50 dark:bg-[#2A2A2A] p-2 rounded-lg border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                                    <div className="w-12 h-12 bg-gray-200 dark:bg-black rounded overflow-hidden flex-shrink-0">
-                                        {url ? (
-                                            <img src={url} alt={`Screenshot ${idx}`} className="w-full h-full object-cover" />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-400">
-                                                <ImageIcon size={16} />
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <input
-                                            type="text"
-                                            value={url}
-                                            onChange={e => {
-                                                const newScreenshots = [...(project.screenshots || [])];
-                                                newScreenshots[idx] = e.target.value;
-                                                updateField('screenshots', newScreenshots);
-                                            }}
-                                            className="w-full bg-transparent text-xs text-black dark:text-white border-b border-gray-200 dark:border-gray-700 focus:border-accent outline-none py-1 truncate"
-                                            placeholder="/path/to/image.png"
-                                        />
-                                        <p className="text-[10px] text-gray-400 truncate">{url ? 'Image linked' : 'No image URL'}</p>
-                                    </div>
-                                    <button
-                                        onClick={() => {
-                                            const newScreenshots = [...(project.screenshots || [])];
-                                            newScreenshots.splice(idx, 1);
-                                            updateField('screenshots', newScreenshots);
-                                        }}
-                                        className="text-gray-400 hover:text-red-500 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                                    >
-                                        <Trash2 size={14} />
-                                    </button>
-                                </div>
+                                <ScreenshotRow
+                                    key={idx}
+                                    index={idx}
+                                    value={url}
+                                    onChange={v => {
+                                        const newScreenshots = [...(project.screenshots || [])];
+                                        newScreenshots[idx] = v;
+                                        updateField('screenshots', newScreenshots);
+                                    }}
+                                    onRemove={() => {
+                                        const newScreenshots = [...(project.screenshots || [])];
+                                        newScreenshots.splice(idx, 1);
+                                        updateField('screenshots', newScreenshots);
+                                    }}
+                                />
                             ))}
                             {(!project.screenshots || project.screenshots.length === 0) && (
-                                <div className="text-center py-4 text-sm text-gray-400">
-                                    No screenshots added.
+                                <div className="text-center py-8 text-sm text-gray-400 bg-gray-50 dark:bg-[#2A2A2A]/50 rounded-xl border border-dashed border-gray-200 dark:border-gray-800">
+                                    No screenshots added yet.
                                 </div>
                             )}
                         </div>
@@ -597,24 +672,7 @@ function ProjectEditor({
                             </div>
                         </div>
 
-                        <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-                            <label className="flex items-center justify-between cursor-pointer group">
-                                <span className="text-sm font-medium text-black dark:text-white flex items-center gap-2">
-                                    <span className={`w-2 h-2 rounded-full ${project.featured ? 'bg-yellow-400' : 'bg-gray-300'}`}></span>
-                                    Featured Project
-                                </span>
-                                <div className={`w-11 h-6 flex items-center bg-gray-200 dark:bg-[#333] rounded-full p-1 duration-300 ease-in-out ${project.featured ? 'bg-accent' : ''}`}>
-                                    <div className={`bg-white w-4 h-4 rounded-full shadow-md transform duration-300 ease-in-out ${project.featured ? 'translate-x-5' : ''}`}></div>
-                                </div>
-                                <input
-                                    type="checkbox"
-                                    checked={project.featured}
-                                    onChange={e => updateField('featured', e.target.checked)}
-                                    className="hidden"
-                                />
-                            </label>
-                            <p className="text-xs text-gray-400 mt-2">Featured projects are displayed on the home page.</p>
-                        </div>
+
 
                         <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
                             <TagInput
@@ -624,10 +682,10 @@ function ProjectEditor({
                                 allProjects={allProjects}
                             />
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    </div >
+                </div >
+            </div >
+        </div >
     );
 }
 
@@ -943,6 +1001,153 @@ function TagInput({
                     </span>
                 ))}
             </div>
+        </div>
+    );
+}
+
+// Compact Screenshot Row Component
+function ScreenshotRow({
+    value,
+    onChange,
+    onRemove,
+    index
+}: {
+    value: string,
+    onChange: (v: string) => void,
+    onRemove: () => void,
+    index?: number
+}) {
+    const [isUploading, setIsUploading] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const toast = useToast();
+    const [fileInfo, setFileInfo] = useState<{ name: string; size: string | null } | null>(null);
+
+    function formatBytes(bytes: number, decimals = 1) {
+        if (!+bytes) return '0 B';
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+    }
+
+    useEffect(() => {
+        if (!value) {
+            setFileInfo(null);
+            return;
+        }
+        let name = value.split('/').pop() || 'Unknown';
+        try { name = decodeURIComponent(name).replace(/^\d+-/, ''); } catch (e) { }
+
+        setFileInfo({ name, size: null });
+
+        fetch(value, { method: 'HEAD' })
+            .then(res => {
+                const size = res.headers.get('content-length');
+                if (size) setFileInfo(prev => prev ? { ...prev, size: formatBytes(parseInt(size)) } : null);
+            })
+            .catch(() => { });
+    }, [value]);
+
+    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setIsUploading(true);
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            const res = await fetch('/api/upload', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                onChange(data.url);
+                setFileInfo({ name: file.name, size: formatBytes(file.size) });
+            } else {
+                toast.error(data.error || 'Upload failed');
+            }
+        } catch (error) {
+            toast.error('Upload error');
+        } finally {
+            setIsUploading(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+    };
+
+    return (
+        <div className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-800 rounded-lg group hover:border-accent/30 transition-all">
+            {/* Index */}
+            {typeof index === 'number' && (
+                <div className="text-[10px] font-mono text-gray-400 w-4 flex-shrink-0 text-center">
+                    {index + 1}
+                </div>
+            )}
+
+            {/* Preview / Upload Trigger */}
+            <div
+                className="w-16 h-10 bg-gray-200 dark:bg-[#2A2A2A] rounded overflow-hidden flex-shrink-0 cursor-pointer relative border border-gray-100 dark:border-gray-700 hover:border-accent transition-colors"
+                onClick={() => fileInputRef.current?.click()}
+                title="Click to change image"
+            >
+                {value ? (
+                    <img src={value} alt="Preview" className="w-full h-full object-cover" />
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400 hover:text-accent">
+                        {isUploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
+                    </div>
+                )}
+            </div>
+
+            {/* Filename / URL */}
+            <div className="flex-1 min-w-0 flex flex-col justify-center">
+                {value && fileInfo ? (
+                    <div className="flex flex-col justify-center h-full">
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate" title={fileInfo.name}>{fileInfo.name}</span>
+                            <span className="text-[10px] text-gray-400 font-mono flex-shrink-0 bg-gray-100 dark:bg-gray-800 px-1 rounded">{fileInfo.size || '...'}</span>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        <input
+                            type="text"
+                            value={value || ''}
+                            readOnly
+                            className="w-full text-xs bg-transparent border-none p-0 text-gray-600 dark:text-gray-300 truncate focus:ring-0 cursor-pointer hover:text-accent transition-colors"
+                            placeholder="No image uploaded"
+                            onClick={() => fileInputRef.current?.click()}
+                        />
+                        <span className="text-[10px] text-gray-400 truncate hidden sm:block">
+                            {value ? 'Image uploaded' : 'Click to upload'}
+                        </span>
+                    </>
+                )}
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="p-1.5 text-gray-400 hover:text-accent hover:bg-white dark:hover:bg-[#2A2A2A] rounded-md transition-colors"
+                    title="Change Image"
+                >
+                    <Pencil size={12} />
+                </button>
+                <button
+                    onClick={onRemove}
+                    className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-white dark:hover:bg-[#2A2A2A] rounded-md transition-colors"
+                    title="Remove"
+                >
+                    <Trash2 size={12} />
+                </button>
+            </div>
+
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleUpload}
+                className="hidden"
+            />
         </div>
     );
 }
