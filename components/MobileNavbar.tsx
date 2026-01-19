@@ -185,7 +185,7 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
                             {/* Resume Link */}
                             <li>
                                 <a
-                                    href="/resume/Hasan_Resume.pdf"
+                                    href="/api/resume/download?type=view"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="flex flex-col items-center gap-1 text-text-secondary hover:text-accent transition-colors duration-200 group"

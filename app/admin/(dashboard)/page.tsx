@@ -2,16 +2,18 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TabletSmartphone, Sparkles, Brush } from 'lucide-react';
+import { TabletSmartphone, Sparkles, Brush, FileText } from 'lucide-react';
 import ProjectsManager from '../components/ProjectsManager';
 import SkillsManager from '../components/SkillsManager';
 import CaseStudiesManager from '../components/CaseStudiesManager';
+import ResumeManager from '../components/ResumeManager';
 
 // Tabs configuration
 const TABS = [
     { id: 'projects', label: 'Projects', icon: TabletSmartphone },
     { id: 'skills', label: 'Skills', icon: Sparkles },
     { id: 'case-studies', label: 'Designs', icon: Brush },
+    { id: 'resume', label: 'Resume', icon: FileText },
 ] as const;
 
 type TabId = typeof TABS[number]['id'];
@@ -87,6 +89,12 @@ export default function AdminDashboard() {
                     {activeTab === 'case-studies' && (
                         <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                             <CaseStudiesManager />
+                        </div>
+                    )}
+
+                    {activeTab === 'resume' && (
+                        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <ResumeManager />
                         </div>
                     )}
                 </motion.div>
