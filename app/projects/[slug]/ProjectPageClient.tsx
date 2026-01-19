@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Project } from "@/types";
 
+
 interface ProjectPageClientProps {
     project: Project;
 }
@@ -51,7 +52,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
     // Legacy support handled in render
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-background transition-colors duration-300">
             {/* Share Toast */}
             <AnimatePresence>
                 {showShareToast && (
@@ -59,7 +60,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
-                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-near-black text-white px-4 py-2 rounded-lg shadow-lg text-sm"
+                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-foreground text-background px-4 py-2 rounded-lg shadow-lg text-sm"
                     >
                         Link copied to clipboard!
                     </motion.div>
@@ -74,7 +75,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
             >
                 <Link
                     href="/#projects"
-                    className="flex items-center gap-2 bg-white/90 backdrop-blur-md border border-gray-200 rounded-full px-4 py-2 text-sm text-gray-600 hover:text-near-black hover:border-gray-300 transition-all shadow-md"
+                    className="flex items-center gap-2 bg-surface/80 backdrop-blur-md border border-border rounded-full px-4 py-2 text-sm text-text-secondary hover:text-foreground hover:border-accent transition-all shadow-md"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     Back to Projects
@@ -92,7 +93,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                     {/* Left: Icon + Title + Tech Stack */}
                     <div className="flex items-start gap-6">
                         {/* App Icon */}
-                        <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-2xl overflow-hidden shadow-lg flex-shrink-0">
+                        <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-2xl overflow-hidden flex-shrink-0">
                             {project.appIcon ? (
                                 <img
                                     src={project.appIcon}
@@ -111,12 +112,12 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                         {/* Title & Meta */}
                         <div>
                             <h1
-                                className="text-3xl lg:text-4xl font-bold text-near-black mb-2"
+                                className="text-3xl lg:text-4xl font-bold text-foreground mb-2"
                                 style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                             >
                                 {project.title}
                             </h1>
-                            <p className="text-gray-600 mb-3">{project.shortDescription}</p>
+                            <p className="text-text-secondary mb-3">{project.shortDescription}</p>
 
                             {/* Tech Stack Badges */}
                             <div className="flex flex-wrap gap-2">
@@ -126,7 +127,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                     return (
                                         <span
                                             key={idx}
-                                            className="text-white text-xs font-medium px-3 py-1 rounded-full"
+                                            className="text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm"
                                             style={{ backgroundColor: color }}
                                         >
                                             {label}
@@ -143,8 +144,10 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                         <motion.a
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
-                            href="#"
-                            className="bg-accent hover:bg-accent-hover text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
+                            href={project.live || "#"}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-accent hover:bg-accent-hover text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2 shadow-md shadow-accent/20"
                         >
                             <ExternalLink className="w-4 h-4" />
                             View Demo
@@ -154,8 +157,10 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                         <motion.a
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
-                            href="#"
-                            className="bg-near-black hover:bg-black text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
+                            href={project.github || "#"}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-foreground text-background hover:opacity-90 px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2 shadow-sm"
                         >
                             <Github className="w-4 h-4" />
                             GitHub
@@ -166,7 +171,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={handleShare}
-                            className="w-12 h-12 rounded-lg border-2 border-gray-200 hover:border-accent text-gray-600 hover:text-accent flex items-center justify-center transition-colors"
+                            className="w-12 h-12 rounded-lg border border-border hover:border-accent text-text-secondary hover:text-accent flex items-center justify-center transition-colors bg-surface/50"
                             aria-label="Share project"
                         >
                             <Share2 className="w-5 h-5" />
@@ -187,7 +192,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                             {/* Navigation Arrows */}
                             <button
                                 onClick={prevScreenshot}
-                                className="absolute left-4 z-10 w-10 h-10 rounded-full bg-white/90 shadow-lg flex items-center justify-center text-gray-600 hover:text-near-black transition-colors"
+                                className="absolute left-4 z-10 w-10 h-10 rounded-full bg-surface/90 shadow-lg flex items-center justify-center text-text-secondary hover:text-foreground transition-colors"
                                 aria-label="Previous screenshot"
                             >
                                 <ChevronLeft className="w-5 h-5" />
@@ -204,8 +209,8 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                     className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden bg-gray-800 shadow-2xl"
                                 >
                                     {/* Device Frame Effect */}
-                                    <div className="absolute inset-0 bg-gradient-to-b from-gray-700 to-gray-900 p-1 rounded-xl">
-                                        <div className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center">
+                                    <div className="absolute inset-0 bg-gradient-to-b from-gray-700 to-gray-900 dark:from-gray-800 dark:to-black p-1 rounded-xl">
+                                        <div className="w-full h-full bg-background rounded-lg flex items-center justify-center">
                                             {screenshots[currentScreenshot] !== "/placeholder-screenshot.png" ? (
                                                 <Image
                                                     src={screenshots[currentScreenshot]}
@@ -214,12 +219,12 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                                     className="object-cover rounded-lg"
                                                 />
                                             ) : (
-                                                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200 rounded-lg">
+                                                <div className="w-full h-full flex flex-col items-center justify-center bg-surface rounded-lg">
                                                     <span className="text-6xl mb-4">📱</span>
-                                                    <span className="text-gray-500 text-lg font-medium">
+                                                    <span className="text-foreground text-lg font-medium opacity-60">
                                                         {project.title}
                                                     </span>
-                                                    <span className="text-gray-400 text-sm mt-1">
+                                                    <span className="text-text-secondary text-sm mt-1">
                                                         Screenshot {currentScreenshot + 1}
                                                     </span>
                                                 </div>
@@ -231,7 +236,7 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
 
                             <button
                                 onClick={nextScreenshot}
-                                className="absolute right-4 z-10 w-10 h-10 rounded-full bg-white/90 shadow-lg flex items-center justify-center text-gray-600 hover:text-near-black transition-colors"
+                                className="absolute right-4 z-10 w-10 h-10 rounded-full bg-surface/90 shadow-lg flex items-center justify-center text-text-secondary hover:text-foreground transition-colors"
                                 aria-label="Next screenshot"
                             >
                                 <ChevronRight className="w-5 h-5" />
@@ -247,11 +252,11 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                 onClick={() => setCurrentScreenshot(index)}
                                 className={`w-20 h-14 rounded-lg overflow-hidden border-2 transition-all ${index === currentScreenshot
                                     ? "border-accent shadow-md scale-105"
-                                    : "border-gray-200 hover:border-gray-300 opacity-60 hover:opacity-100"
+                                    : "border-border hover:border-accent/40 opacity-60 hover:opacity-100"
                                     }`}
                             >
-                                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                                    <span className="text-xs text-gray-500">{index + 1}</span>
+                                <div className="w-full h-full bg-surface flex items-center justify-center">
+                                    <span className="text-xs text-text-secondary">{index + 1}</span>
                                 </div>
                             </button>
                         ))}
@@ -266,27 +271,27 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                     className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16"
                 >
                     {/* About Section */}
-                    <div className="bg-off-white rounded-2xl p-8">
+                    <div className="bg-surface border border-border/50 rounded-2xl p-8">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center">
                                 <Lightbulb className="w-5 h-5 text-accent" />
                             </div>
-                            <h2 className="text-xl font-semibold text-near-black">About</h2>
+                            <h2 className="text-xl font-semibold text-foreground">About</h2>
                         </div>
 
-                        <p className="text-gray-600 leading-relaxed mb-6">
+                        <p className="text-text-secondary leading-relaxed mb-6">
                             {project.overview}
                         </p>
 
                         {/* Role & Responsibilities */}
                         <div className="mb-6">
-                            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+                            <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-3">
                                 My Role
                             </h3>
-                            <p className="text-near-black font-medium mb-3">{project.role}</p>
+                            <p className="text-foreground font-medium mb-3">{project.role}</p>
                             <ul className="space-y-2">
                                 {project.responsibilities.map((responsibility, index) => (
-                                    <li key={index} className="flex items-start gap-2 text-gray-600">
+                                    <li key={index} className="flex items-start gap-2 text-text-secondary">
                                         <CheckCircle2 className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
                                         <span>{responsibility}</span>
                                     </li>
@@ -299,12 +304,12 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                     <div className="space-y-6">
                         {/* Challenges */}
                         {project.challenges.length > 0 && (
-                            <div className="bg-off-white rounded-2xl p-8">
+                            <div className="bg-surface border border-border/50 rounded-2xl p-8">
                                 <div className="flex items-center gap-3 mb-6">
-                                    <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-                                        <Target className="w-5 h-5 text-orange-600" />
+                                    <div className="w-10 h-10 rounded-full bg-orange-100/10 flex items-center justify-center">
+                                        <Target className="w-5 h-5 text-orange-500" />
                                     </div>
-                                    <h2 className="text-xl font-semibold text-near-black">
+                                    <h2 className="text-xl font-semibold text-foreground">
                                         Challenges & Solutions
                                     </h2>
                                 </div>
@@ -313,17 +318,17 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                     {project.challenges.map((challenge, index) => (
                                         <div
                                             key={index}
-                                            className="bg-white rounded-xl p-4 border border-gray-100"
+                                            className="bg-surface-elevated rounded-xl p-4 border border-border shadow-sm"
                                         >
-                                            <h3 className="font-semibold text-near-black mb-2">
+                                            <h3 className="font-semibold text-foreground mb-2">
                                                 {challenge.title}
                                             </h3>
-                                            <p className="text-sm text-gray-500 mb-2">
+                                            <p className="text-sm text-text-secondary mb-2">
                                                 {challenge.description}
                                             </p>
                                             <div className="flex items-start gap-2 text-sm">
                                                 <span className="text-accent font-medium">Solution:</span>
-                                                <span className="text-gray-600">{challenge.solution}</span>
+                                                <span className="text-text-secondary">{challenge.solution}</span>
                                             </div>
                                         </div>
                                     ))}
