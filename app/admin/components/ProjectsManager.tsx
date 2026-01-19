@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Project, ProjectChallenge } from '@/types';
 import { getProjects, saveProjects } from '../actions';
-import { Plus, Pencil, Trash2, MoveUp, MoveDown, X, Save, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Pencil, Trash2, MoveUp, MoveDown, X, Save, Loader2, ChevronDown, ChevronUp, GripVertical, Globe, Github, LayoutGrid, FileText, Target, ShieldAlert, Layers, UserCircle, Award, Image as ImageIcon } from 'lucide-react';
 import ImageUploader from './ImageUploader';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from './ui/Toast';
@@ -89,13 +89,7 @@ export default function ProjectsManager() {
             setEditingId(null);
             setFormData({});
 
-            if (result.localSaved && result.gitSaved) {
-                toast.success('Saved locally and pushed to GitHub');
-            } else if (result.localSaved && !result.gitSaved) {
-                toast.warning('Saved locally, but GitHub sync failed');
-            } else {
-                toast.success('Project saved successfully');
-            }
+            toast.success('Project saved successfully');
         } else {
             toast.error(result.error || 'Failed to save changes');
         }
@@ -113,13 +107,7 @@ export default function ProjectsManager() {
 
         const result = await saveProjects(updatedProjects);
         if (result.success) {
-            if (result.localSaved && result.gitSaved) {
-                toast.success('Deleted locally and synced to GitHub');
-            } else if (result.localSaved && !result.gitSaved) {
-                toast.warning('Deleted locally, but GitHub sync failed');
-            } else {
-                toast.success('Project deleted');
-            }
+            toast.success('Project deleted');
         } else {
             toast.error('Failed to delete project');
             // Revert state if needed, but for simplicity we assume success or reload on error
@@ -152,6 +140,7 @@ export default function ProjectsManager() {
                 onSave={handleSave}
                 onCancel={handleCancel}
                 isSaving={isSaving}
+                allProjects={projects}
             />
         );
     }
@@ -249,19 +238,24 @@ export default function ProjectsManager() {
 
 // --- Sub-Component: Project Editor Form ---
 
+// --- Sub-Component: Project Editor Form ---
+
 function ProjectEditor({
     project,
     onChange,
     onSave,
     onCancel,
-    isSaving
+    isSaving,
+    allProjects
 }: {
     project: Partial<Project>,
     onChange: (p: Partial<Project>) => void,
     onSave: () => void,
     onCancel: () => void,
-    isSaving: boolean
+    isSaving: boolean,
+    allProjects: Project[]
 }) {
+    const [activeTab, setActiveTab] = useState<'overview' | 'role' | 'challenges' | 'outcomes'>('overview');
 
     const updateField = (field: keyof Project, value: any) => {
         onChange({ ...project, [field]: value });
@@ -276,153 +270,360 @@ function ProjectEditor({
         updateField(field, arr);
     };
 
+    const tabs = [
+        { id: 'overview', label: 'Overview', icon: FileText },
+        { id: 'role', label: 'Role & Resp.', icon: UserCircle },
+        { id: 'challenges', label: 'Challenges', icon: ShieldAlert },
+        { id: 'outcomes', label: 'Outcomes', icon: Target },
+    ] as const;
+
     return (
-        <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
-            <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-bold dark:text-white">{project.id?.includes('new') ? 'Create Project' : 'Edit Project'}</h3>
-                <div className="flex gap-3">
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Header / Actions */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#1E1E1E] p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+                <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <span onClick={onCancel} className="cursor-pointer hover:text-black dark:hover:text-white">Projects</span>
+                        <ChevronDown size={14} className="-rotate-90" />
+                        <span className="text-black dark:text-white font-medium">{project.title || 'New Project'}</span>
+                    </div>
+                    <h2 className="text-2xl font-bold text-black dark:text-white tracking-tight">
+                        {project.id?.includes('new') ? 'Create New Project' : 'Edit Project Details'}
+                    </h2>
+                </div>
+                <div className="flex gap-3 w-full sm:w-auto">
                     <button
                         onClick={onCancel}
-                        className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                        className="flex-1 sm:flex-none px-5 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-[#2A2A2A] hover:bg-gray-200 dark:hover:bg-[#333] rounded-lg transition-colors"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={onSave}
                         disabled={isSaving}
-                        className="bg-accent hover:bg-accent-hover text-white px-6 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-70"
+                        className="flex-1 sm:flex-none bg-accent hover:bg-accent-hover text-white px-6 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:shadow-lg disabled:opacity-70 disabled:hover:shadow-none"
                     >
-                        {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                        Save Project
+                        {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+                        Save Changes
                     </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                    <Input label="Title" value={project.title} onChange={v => updateField('title', v)} />
-                    <Input label="Slug (URL)" value={project.slug} onChange={v => updateField('slug', v)} />
-                    <Input label="Short Description" value={project.shortDescription} onChange={v => updateField('shortDescription', v)} />
-                    <ImageUploader label="Thumbnail" value={project.thumbnail} onChange={v => updateField('thumbnail', v)} />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Left Column (Main Content) */}
+                <div className="lg:col-span-2 space-y-6">
+                    {/* Project Information Card */}
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="p-2 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg">
+                                <Pencil size={20} />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-black dark:text-white">Project Information</h3>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">Core details and metadata for the project.</p>
+                            </div>
+                        </div>
 
-                    <div className="flex gap-4">
-                        <Input label="GitHub URL" value={project.github} onChange={v => updateField('github', v)} />
-                        <Input label="Live URL" value={project.live} onChange={v => updateField('live', v)} />
-                    </div>
+                        <div className="space-y-6">
+                            <Input label="Project Title" value={project.title} onChange={v => updateField('title', v)} placeholder="e.g. NeoBank Mobile App" />
 
-                    <div className="space-y-2">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={project.featured}
-                                onChange={e => updateField('featured', e.target.checked)}
-                                className="w-4 h-4 rounded border-gray-300 text-accent focus:ring-accent"
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <Input label="URL Slug" value={project.slug} onChange={v => updateField('slug', v)} placeholder="/projects/neobank-app" />
+                                {/* Could add Date picker here if we had a date field, using simple text for now if needed or omit */}
+                            </div>
+
+                            <TextArea
+                                label="Short Description"
+                                value={project.shortDescription}
+                                onChange={v => updateField('shortDescription', v)}
+                                rows={3}
+                                placeholder="Brief elevator pitch of the project displayed on the card..."
                             />
-                            <span className="text-sm font-medium dark:text-gray-300">Featured Project</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div className="space-y-4">
-                    <TextArea
-                        label="Overview"
-                        value={project.overview}
-                        onChange={v => updateField('overview', v)}
-                        rows={4}
-                    />
-                    <Input label="Role" value={project.role} onChange={v => updateField('role', v)} />
-
-                    <TagInput
-                        label="Tech Stack & Colors"
-                        tags={project.techStack || []}
-                        onChange={v => updateTags('techStack', v)}
-                    />
-                </div>
-
-                <div className="md:col-span-2 space-y-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <h4 className="font-semibold text-black dark:text-white">Details</h4>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <TextArea
-                            label="Responsibilities (one per line)"
-                            value={project.responsibilities?.join('\n') || ''}
-                            onChange={v => updateArrayFromText('responsibilities', v)}
-                            rows={5}
-                        />
-                        <TextArea
-                            label="Outcomes (one per line)"
-                            value={project.outcomes?.join('\n') || ''}
-                            onChange={v => updateArrayFromText('outcomes', v)}
-                            rows={5}
-                        />
-                    </div>
-                </div>
-
-                {/* Challenges Editor (Simple helper) */}
-                <div className="md:col-span-2 space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h4 className="font-semibold text-black dark:text-white">Challenges</h4>
-                        <button
-                            onClick={() => {
-                                const newChallenge = { title: 'New Challenge', description: '', solution: '' };
-                                updateField('challenges', [...(project.challenges || []), newChallenge]);
-                            }}
-                            className="text-xs text-accent hover:underline flex items-center gap-1"
-                        >
-                            <Plus size={12} /> Add Challenge
-                        </button>
+                        </div>
                     </div>
 
-                    <div className="space-y-4">
-                        {project.challenges?.map((challenge, idx) => (
-                            <div key={idx} className="p-4 bg-gray-50 dark:bg-[#2A2A2A] rounded-lg relative group">
-                                <button
-                                    onClick={() => {
-                                        const newChallenges = [...(project.challenges || [])];
-                                        newChallenges.splice(idx, 1);
-                                        updateField('challenges', newChallenges);
-                                    }}
-                                    className="absolute top-2 right-2 p-1 text-gray-400 hover:text-red-500"
-                                >
-                                    <X size={14} />
-                                </button>
-                                <div className="grid md:grid-cols-3 gap-4">
-                                    <Input
-                                        label="Title"
-                                        value={challenge.title}
-                                        onChange={v => {
-                                            const newChallenges = [...(project.challenges || [])];
-                                            newChallenges[idx] = { ...challenge, title: v };
-                                            updateField('challenges', newChallenges);
-                                        }}
+                    {/* Narrative Content Tabs */}
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden">
+                        <div className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#121212]/50 p-2">
+                            <div className="flex gap-1 overflow-x-auto no-scrollbar">
+                                {tabs.map(tab => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveTab(tab.id as any)}
+                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab.id
+                                            ? 'bg-white dark:bg-[#2A2A2A] text-accent shadow-sm'
+                                            : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#2A2A2A]/50'
+                                            }`}
+                                    >
+                                        <tab.icon size={16} />
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="p-6 min-h-[400px]">
+                            {activeTab === 'overview' && (
+                                <div className="space-y-4 animate-in fade-in duration-300">
+                                    <h4 className="font-semibold text-black dark:text-white mb-2">Detailed Overview</h4>
+                                    <TextArea
+                                        label="Project Overview"
+                                        value={project.overview}
+                                        onChange={v => updateField('overview', v)}
+                                        rows={12}
+                                        placeholder="Detailed breakdown of the project..."
                                     />
-                                    <div className="md:col-span-2">
-                                        <TextArea
-                                            label="Description"
-                                            value={challenge.description}
-                                            onChange={v => {
-                                                const newChallenges = [...(project.challenges || [])];
-                                                newChallenges[idx] = { ...challenge, description: v };
-                                                updateField('challenges', newChallenges);
+                                </div>
+                            )}
+
+                            {activeTab === 'role' && (
+                                <div className="space-y-6 animate-in fade-in duration-300">
+                                    <Input label="Your Role" value={project.role} onChange={v => updateField('role', v)} placeholder="e.g. Lead Designer" />
+                                    <TextArea
+                                        label="Key Responsibilities (One per line)"
+                                        value={project.responsibilities?.join('\n') || ''}
+                                        onChange={v => updateArrayFromText('responsibilities', v)}
+                                        rows={10}
+                                        placeholder="- Conducted user research\n- Designed UI components..."
+                                    />
+                                </div>
+                            )}
+
+                            {activeTab === 'challenges' && (
+                                <div className="space-y-6 animate-in fade-in duration-300">
+                                    <div className="flex justify-between items-center bg-blue-50 dark:bg-blue-900/10 p-4 rounded-lg border border-blue-100 dark:border-blue-900/20">
+                                        <div>
+                                            <h4 className="font-bold text-blue-800 dark:text-blue-300">Case Study Challenges</h4>
+                                            <p className="text-sm text-blue-600 dark:text-blue-400">Describe specific problems and your solutions.</p>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                const newChallenge = { title: 'New Challenge', description: '', solution: '' };
+                                                updateField('challenges', [...(project.challenges || []), newChallenge]);
                                             }}
-                                            rows={2}
-                                        />
+                                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-1 transition-colors"
+                                        >
+                                            <Plus size={14} /> Add Challenge
+                                        </button>
                                     </div>
-                                    <div className="md:col-span-3">
-                                        <TextArea
-                                            label="Solution"
-                                            value={challenge.solution}
-                                            onChange={v => {
-                                                const newChallenges = [...(project.challenges || [])];
-                                                newChallenges[idx] = { ...challenge, solution: v };
-                                                updateField('challenges', newChallenges);
-                                            }}
-                                            rows={2}
-                                        />
+
+                                    <div className="space-y-4">
+                                        {project.challenges?.map((challenge, idx) => (
+                                            <div key={idx} className="p-5 bg-gray-50 dark:bg-[#2A2A2A] rounded-xl border border-gray-100 dark:border-gray-800 relative group transition-all hover:shadow-md">
+                                                <button
+                                                    onClick={() => {
+                                                        const newChallenges = [...(project.challenges || [])];
+                                                        newChallenges.splice(idx, 1);
+                                                        updateField('challenges', newChallenges);
+                                                    }}
+                                                    className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-red-500 hover:bg-white dark:hover:bg-[#1E1E1E] rounded-full transition-all"
+                                                >
+                                                    <X size={16} />
+                                                </button>
+
+                                                <div className="space-y-4">
+                                                    <Input
+                                                        label={`Challenge #${idx + 1} Title`}
+                                                        value={challenge.title}
+                                                        onChange={v => {
+                                                            const newChallenges = [...(project.challenges || [])];
+                                                            newChallenges[idx] = { ...challenge, title: v };
+                                                            updateField('challenges', newChallenges);
+                                                        }}
+                                                        placeholder="e.g. Performance Issues"
+                                                    />
+                                                    <div className="grid md:grid-cols-2 gap-4">
+                                                        <TextArea
+                                                            label="Problem Description"
+                                                            value={challenge.description}
+                                                            onChange={v => {
+                                                                const newChallenges = [...(project.challenges || [])];
+                                                                newChallenges[idx] = { ...challenge, description: v };
+                                                                updateField('challenges', newChallenges);
+                                                            }}
+                                                            rows={3}
+                                                            placeholder="What was the problem?"
+                                                        />
+                                                        <TextArea
+                                                            label="Solution Implemented"
+                                                            value={challenge.solution}
+                                                            onChange={v => {
+                                                                const newChallenges = [...(project.challenges || [])];
+                                                                newChallenges[idx] = { ...challenge, solution: v };
+                                                                updateField('challenges', newChallenges);
+                                                            }}
+                                                            rows={3}
+                                                            placeholder="How did you solve it?"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        {(!project.challenges || project.challenges.length === 0) && (
+                                            <div className="text-center py-12 text-gray-400 bg-gray-50 dark:bg-[#2A2A2A]/50 rounded-xl border border-dashed border-gray-200 dark:border-gray-800">
+                                                No challenges added yet.
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
+                            )}
+
+                            {activeTab === 'outcomes' && (
+                                <div className="space-y-4 animate-in fade-in duration-300">
+                                    <div className="p-4 bg-purple-50 dark:bg-purple-900/10 rounded-lg border border-purple-100 dark:border-purple-900/20 text-purple-800 dark:text-purple-300 text-sm mb-4">
+                                        <Award size={18} className="inline mr-2" />
+                                        List the key results, metrics, and achievements of this project.
+                                    </div>
+                                    <TextArea
+                                        label="Project Outcomes (One per line)"
+                                        value={project.outcomes?.join('\n') || ''}
+                                        onChange={v => updateArrayFromText('outcomes', v)}
+                                        rows={12}
+                                        placeholder="- Increased conversion by 20%\n- Reduced load time by 50%..."
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right Column (Sidebar) */}
+                <div className="space-y-6">
+                    {/* Thumbnail Card */}
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+                        <h4 className="text-sm font-bold text-black dark:text-white uppercase tracking-wider mb-4 flex justify-between items-center">
+                            Project Thumbnail
+                            <span className="text-[10px] bg-gray-100 dark:bg-[#2A2A2A] px-2 py-0.5 rounded text-gray-500">16:9</span>
+                        </h4>
+                        <div className="mb-2">
+                            <ImageUploader
+                                label=""
+                                value={project.thumbnail}
+                                onChange={v => updateField('thumbnail', v)}
+                            />
+                        </div>
+                        <p className="text-xs text-center text-gray-400 mt-2">Recommended: 1920x1080px, Max 5MB</p>
+                    </div>
+
+                    {/* Screenshots Card */}
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+                        <div className="flex justify-between items-center mb-4">
+                            <h4 className="text-sm font-bold text-black dark:text-white uppercase tracking-wider">Screenshots</h4>
+                            <button
+                                onClick={() => updateField('screenshots', [...(project.screenshots || []), ''])}
+                                className="text-xs text-accent hover:text-accent-hover font-medium flex items-center gap-1 transition-colors"
+                            >
+                                <Plus size={12} /> Add New
+                            </button>
+                        </div>
+
+                        <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                            {project.screenshots?.map((url, idx) => (
+                                <div key={idx} className="relative group bg-gray-50 dark:bg-[#2A2A2A] p-2 rounded-lg border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                                    <div className="w-12 h-12 bg-gray-200 dark:bg-black rounded overflow-hidden flex-shrink-0">
+                                        {url ? (
+                                            <img src={url} alt={`Screenshot ${idx}`} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                                <ImageIcon size={16} />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <input
+                                            type="text"
+                                            value={url}
+                                            onChange={e => {
+                                                const newScreenshots = [...(project.screenshots || [])];
+                                                newScreenshots[idx] = e.target.value;
+                                                updateField('screenshots', newScreenshots);
+                                            }}
+                                            className="w-full bg-transparent text-xs text-black dark:text-white border-b border-gray-200 dark:border-gray-700 focus:border-accent outline-none py-1 truncate"
+                                            placeholder="/path/to/image.png"
+                                        />
+                                        <p className="text-[10px] text-gray-400 truncate">{url ? 'Image linked' : 'No image URL'}</p>
+                                    </div>
+                                    <button
+                                        onClick={() => {
+                                            const newScreenshots = [...(project.screenshots || [])];
+                                            newScreenshots.splice(idx, 1);
+                                            updateField('screenshots', newScreenshots);
+                                        }}
+                                        className="text-gray-400 hover:text-red-500 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                            {(!project.screenshots || project.screenshots.length === 0) && (
+                                <div className="text-center py-4 text-sm text-gray-400">
+                                    No screenshots added.
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Metadata Card */}
+                    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm space-y-5">
+                        <div>
+                            <h4 className="text-sm font-bold text-black dark:text-white uppercase tracking-wider mb-4">Metadata</h4>
+
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                        <Github size={14} /> GitHub Repository
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={project.github || ''}
+                                        onChange={e => updateField('github', e.target.value)}
+                                        className="w-full px-3 py-2 bg-gray-50 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none"
+                                        placeholder="https://github.com/..."
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                        <Globe size={14} /> Live URL
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={project.live || ''}
+                                        onChange={e => updateField('live', e.target.value)}
+                                        className="w-full px-3 py-2 bg-gray-50 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none"
+                                        placeholder="https://..."
+                                    />
+                                </div>
                             </div>
-                        ))}
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
+                            <label className="flex items-center justify-between cursor-pointer group">
+                                <span className="text-sm font-medium text-black dark:text-white flex items-center gap-2">
+                                    <span className={`w-2 h-2 rounded-full ${project.featured ? 'bg-yellow-400' : 'bg-gray-300'}`}></span>
+                                    Featured Project
+                                </span>
+                                <div className={`w-11 h-6 flex items-center bg-gray-200 dark:bg-[#333] rounded-full p-1 duration-300 ease-in-out ${project.featured ? 'bg-accent' : ''}`}>
+                                    <div className={`bg-white w-4 h-4 rounded-full shadow-md transform duration-300 ease-in-out ${project.featured ? 'translate-x-5' : ''}`}></div>
+                                </div>
+                                <input
+                                    type="checkbox"
+                                    checked={project.featured}
+                                    onChange={e => updateField('featured', e.target.checked)}
+                                    className="hidden"
+                                />
+                            </label>
+                            <p className="text-xs text-gray-400 mt-2">Featured projects are displayed on the home page.</p>
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
+                            <TagInput
+                                label="Tech Stack"
+                                tags={project.techStack || []}
+                                onChange={v => updateTags('techStack', v)}
+                                allProjects={allProjects}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -481,14 +682,20 @@ const PRESET_COLORS = [
 function TagInput({
     label,
     tags,
-    onChange
+    onChange,
+    allProjects
 }: {
     label: string,
     tags: { label: string, color: string }[],
-    onChange: (tags: { label: string, color: string }[]) => void
+    onChange: (tags: { label: string, color: string }[]) => void,
+    allProjects?: Project[]
 }) {
     const [inputValue, setInputValue] = useState('');
     const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
+    // State for editing an existing tag
+    const [editingIndex, setEditingIndex] = useState<number | null>(null);
+    const [editLabel, setEditLabel] = useState('');
+    const [editColor, setEditColor] = useState(PRESET_COLORS[0]);
 
     const handleAdd = () => {
         if (!inputValue.trim()) return;
@@ -509,9 +716,106 @@ function TagInput({
         onChange(newTags);
     };
 
+    const startEdit = (index: number) => {
+        setEditingIndex(index);
+        setEditLabel(tags[index].label);
+        setEditColor(tags[index].color);
+    };
+
+    const cancelEdit = () => {
+        setEditingIndex(null);
+        setEditLabel('');
+        setEditColor(PRESET_COLORS[0]);
+    };
+
+    const saveEdit = () => {
+        if (editingIndex === null) return;
+        const newTags = [...tags];
+        newTags[editingIndex] = { label: editLabel.trim() || tags[editingIndex].label, color: editColor };
+        onChange(newTags);
+        cancelEdit();
+    };
+
+    // Drag and drop state
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+    const handleDragStart = (e: React.DragEvent, index: number) => {
+        setDraggedIndex(index);
+        e.dataTransfer.effectAllowed = 'move';
+    };
+
+    const handleDragOver = (e: React.DragEvent, index: number) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        setDragOverIndex(index);
+    };
+
+    const handleDragLeave = () => {
+        setDragOverIndex(null);
+    };
+
+    const handleDrop = (e: React.DragEvent, dropIndex: number) => {
+        e.preventDefault();
+        if (draggedIndex === null || draggedIndex === dropIndex) {
+            setDraggedIndex(null);
+            setDragOverIndex(null);
+            return;
+        }
+
+        const newTags = [...tags];
+        const [draggedTag] = newTags.splice(draggedIndex, 1);
+        newTags.splice(dropIndex, 0, draggedTag);
+
+        onChange(newTags);
+        setDraggedIndex(null);
+        setDragOverIndex(null);
+    };
+
+    const handleDragEnd = () => {
+        setDraggedIndex(null);
+        setDragOverIndex(null);
+    };
+
+    // Extract all unique tags from all projects
+    const getAllUsedTags = (): { label: string, color: string }[] => {
+        if (!allProjects) return [];
+
+        const tagMap = new Map<string, { label: string, color: string }>();
+
+        allProjects.forEach(project => {
+            if (project.techStack) {
+                project.techStack.forEach(tag => {
+                    // Use lowercase label as key to avoid duplicates with different cases
+                    const key = tag.label.toLowerCase();
+                    if (!tagMap.has(key)) {
+                        tagMap.set(key, tag);
+                    }
+                });
+            }
+        });
+
+        // Convert to array and filter out tags already in current selection
+        const currentTagLabels = tags.map(t => t.label.toLowerCase());
+        return Array.from(tagMap.values())
+            .filter(tag => !currentTagLabels.includes(tag.label.toLowerCase()))
+            .sort((a, b) => a.label.localeCompare(b.label));
+    };
+
+    const frequentlyUsedTags = getAllUsedTags();
+
+    const addFrequentTag = (tag: { label: string, color: string }) => {
+        onChange([...tags, tag]);
+    };
+
     return (
         <div className="space-y-3">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
+            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                {label}
+                <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-gray-500">
+                    (Drag to reorder)
+                </span>
+            </label>
 
             <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -550,6 +854,29 @@ function TagInput({
                 ))}
             </div>
 
+            {/* Frequently Used Tags */}
+            {frequentlyUsedTags.length > 0 && (
+                <div className="space-y-2">
+                    <label className="block text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                        Frequently Used (Click to add)
+                    </label>
+                    <div className="flex flex-wrap gap-2 p-3 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg">
+                        {frequentlyUsedTags.map((tag, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => addFrequentTag(tag)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-white shadow-sm hover:scale-105 transition-transform cursor-pointer"
+                                style={{ backgroundColor: tag.color }}
+                                title={`Click to add ${tag.label}`}
+                            >
+                                <Plus size={10} />
+                                {tag.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+
             {/* Tags List */}
             <div className="flex flex-wrap gap-2 min-h-[40px] p-4 bg-gray-50 dark:bg-[#121212]/50 border border-gray-100 dark:border-gray-800 rounded-lg">
                 {tags.length === 0 && (
@@ -558,16 +885,61 @@ function TagInput({
                 {tags.map((tag, idx) => (
                     <span
                         key={idx}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white shadow-sm"
+                        draggable={editingIndex !== idx}
+                        onDragStart={(e) => handleDragStart(e, idx)}
+                        onDragOver={(e) => handleDragOver(e, idx)}
+                        onDragLeave={handleDragLeave}
+                        onDrop={(e) => handleDrop(e, idx)}
+                        onDragEnd={handleDragEnd}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white shadow-sm transition-all ${editingIndex !== idx ? 'cursor-move' : ''
+                            } ${draggedIndex === idx ? 'opacity-50 scale-95' : ''
+                            } ${dragOverIndex === idx && draggedIndex !== idx ? 'scale-110 ring-2 ring-white/50' : ''
+                            }`}
                         style={{ backgroundColor: tag.color }}
                     >
-                        {tag.label}
-                        <button
-                            onClick={() => removeTag(idx)}
-                            className="hover:scale-110 transition-transform opacity-80 hover:opacity-100"
-                        >
-                            <X size={12} />
-                        </button>
+                        {editingIndex === idx ? (
+                            <div className="flex items-center gap-1">
+                                <input
+                                    type="text"
+                                    value={editLabel}
+                                    onChange={e => setEditLabel(e.target.value)}
+                                    className="bg-white dark:bg-[#121212] text-black dark:text-white rounded px-1 py-0.5 text-xs"
+                                />
+                                <div className="flex gap-1">
+                                    {PRESET_COLORS.map(color => (
+                                        <button
+                                            key={color}
+                                            onClick={() => setEditColor(color)}
+                                            className={`w-4 h-4 rounded-full border-2 ${editColor === color ? 'border-white' : 'border-transparent'}`}
+                                            style={{ backgroundColor: color }}
+                                        />
+                                    ))}
+                                </div>
+                                <button onClick={saveEdit} className="ml-1 text-green-300 hover:text-green-200">
+                                    Save
+                                </button>
+                                <button onClick={cancelEdit} className="ml-1 text-red-300 hover:text-red-200">
+                                    Cancel
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <GripVertical size={12} className="opacity-50" />
+                                {tag.label}
+                                <button
+                                    onClick={() => startEdit(idx)}
+                                    className="ml-1 hover:scale-110 transition-transform opacity-80 hover:opacity-100 cursor-pointer"
+                                >
+                                    ✎
+                                </button>
+                                <button
+                                    onClick={() => removeTag(idx)}
+                                    className="hover:scale-110 transition-transform opacity-80 hover:opacity-100"
+                                >
+                                    <X size={12} />
+                                </button>
+                            </>
+                        )}
                     </span>
                 ))}
             </div>

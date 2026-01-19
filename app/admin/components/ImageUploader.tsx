@@ -60,66 +60,71 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
     };
 
     return (
-        <div className="space-y-2">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                {label}
-            </label>
+        <div className="space-y-3">
+            {label && (
+                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    {label}
+                </label>
+            )}
 
-            <div className="flex flex-col sm:flex-row items-start gap-4">
-                {/* Preview Area */}
-                <div className="relative w-full sm:w-32 h-32 sm:h-24 bg-gray-100 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center group">
-                    {preview ? (
-                        <>
-                            <img src={preview} alt="Preview" className="w-full h-full object-cover" />
-                            <button
-                                onClick={handleRemove}
-                                className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                                title="Remove Image"
-                            >
-                                <X size={12} />
-                            </button>
-                        </>
-                    ) : (
-                        <ImageIcon className="text-gray-300 dark:text-gray-600" size={24} />
-                    )}
-                </div>
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleUpload}
+                className="hidden"
+            />
 
-                {/* Upload Controls */}
-                <div className="flex-1 space-y-2 w-full">
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="text"
-                            value={value || ''}
-                            onChange={(e) => {
-                                onChange(e.target.value);
-                            }}
-                            placeholder="/uploads/image.jpg"
-                            className="flex-1 px-3 py-2 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-black dark:text-white focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all"
-                        />
+            {!preview ? (
+                <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="relative w-full h-48 border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-accent dark:hover:border-accent/50 bg-gray-50 dark:bg-[#121212] hover:bg-white dark:hover:bg-[#1A1A1A] rounded-xl flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group"
+                >
+                    <div className="p-3 bg-white dark:bg-[#1E1E1E] rounded-full shadow-sm group-hover:scale-110 transition-transform text-gray-400 group-hover:text-accent">
+                        {isUploading ? <Loader2 size={24} className="animate-spin" /> : <Upload size={24} />}
                     </div>
-
-                    <div className="flex items-center gap-3">
-                        <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={isUploading}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-[#2A2A2A] hover:bg-gray-200 dark:hover:bg-[#333] text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg transition-colors cursor-pointer"
-                        >
-                            {isUploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-                            {isUploading ? 'Uploading...' : 'Upload Image'}
-                        </button>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUpload}
-                            className="hidden"
-                        />
-                        <p className="text-xs text-gray-400 hidden sm:block">
-                            JPG, PNG, WEBP, GIF.
+                    <div className="text-center space-y-1">
+                        <p className="text-sm font-medium text-gray-900 dark:text-white group-hover:text-accent transition-colors">
+                            {isUploading ? 'Uploading...' : 'Click to upload image'}
                         </p>
+                        <p className="text-xs text-gray-400">SVG, PNG, JPG or GIF (max. 5MB)</p>
                     </div>
                 </div>
+            ) : (
+                <div className="relative w-full h-48 bg-gray-900 rounded-xl overflow-hidden group border border-gray-200 dark:border-gray-800">
+                    <img src={preview} alt="Preview" className="w-full h-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
+
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-[2px]">
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg backdrop-blur-md transition-colors"
+                            title="Change Image"
+                        >
+                            <Upload size={18} />
+                        </button>
+                        <button
+                            onClick={handleRemove}
+                            className="p-2 bg-red-500/80 hover:bg-red-500 text-white rounded-lg backdrop-blur-md transition-colors"
+                            title="Remove Image"
+                        >
+                            <X size={18} />
+                        </button>
+                    </div>
+
+                    {/* URL Overlay for Copying/Editing if needed - keeping it simple for now, just visual */}
+                </div>
+            )}
+
+            {/* Fallback URL Input */}
+            <div className="relative">
+                <input
+                    type="text"
+                    value={value || ''}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder="Or paste image URL..."
+                    className="w-full pl-9 pr-3 py-2 bg-transparent border-b border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-400 focus:border-accent outline-none transition-colors placeholder:text-gray-300 dark:placeholder:text-gray-600"
+                />
+                <ImageIcon size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
             </div>
         </div>
     );

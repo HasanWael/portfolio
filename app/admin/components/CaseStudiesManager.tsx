@@ -83,13 +83,7 @@ export default function CaseStudiesManager() {
             setEditingId(null);
             setFormData({});
 
-            if (result.localSaved && result.gitSaved) {
-                toast.success('Saved locally and pushed to GitHub');
-            } else if (result.localSaved && !result.gitSaved) {
-                toast.warning('Saved locally, but GitHub sync failed');
-            } else {
-                toast.success('Design saved successfully');
-            }
+            toast.success('Design saved successfully');
         } else {
             toast.error(result.error || 'Failed to save changes');
         }
@@ -107,13 +101,7 @@ export default function CaseStudiesManager() {
 
         const result = await saveCaseStudies(updatedList);
         if (result.success) {
-            if (result.localSaved && result.gitSaved) {
-                toast.success('Deleted locally and synced to GitHub');
-            } else if (result.localSaved && !result.gitSaved) {
-                toast.warning('Deleted locally, but GitHub sync failed');
-            } else {
-                toast.success('Design deleted');
-            }
+            toast.success('Design deleted');
         } else {
             toast.error('Failed to delete design');
         }

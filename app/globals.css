@@ -264,3 +264,6 @@ body {
 .shiny-cta:hover {
   box-shadow: 0 0 20px rgba(0, 219, 222, 0.6);
 }
+
+/* Global smooth theme transition */
+/* Global smooth theme transition removed to fix conflict with layout animations */

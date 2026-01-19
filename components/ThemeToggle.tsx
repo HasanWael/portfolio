@@ -5,8 +5,10 @@ import { useEffect, useState } from 'react';
 
 export default function ThemeToggle() {
     const [darkMode, setDarkMode] = useState(false);
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        setMounted(true);
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
         const applyTheme = (isDark: boolean) => {
@@ -50,11 +52,25 @@ export default function ThemeToggle() {
         }
     };
 
+    // Don't render until mounted to prevent hydration mismatch
+    if (!mounted) {
+        return (
+            <button
+                className="p-3 rounded-full bg-surface border border-border transition-all duration-200 flex items-center justify-center"
+                aria-label="Toggle theme"
+                disabled
+            >
+                <div className="w-[18px] h-[18px]" />
+            </button>
+        );
+    }
+
     return (
         <button
             onClick={toggleTheme}
             className="p-3 rounded-full bg-surface border border-border hover:border-accent transition-all duration-200 hover:scale-110 flex items-center justify-center"
             aria-label="Toggle theme"
+            suppressHydrationWarning
         >
             {darkMode ? (
                 <Sun size={18} className="text-foreground" />
