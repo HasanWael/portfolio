@@ -142,24 +142,7 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, index }: ProjectCardProps) {
-    const techColors: Record<string, string> = {
-        flutter: "bg-blue-500",
-        dart: "bg-blue-400",
-        firebase: "bg-orange-500",
-        react: "bg-cyan-500",
-        typescript: "bg-blue-600",
-        "node.js": "bg-green-600",
-        riverpod: "bg-purple-500",
-        bloc: "bg-purple-600",
-        "rest api": "bg-gray-600",
-        next: "bg-black",
-        tailwind: "bg-teal-500",
-    };
 
-    const getTechColor = (tech: string): string => {
-        const key = tech.toLowerCase();
-        return techColors[key] || "bg-accent";
-    };
 
     return (
         <motion.article
@@ -177,14 +160,19 @@ function ProjectCard({ project, index }: ProjectCardProps) {
 
                 {/* Tech Stack Badges */}
                 <div className="flex flex-wrap gap-2 mb-4">
-                    {project.techStack.slice(0, 4).map((tech) => (
-                        <span
-                            key={tech}
-                            className={`${getTechColor(tech)} text-white text-xs font-medium px-3 py-1 rounded-full`}
-                        >
-                            {tech}
-                        </span>
-                    ))}
+                    {project.techStack.slice(0, 4).map((tech, idx) => {
+                        const label = typeof tech === 'string' ? tech : tech.label;
+                        const color = typeof tech === 'string' ? '#3B82F6' : tech.color;
+                        return (
+                            <span
+                                key={idx}
+                                className="text-white text-xs font-medium px-3 py-1 rounded-full"
+                                style={{ backgroundColor: color }}
+                            >
+                                {label}
+                            </span>
+                        );
+                    })}
                 </div>
 
                 {/* Thumbnail with Device Frame */}

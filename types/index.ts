@@ -9,7 +9,7 @@ export interface Project {
   slug: string;
   title: string;
   shortDescription: string;
-  techStack: string[];
+  techStack: { label: string; color: string }[];
   thumbnail: string;
   featured: boolean;
   overview: string;

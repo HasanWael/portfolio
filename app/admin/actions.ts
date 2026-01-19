@@ -33,12 +33,29 @@ export async function getProjects(): Promise<Project[]> {
     // My SQL schema used snake_case for some fields (short_description, tech_stack) but 
     // Types use camelCase. I need to map them.
 
-    return data.map((p: any) => ({
-        ...p,
-        shortDescription: p.short_description,
-        techStack: p.tech_stack,
-        // outcomes, screenshots, challenges are same name
-    }));
+    return data.map((p: any) => {
+        // Parse tech_stack if elements are JSON strings (due to Postgres text[] column)
+        const techStack = p.tech_stack?.map((t: any) => {
+            if (typeof t === 'string') {
+                if (t.startsWith('{') && t.includes('"label"')) {
+                    try {
+                        return JSON.parse(t);
+                    } catch (e) {
+                        return { label: t, color: '#3B82F6' };
+                    }
+                }
+                return { label: t, color: '#3B82F6' };
+            }
+            return t;
+        }) || [];
+
+        return {
+            ...p,
+            shortDescription: p.short_description,
+            techStack: techStack,
+            // outcomes, screenshots, challenges are same name
+        };
+    });
 }
 
 export async function saveProjects(projects: Project[]): Promise<SaveResult> {

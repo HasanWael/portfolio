@@ -267,6 +267,10 @@ function ProjectEditor({
         onChange({ ...project, [field]: value });
     };
 
+    const updateTags = (field: keyof Project, tags: { label: string, color: string }[]) => {
+        updateField(field, tags);
+    };
+
     const updateArrayFromText = (field: keyof Project, text: string) => {
         const arr = text.split('\n').filter(line => line.trim() !== '');
         updateField(field, arr);
@@ -328,12 +332,10 @@ function ProjectEditor({
                     />
                     <Input label="Role" value={project.role} onChange={v => updateField('role', v)} />
 
-                    <TextArea
-                        label="Tech Stack (one per line)"
-                        value={project.techStack?.join('\n') || ''}
-                        onChange={v => updateArrayFromText('techStack', v)}
-                        rows={4}
-                        placeholder="React\nNode.js\n..."
+                    <TagInput
+                        label="Tech Stack & Colors"
+                        tags={project.techStack || []}
+                        onChange={v => updateTags('techStack', v)}
                     />
                 </div>
 
@@ -445,6 +447,7 @@ function Input({ label, value, onChange, placeholder }: { label: string, value: 
     );
 }
 
+
 function TextArea({ label, value, onChange, placeholder, rows = 3 }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string, rows?: number }) {
     return (
         <div className="space-y-1.5">
@@ -456,6 +459,118 @@ function TextArea({ label, value, onChange, placeholder, rows = 3 }: { label: st
                 rows={rows}
                 className="w-full px-3 py-2 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-black dark:text-white focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all resize-y"
             />
+        </div>
+    );
+}
+
+const PRESET_COLORS = [
+    '#3B82F6', // Blue
+    '#EF4444', // Red
+    '#10B981', // Emerald
+    '#F59E0B', // Amber
+    '#8B5CF6', // Violet
+    '#EC4899', // Pink
+    '#06B6D4', // Cyan
+    '#F97316', // Orange
+    '#6366F1', // Indigo
+    '#14B8A6', // Teal
+    '#84CC16', // Lime
+    '#000000', // Black
+];
+
+function TagInput({
+    label,
+    tags,
+    onChange
+}: {
+    label: string,
+    tags: { label: string, color: string }[],
+    onChange: (tags: { label: string, color: string }[]) => void
+}) {
+    const [inputValue, setInputValue] = useState('');
+    const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
+
+    const handleAdd = () => {
+        if (!inputValue.trim()) return;
+        onChange([...tags, { label: inputValue.trim(), color: selectedColor }]);
+        setInputValue('');
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAdd();
+        }
+    };
+
+    const removeTag = (index: number) => {
+        const newTags = [...tags];
+        newTags.splice(index, 1);
+        onChange(newTags);
+    };
+
+    return (
+        <div className="space-y-3">
+            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
+
+            <div className="flex gap-2">
+                <div className="relative flex-1">
+                    <input
+                        type="text"
+                        value={inputValue}
+                        onChange={e => setInputValue(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Add technology..."
+                        className="w-full pl-3 pr-10 py-2 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-black dark:text-white focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all"
+                    />
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                        <div className="w-4 h-4 rounded-full border border-gray-200" style={{ backgroundColor: selectedColor }} />
+                    </div>
+                </div>
+
+                <button
+                    onClick={handleAdd}
+                    disabled={!inputValue.trim()}
+                    className="bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                >
+                    Add
+                </button>
+            </div>
+
+            {/* Color Selection */}
+            <div className="flex flex-wrap gap-2">
+                {PRESET_COLORS.map(color => (
+                    <button
+                        key={color}
+                        onClick={() => setSelectedColor(color)}
+                        className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${selectedColor === color ? 'border-gray-400 dark:border-white scale-110' : 'border-transparent'}`}
+                        style={{ backgroundColor: color }}
+                        title={color}
+                    />
+                ))}
+            </div>
+
+            {/* Tags List */}
+            <div className="flex flex-wrap gap-2 min-h-[40px] p-4 bg-gray-50 dark:bg-[#121212]/50 border border-gray-100 dark:border-gray-800 rounded-lg">
+                {tags.length === 0 && (
+                    <span className="text-sm text-gray-400 italic">No tags added yet.</span>
+                )}
+                {tags.map((tag, idx) => (
+                    <span
+                        key={idx}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white shadow-sm"
+                        style={{ backgroundColor: tag.color }}
+                    >
+                        {tag.label}
+                        <button
+                            onClick={() => removeTag(idx)}
+                            className="hover:scale-110 transition-transform opacity-80 hover:opacity-100"
+                        >
+                            <X size={12} />
+                        </button>
+                    </span>
+                ))}
+            </div>
         </div>
     );
 }

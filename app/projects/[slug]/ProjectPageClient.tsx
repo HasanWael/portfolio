@@ -47,27 +47,8 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
         }
     };
 
-    const techColors: Record<string, string> = {
-        flutter: "bg-blue-500",
-        dart: "bg-blue-400",
-        firebase: "bg-orange-500",
-        react: "bg-cyan-500",
-        "react native": "bg-cyan-600",
-        typescript: "bg-blue-600",
-        "node.js": "bg-green-600",
-        riverpod: "bg-purple-500",
-        bloc: "bg-purple-600",
-        "rest api": "bg-gray-600",
-        sqlite: "bg-sky-600",
-        lottie: "bg-pink-500",
-        stripe: "bg-indigo-600",
-        "health kit": "bg-red-500",
-    };
-
-    const getTechColor = (tech: string): string => {
-        const key = tech.toLowerCase();
-        return techColors[key] || "bg-accent";
-    };
+    // Tech colors are now managed via CMS
+    // Legacy support handled in render
 
     return (
         <div className="min-h-screen bg-white">
@@ -129,14 +110,19 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
 
                             {/* Tech Stack Badges */}
                             <div className="flex flex-wrap gap-2">
-                                {project.techStack.map((tech) => (
-                                    <span
-                                        key={tech}
-                                        className={`${getTechColor(tech)} text-white text-xs font-medium px-3 py-1 rounded-full`}
-                                    >
-                                        {tech}
-                                    </span>
-                                ))}
+                                {project.techStack.map((tech, idx) => {
+                                    const label = typeof tech === 'string' ? tech : tech.label;
+                                    const color = typeof tech === 'string' ? '#3B82F6' : tech.color;
+                                    return (
+                                        <span
+                                            key={idx}
+                                            className="text-white text-xs font-medium px-3 py-1 rounded-full"
+                                            style={{ backgroundColor: color }}
+                                        >
+                                            {label}
+                                        </span>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
@@ -250,8 +236,8 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                 key={index}
                                 onClick={() => setCurrentScreenshot(index)}
                                 className={`w-20 h-14 rounded-lg overflow-hidden border-2 transition-all ${index === currentScreenshot
-                                        ? "border-accent shadow-md scale-105"
-                                        : "border-gray-200 hover:border-gray-300 opacity-60 hover:opacity-100"
+                                    ? "border-accent shadow-md scale-105"
+                                    : "border-gray-200 hover:border-gray-300 opacity-60 hover:opacity-100"
                                     }`}
                             >
                                 <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
