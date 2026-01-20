@@ -55,7 +55,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return (
         <ToastContext.Provider value={{ showToast, success, error, info, warning }}>
             {children}
-            <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+            <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
                 <AnimatePresence mode="popLayout">
                     {toasts.map((toast) => (
                         <ToastItem key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
@@ -87,16 +87,38 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
             initial={{ opacity: 0, x: 50, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 20, scale: 0.9 }}
-            className={`pointer-events-auto min-w-[300px] max-w-sm rounded-lg shadow-lg border p-4 backdrop-blur-md flex items-start gap-3 ${toastStyles[toast.type]}`}
+            className={`pointer-events-auto min-w-[300px] max-w-sm rounded-lg shadow-lg border p-4 backdrop-blur-md flex items-start gap-3 relative overflow-hidden ${toastStyles[toast.type]}`}
         >
             <div className="flex-shrink-0 mt-0.5">{toastIcons[toast.type]}</div>
-            <p className="flex-1 text-sm font-medium">{toast.message}</p>
+            <p className="flex-1 text-sm font-medium pr-2">{toast.message}</p>
             <button
                 onClick={onClose}
                 className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors flex-shrink-0"
             >
                 <X size={14} />
             </button>
+
+            {/* Animated Perimeter Border */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                <motion.rect
+                    x="0"
+                    y="0"
+                    width="100%"
+                    height="100%"
+                    rx="8"
+                    fill="transparent"
+                    strokeWidth="2"
+                    stroke="currentColor"
+                    className={`opacity-40 ${toast.type === 'success' ? 'text-green-500' :
+                        toast.type === 'error' ? 'text-red-500' :
+                            toast.type === 'info' ? 'text-blue-500' :
+                                'text-amber-500'
+                        }`}
+                    initial={{ pathLength: 1 }}
+                    animate={{ pathLength: 0 }}
+                    transition={{ duration: 5, ease: "linear" }}
+                />
+            </svg>
         </motion.div>
     );
 }
