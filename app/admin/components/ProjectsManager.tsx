@@ -203,6 +203,8 @@ export default function ProjectsManager() {
         return <div className="flex justify-center p-12 text-gray-400"><Loader2 className="animate-spin" /></div>;
     }
 
+    const hasChanges = !!editingId && JSON.stringify(formData) !== JSON.stringify(initialData);
+
     if (editingId) {
         return (
             <ProjectEditor
@@ -212,6 +214,7 @@ export default function ProjectsManager() {
                 onCancel={handleCancel}
                 isSaving={isSaving}
                 allProjects={projects}
+                hasChanges={hasChanges}
             />
         );
     }
@@ -272,14 +275,16 @@ function ProjectEditor({
     onSave,
     onCancel,
     isSaving,
-    allProjects
+    allProjects,
+    hasChanges
 }: {
     project: Partial<Project>,
     onChange: (p: Partial<Project>) => void,
     onSave: () => void,
     onCancel: () => void,
     isSaving: boolean,
-    allProjects: Project[]
+    allProjects: Project[],
+    hasChanges?: boolean
 }) {
     const [activeTab, setActiveTab] = useState<'overview' | 'role' | 'challenges' | 'outcomes'>('overview');
     const multipleFileInputRef = useRef<HTMLInputElement>(null);
@@ -365,8 +370,9 @@ function ProjectEditor({
                         <ChevronDown size={14} className="-rotate-90" />
                         <span className="text-black dark:text-white font-medium">{project.title || 'New Project'}</span>
                     </div>
-                    <h2 className="text-2xl font-bold text-black dark:text-white tracking-tight">
+                    <h2 className="text-2xl font-bold text-black dark:text-white tracking-tight flex items-center gap-3">
                         {project.id?.includes('new') ? 'Create New Project' : 'Edit Project Details'}
+                        {hasChanges && <span className="text-xs text-amber-500 font-medium animate-pulse">• Unsaved changes</span>}
                     </h2>
                 </div>
                 <div className="flex gap-3 w-full sm:w-auto">

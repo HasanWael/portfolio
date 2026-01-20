@@ -152,6 +152,8 @@ export default function CaseStudiesManager() {
         return <div className="flex justify-center p-12 text-gray-400"><Loader2 className="animate-spin" /></div>;
     }
 
+    const hasChanges = !!editingId && JSON.stringify(formData) !== JSON.stringify(initialData);
+
     if (editingId) {
         return (
             <CaseStudyEditor
@@ -160,6 +162,7 @@ export default function CaseStudiesManager() {
                 onSave={handleSave}
                 onCancel={handleCancel}
                 isSaving={isSaving}
+                hasChanges={hasChanges}
             />
         );
     }
@@ -265,13 +268,15 @@ function CaseStudyEditor({
     onChange,
     onSave,
     onCancel,
-    isSaving
+    isSaving,
+    hasChanges
 }: {
     caseStudy: Partial<CaseStudy>,
     onChange: (p: Partial<CaseStudy>) => void,
     onSave: () => void,
     onCancel: () => void,
-    isSaving: boolean
+    isSaving: boolean,
+    hasChanges?: boolean
 }) {
 
     const updateField = (field: keyof CaseStudy, value: any) => {
@@ -295,8 +300,9 @@ function CaseStudyEditor({
                         <ChevronDown size={14} className="-rotate-90" />
                         <span className="text-black dark:text-white font-medium">{caseStudy.title || 'New Design'}</span>
                     </div>
-                    <h2 className="text-2xl font-bold text-black dark:text-white tracking-tight">
+                    <h2 className="text-2xl font-bold text-black dark:text-white tracking-tight flex items-center gap-3">
                         Edit Design Details
+                        {hasChanges && <span className="text-xs text-amber-500 font-medium animate-pulse">• Unsaved changes</span>}
                     </h2>
                 </div>
                 <div className="flex gap-3 w-full sm:w-auto">
