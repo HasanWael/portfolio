@@ -4,7 +4,8 @@ import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Lock, ArrowRight, AlertCircle, ShieldCheck, User, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Lock, ArrowRight, AlertCircle, ShieldCheck, User, Eye, EyeOff, Loader2, Info } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import ThemeToggle from '@/components/ThemeToggle';
 
 function LoginForm() {
@@ -13,6 +14,7 @@ function LoginForm() {
     const [website, setWebsite] = useState(''); // Honeypot field
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -21,6 +23,25 @@ function LoginForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setFieldErrors({});
+
+        // Custom validation
+        const errors: { email?: string; password?: string } = {};
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!email) {
+            errors.email = 'Please enter your email';
+        } else if (!emailRegex.test(email)) {
+            errors.email = 'Please enter a valid email address';
+        }
+
+        if (!password) errors.password = 'Please enter your password';
+
+        if (Object.keys(errors).length > 0) {
+            setFieldErrors(errors);
+            return;
+        }
+
         setIsLoading(true);
 
         try {
@@ -70,7 +91,7 @@ function LoginForm() {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                     {/* Honeypot field - hidden from users */}
                     <div className="hidden" aria-hidden="true">
                         <input
@@ -96,12 +117,27 @@ function LoginForm() {
                                 id="email"
                                 type="email"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="w-full pl-11 pr-4 py-3 rounded-lg bg-gray-50 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-accent/20 focus:border-accent text-black dark:text-white placeholder-gray-400 outline-none transition-all"
+                                onChange={(e) => {
+                                    setEmail(e.target.value);
+                                    if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: undefined }));
+                                }}
+                                className={`w-full pl-11 pr-4 py-3 rounded-lg bg-gray-50 dark:bg-[#2A2A2A] border ${fieldErrors.email ? 'border-red-500/50 ring-2 ring-red-500/10' : 'border-gray-200 dark:border-gray-700'} focus:ring-2 focus:ring-accent/20 focus:border-accent text-black dark:text-white placeholder-gray-400 outline-none transition-all`}
                                 placeholder="admin@example.com"
-                                required
                             />
                         </div>
+                        <AnimatePresence>
+                            {fieldErrors.email && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0, y: -10 }}
+                                    animate={{ opacity: 1, height: 'auto', y: 0 }}
+                                    exit={{ opacity: 0, height: 0, y: -10 }}
+                                    className="flex items-center gap-1.5 text-red-500 dark:text-red-400 text-[11px] font-medium mt-1.5 ml-1"
+                                >
+                                    <Info size={12} />
+                                    {fieldErrors.email}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
 
                     <div className="space-y-1.5">
@@ -117,10 +153,12 @@ function LoginForm() {
                                 id="password"
                                 type={showPassword ? "text" : "password"}
                                 value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="w-full pl-11 pr-12 py-3 rounded-lg bg-gray-50 dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-accent/20 focus:border-accent text-black dark:text-white placeholder-gray-400 outline-none transition-all"
+                                onChange={(e) => {
+                                    setPassword(e.target.value);
+                                    if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: undefined }));
+                                }}
+                                className={`w-full pl-11 pr-12 py-3 rounded-lg bg-gray-50 dark:bg-[#2A2A2A] border ${fieldErrors.password ? 'border-red-500/50 ring-2 ring-red-500/10' : 'border-gray-200 dark:border-gray-700'} focus:ring-2 focus:ring-accent/20 focus:border-accent text-black dark:text-white placeholder-gray-400 outline-none transition-all`}
                                 placeholder="••••••••"
-                                required
                             />
                             <button
                                 type="button"
@@ -130,7 +168,20 @@ function LoginForm() {
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
-                        <div className="flex justify-end">
+                        <AnimatePresence>
+                            {fieldErrors.password && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0, y: -10 }}
+                                    animate={{ opacity: 1, height: 'auto', y: 0 }}
+                                    exit={{ opacity: 0, height: 0, y: -10 }}
+                                    className="flex items-center gap-1.5 text-red-500 dark:text-red-400 text-[11px] font-medium mt-1.5 ml-1"
+                                >
+                                    <Info size={12} />
+                                    {fieldErrors.password}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                        <div className="flex justify-end mt-1">
                             <Link
                                 href="/admin/forgot-password"
                                 className="text-xs font-medium text-gray-500 hover:text-accent transition-colors"
