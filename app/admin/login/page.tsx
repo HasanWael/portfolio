@@ -10,6 +10,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 function LoginForm() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [website, setWebsite] = useState(''); // Honeypot field
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +27,7 @@ function LoginForm() {
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ email, password, website }),
             });
 
             if (res.ok) {
@@ -68,6 +69,18 @@ function LoginForm() {
 
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-5">
+                    {/* Honeypot field - hidden from users */}
+                    <div className="hidden" aria-hidden="true">
+                        <input
+                            type="text"
+                            name="website"
+                            value={website}
+                            onChange={(e) => setWebsite(e.target.value)}
+                            tabIndex={-1}
+                            autoComplete="off"
+                        />
+                    </div>
+
                     <div className="space-y-1.5">
                         <label
                             htmlFor="email"
