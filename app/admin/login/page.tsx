@@ -33,13 +33,15 @@ function LoginForm() {
             if (res.ok) {
                 router.push(from);
                 router.refresh();
+                // We DON'T set isLoading(false) here so the spinner stays 
+                // until the next page actually loads.
             } else {
                 const data = await res.json();
                 setError(data.error || 'Invalid credentials');
+                setIsLoading(false);
             }
         } catch (err) {
             setError('Something went wrong. Please try again.');
-        } finally {
             setIsLoading(false);
         }
     };

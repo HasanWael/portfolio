@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut } from 'lucide-react';
+import { LogOut, Loader2 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import { ToastProvider } from '../components/ui/Toast';
 
@@ -12,14 +13,17 @@ export default function AdminLayout({
     children: React.ReactNode;
 }) {
     const router = useRouter();
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const handleLogout = async () => {
+        setIsLoggingOut(true);
         try {
             await fetch('/api/auth/logout', { method: 'POST' });
             router.push('/admin/login');
-            router.refresh();
+            // router.refresh(); // Remove for snappier redirect
         } catch (error) {
             console.error('Logout failed', error);
+            setIsLoggingOut(false);
         }
     };
 
@@ -39,15 +43,27 @@ export default function AdminLayout({
                                 </Link>
                             </div>
 
-                            <ThemeToggle />
+                            <div className="flex items-center gap-4">
+                                <ThemeToggle />
 
-                            <button
-                                onClick={handleLogout}
-                                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
-                            >
-                                <LogOut size={16} />
-                                <span>Sign Out</span>
-                            </button>
+                                <button
+                                    onClick={handleLogout}
+                                    disabled={isLoggingOut}
+                                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isLoggingOut ? (
+                                        <>
+                                            <Loader2 size={16} className="animate-spin" />
+                                            <span>Signing Out...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <LogOut size={16} />
+                                            <span>Sign Out</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </header>
