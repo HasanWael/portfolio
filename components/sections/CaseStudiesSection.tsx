@@ -62,6 +62,7 @@ function CaseStudyCard({ study, index }: { study: any; index: number }) {
                     alt={study.title}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
                 {/* Overlay showing 'View Design' on hover could be nice, but simple is better */}
             </div>

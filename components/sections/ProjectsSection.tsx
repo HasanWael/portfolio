@@ -185,21 +185,23 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                             <div className="relative w-full h-full rounded-lg overflow-hidden bg-gray-800 shadow-lg transform group-hover:scale-105 transition-transform duration-500">
                                 {/* Screen Content */}
                                 <div className="absolute inset-1 rounded-md overflow-hidden bg-gray-900">
-                                    {project.thumbnail ? (
-                                        <Image
-                                            src={project.thumbnail}
-                                            alt={`${project.title} preview`}
-                                            fill
-                                            className="object-cover"
-                                            sizes="(max-width: 768px) 100vw, 33vw"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-500">
-                                            <span className="text-4xl font-bold opacity-20">
-                                                {project.title.charAt(0)}
-                                            </span>
-                                        </div>
-                                    )}
+                                    <div className="relative w-full h-full">
+                                        {project.thumbnail ? (
+                                            <Image
+                                                src={project.thumbnail}
+                                                alt={`${project.title} preview`}
+                                                fill
+                                                className="object-cover"
+                                                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-500">
+                                                <span className="text-4xl font-bold opacity-20">
+                                                    {project.title.charAt(0)}
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>

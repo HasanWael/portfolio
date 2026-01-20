@@ -210,13 +210,14 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                                 >
                                     {/* Device Frame Effect */}
                                     <div className="absolute inset-0 bg-gradient-to-b from-gray-700 to-gray-900 dark:from-gray-800 dark:to-black p-1 rounded-xl">
-                                        <div className="w-full h-full bg-background rounded-lg flex items-center justify-center">
+                                        <div className="relative w-full h-full bg-background rounded-lg">
                                             {screenshots[currentScreenshot] !== "/placeholder-screenshot.png" ? (
                                                 <Image
                                                     src={screenshots[currentScreenshot]}
                                                     alt={`${project.title} screenshot ${currentScreenshot + 1}`}
                                                     fill
                                                     className="object-cover rounded-lg"
+                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
                                                 />
                                             ) : (
                                                 <div className="w-full h-full flex flex-col items-center justify-center bg-surface rounded-lg">

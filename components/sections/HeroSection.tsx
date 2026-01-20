@@ -98,6 +98,7 @@ export default function HeroSection() {
                                     fill
                                     className="object-contain"
                                     priority
+                                    loading="eager"
                                     sizes="(max-width: 768px) 288px, 384px"
                                 />
                             </div>
