@@ -1,3 +1,14 @@
+/**
+ * CMS Utility Functions
+ */
+
+// Constants
+export const PLACEHOLDER_ID = 'placeholder__';
+export const STORAGE_BUCKET = 'uploads';
+
+/**
+ * Extracts the storage path from a Supabase storage URL
+ */
 export function extractStoragePath(url: string): string | null {
     try {
         if (!url) return null;
@@ -14,4 +25,40 @@ export function extractStoragePath(url: string): string | null {
         console.error('Error extracting storage path:', e);
         return null;
     }
+}
+
+/**
+ * Collects file paths from an array of URLs
+ */
+export function collectFilePaths(urls: (string | null | undefined)[]): string[] {
+    return urls
+        .map(url => extractStoragePath(url || ''))
+        .filter((path): path is string => path !== null);
+}
+
+/**
+ * Finds files that were removed between old and new arrays
+ */
+export function findRemovedFiles(
+    oldFiles: string[],
+    newFiles: string[]
+): string[] {
+    return oldFiles
+        .filter(oldFile => !newFiles.includes(oldFile))
+        .map(file => extractStoragePath(file))
+        .filter((path): path is string => path !== null);
+}
+
+/**
+ * Creates a deep copy of an object
+ */
+export function deepCopy<T>(obj: T): T {
+    return JSON.parse(JSON.stringify(obj));
+}
+
+/**
+ * Generates a unique ID with a prefix
+ */
+export function generateId(prefix: string): string {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }

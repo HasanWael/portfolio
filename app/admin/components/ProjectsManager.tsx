@@ -3,11 +3,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { Project, ProjectChallenge } from '@/types';
 import { getProjects, saveProjects } from '../actions';
-import { Plus, Pencil, Trash2, MoveUp, MoveDown, X, Save, Loader2, ChevronDown, ChevronUp, GripVertical, Globe, Github, LayoutGrid, FileText, Target, ShieldAlert, Layers, UserCircle, Award, Image as ImageIcon, Eye, EyeOff, Upload } from 'lucide-react';
+import { Plus, X, Save, Loader2, ChevronDown, FileText, Target, ShieldAlert, UserCircle, Award, Upload, Pencil, Trash2, Github, Globe } from 'lucide-react';
 import ImageUploader from './ImageUploader';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
+import ProjectCard from './projects/ProjectCard';
+import FormInput from './shared/FormInput';
+import FormTextarea from './shared/FormTextarea';
+import FormButton from './shared/FormButton';
+import TechStackInput from './projects/TechStackInput';
+import { deepCopy, generateId } from '../utils';
 
 export default function ProjectsManager() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -32,13 +38,13 @@ export default function ProjectsManager() {
     }
 
     function handleEdit(project: Project) {
-        setFormData(JSON.parse(JSON.stringify(project))); // Deep copy
+        setFormData(deepCopy(project));
         setEditingId(project.id);
     }
 
     function handleCreate() {
         const newProject: Project = {
-            id: `project-${Date.now()}`,
+            id: generateId('project'),
             slug: '',
             title: 'New Project',
             shortDescription: '',
@@ -65,34 +71,45 @@ export default function ProjectsManager() {
     }
 
     async function handleSave() {
-        if (!formData.id) return;
-
-        setIsSaving(true);
-
-        // Update local state first
-        let updatedProjects = [...projects];
-        const existingIndex = projects.findIndex(p => p.id === formData.id);
-
-        if (existingIndex >= 0) {
-            updatedProjects[existingIndex] = formData as Project;
-        } else {
-            updatedProjects.push(formData as Project);
+        if (!formData.id) {
+            toast.error('Project ID is required');
+            return;
         }
 
-        setProjects(updatedProjects);
+        setIsSaving(true);
+        const originalProjects = [...projects];
 
-        // Persist to server
-        const result = await saveProjects(updatedProjects);
+        try {
+            // Update local state first
+            let updatedProjects = [...projects];
+            const existingIndex = projects.findIndex(p => p.id === formData.id);
 
-        setIsSaving(false);
+            if (existingIndex >= 0) {
+                updatedProjects[existingIndex] = formData as Project;
+            } else {
+                updatedProjects.push(formData as Project);
+            }
 
-        if (result.success) {
-            setEditingId(null);
-            setFormData({});
+            setProjects(updatedProjects);
 
-            toast.success('Project saved successfully');
-        } else {
-            toast.error(result.error || 'Failed to save changes');
+            // Persist to server
+            const result = await saveProjects(updatedProjects);
+
+            if (result.success) {
+                setEditingId(null);
+                setFormData({});
+                toast.success('Project saved successfully');
+            } else {
+                // Revert local state on error
+                setProjects(originalProjects);
+                toast.error(result.error || 'Failed to save changes');
+            }
+        } catch (error) {
+            console.error('Save error:', error);
+            setProjects(originalProjects); // Revert on error
+            toast.error('An unexpected error occurred while saving');
+        } finally {
+            setIsSaving(false);
         }
     }
 
@@ -103,44 +120,71 @@ export default function ProjectsManager() {
     async function handleConfirmDelete() {
         if (!deleteId) return;
 
+        const originalProjects = [...projects];
         const updatedProjects = projects.filter(p => p.id !== deleteId);
         setProjects(updatedProjects);
 
-        const result = await saveProjects(updatedProjects);
-        if (result.success) {
-            toast.success('Project deleted');
-        } else {
-            toast.error('Failed to delete project');
-            // Revert state if needed, but for simplicity we assume success or reload on error
+        try {
+            const result = await saveProjects(updatedProjects);
+            if (result.success) {
+                toast.success('Project deleted');
+            } else {
+                setProjects(originalProjects); // Revert on error
+                toast.error(result.error || 'Failed to delete project');
+            }
+        } catch (error) {
+            console.error('Delete error:', error);
+            setProjects(originalProjects); // Revert on error
+            toast.error('An unexpected error occurred while deleting');
+        } finally {
+            setDeleteId(null);
         }
-
-        setDeleteId(null);
     }
 
     async function moveProject(index: number, direction: 'up' | 'down') {
         if (direction === 'up' && index === 0) return;
         if (direction === 'down' && index === projects.length - 1) return;
 
+        const originalProjects = [...projects];
         const newIndex = direction === 'up' ? index - 1 : index + 1;
         const updatedProjects = [...projects];
         [updatedProjects[index], updatedProjects[newIndex]] = [updatedProjects[newIndex], updatedProjects[index]];
 
         setProjects(updatedProjects);
-        await saveProjects(updatedProjects);
+
+        try {
+            const result = await saveProjects(updatedProjects);
+            if (!result.success) {
+                setProjects(originalProjects); // Revert on error
+                toast.error(result.error || 'Failed to reorder projects');
+            }
+        } catch (error) {
+            console.error('Move error:', error);
+            setProjects(originalProjects); // Revert on error
+            toast.error('An unexpected error occurred while reordering');
+        }
     }
 
     async function toggleVisibility(id: string) {
+        const originalProjects = [...projects];
         const updatedProjects = projects.map(p =>
             p.id === id ? { ...p, visibility: !p.visibility } : p
         );
         setProjects(updatedProjects);
-        const result = await saveProjects(updatedProjects);
 
-        if (result.success) {
-            const project = updatedProjects.find(p => p.id === id);
-            toast.success(project?.visibility ? 'Project is now visible' : 'Project is now hidden');
-        } else {
-            toast.error('Failed to update visibility');
+        try {
+            const result = await saveProjects(updatedProjects);
+            if (result.success) {
+                const project = updatedProjects.find(p => p.id === id);
+                toast.success(project?.visibility ? 'Project is now visible' : 'Project is now hidden');
+            } else {
+                setProjects(originalProjects); // Revert on error
+                toast.error(result.error || 'Failed to update visibility');
+            }
+        } catch (error) {
+            console.error('Toggle visibility error:', error);
+            setProjects(originalProjects); // Revert on error
+            toast.error('An unexpected error occurred while updating visibility');
         }
     }
 
@@ -186,66 +230,16 @@ export default function ProjectsManager() {
 
             <div className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
                 {projects.map((project, index) => (
-                    <div key={project.id} className="p-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#2A2A2A] transition-colors group">
-                        <div className="flex flex-col gap-1 text-gray-400">
-                            <button
-                                onClick={() => moveProject(index, 'up')}
-                                disabled={index === 0}
-                                className="hover:text-accent disabled:opacity-30 disabled:hover:text-gray-400"
-                            >
-                                <ChevronUp size={16} />
-                            </button>
-                            <button
-                                onClick={() => moveProject(index, 'down')}
-                                disabled={index === projects.length - 1}
-                                className="hover:text-accent disabled:opacity-30 disabled:hover:text-gray-400"
-                            >
-                                <ChevronDown size={16} />
-                            </button>
-                        </div>
-
-                        <div className="w-16 h-12 bg-gray-100 dark:bg-black rounded-md overflow-hidden relative border border-gray-200 dark:border-gray-700 flex-shrink-0">
-                            {project.thumbnail ? (
-                                <img src={project.thumbnail} alt="" className="w-full h-full object-cover" />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">No Img</div>
-                            )}
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                                <h3 className="font-medium text-black dark:text-white truncate">{project.title}</h3>
-                            </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{project.shortDescription}</p>
-                        </div>
-
-                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                                onClick={() => toggleVisibility(project.id)}
-                                className={`p-2 rounded-lg transition-colors ${project.visibility
-                                    ? 'text-gray-500 hover:text-accent hover:bg-blue-50 dark:hover:bg-blue-900/10'
-                                    : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                    }`}
-                                title={project.visibility ? 'Hide from portfolio' : 'Show in portfolio'}
-                            >
-                                {project.visibility ? <Eye size={18} /> : <EyeOff size={18} />}
-                            </button>
-                            <button
-                                onClick={() => handleEdit(project)}
-                                className="p-2 text-gray-500 hover:text-accent hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded-lg transition-colors"
-                                title="Edit"
-                            >
-                                <Pencil size={18} />
-                            </button>
-                            <button
-                                onClick={() => handleDelete(project.id)}
-                                className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors"
-                                title="Delete"
-                            >
-                                <Trash2 size={18} />
-                            </button>
-                        </div>
-                    </div>
+                    <ProjectCard
+                        key={project.id}
+                        project={project}
+                        index={index}
+                        totalProjects={projects.length}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                        onMove={moveProject}
+                        onToggleVisibility={toggleVisibility}
+                    />
                 ))}
                 {projects.length === 0 && (
                     <div className="p-8 text-center text-gray-500 dark:text-gray-400">
@@ -365,20 +359,23 @@ function ProjectEditor({
                     </h2>
                 </div>
                 <div className="flex gap-3 w-full sm:w-auto">
-                    <button
+                    <FormButton
                         onClick={onCancel}
-                        className="flex-1 sm:flex-none px-5 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-[#2A2A2A] hover:bg-gray-200 dark:hover:bg-[#333] rounded-lg transition-colors"
+                        variant="secondary"
+                        className="flex-1 sm:flex-none"
                     >
                         Cancel
-                    </button>
-                    <button
+                    </FormButton>
+                    <FormButton
                         onClick={onSave}
                         disabled={isSaving}
-                        className="flex-1 sm:flex-none bg-accent hover:bg-accent-hover text-white px-6 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:shadow-lg disabled:opacity-70 disabled:hover:shadow-none"
+                        loading={isSaving}
+                        variant="primary"
+                        className="flex-1 sm:flex-none"
                     >
-                        {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+                        <Save size={18} />
                         Save Changes
-                    </button>
+                    </FormButton>
                 </div>
             </div>
 
@@ -408,16 +405,15 @@ function ProjectEditor({
                         </div>
 
                         <div className="space-y-6">
-                            <Input label="Project Title" value={project.title} onChange={v => updateField('title', v)} placeholder="e.g. NeoBank Mobile App" />
+                            <FormInput label="Project Title" value={project.title || ''} onChange={v => updateField('title', v)} placeholder="e.g. NeoBank Mobile App" />
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <Input label="URL Slug" value={project.slug} onChange={v => updateField('slug', v)} placeholder="/projects/neobank-app" />
-                                {/* Could add Date picker here if we had a date field, using simple text for now if needed or omit */}
+                                <FormInput label="URL Slug" value={project.slug || ''} onChange={v => updateField('slug', v)} placeholder="/projects/neobank-app" />
                             </div>
 
-                            <TextArea
+                            <FormTextarea
                                 label="Short Description"
-                                value={project.shortDescription}
+                                value={project.shortDescription || ''}
                                 onChange={v => updateField('shortDescription', v)}
                                 rows={3}
                                 placeholder="Brief elevator pitch of the project displayed on the card..."
@@ -449,9 +445,9 @@ function ProjectEditor({
                             {activeTab === 'overview' && (
                                 <div className="space-y-4 animate-in fade-in duration-300">
                                     <h4 className="font-semibold text-black dark:text-white mb-2">Detailed Overview</h4>
-                                    <TextArea
+                                    <FormTextarea
                                         label="Project Overview"
-                                        value={project.overview}
+                                        value={project.overview || ''}
                                         onChange={v => updateField('overview', v)}
                                         rows={12}
                                         placeholder="Detailed breakdown of the project..."
@@ -461,8 +457,8 @@ function ProjectEditor({
 
                             {activeTab === 'role' && (
                                 <div className="space-y-6 animate-in fade-in duration-300">
-                                    <Input label="Your Role" value={project.role} onChange={v => updateField('role', v)} placeholder="e.g. Lead Designer" />
-                                    <TextArea
+                                    <FormInput label="Your Role" value={project.role || ''} onChange={v => updateField('role', v)} placeholder="e.g. Lead Designer" />
+                                    <FormTextarea
                                         label="Key Responsibilities (One per line)"
                                         value={project.responsibilities?.join('\n') || ''}
                                         onChange={v => updateArrayFromText('responsibilities', v)}
@@ -505,7 +501,7 @@ function ProjectEditor({
                                                 </button>
 
                                                 <div className="space-y-4">
-                                                    <Input
+                                                    <FormInput
                                                         label={`Challenge #${idx + 1} Title`}
                                                         value={challenge.title}
                                                         onChange={v => {
@@ -516,7 +512,7 @@ function ProjectEditor({
                                                         placeholder="e.g. Performance Issues"
                                                     />
                                                     <div className="grid md:grid-cols-2 gap-4">
-                                                        <TextArea
+                                                        <FormTextarea
                                                             label="Problem Description"
                                                             value={challenge.description}
                                                             onChange={v => {
@@ -527,7 +523,7 @@ function ProjectEditor({
                                                             rows={3}
                                                             placeholder="What was the problem?"
                                                         />
-                                                        <TextArea
+                                                        <FormTextarea
                                                             label="Solution Implemented"
                                                             value={challenge.solution}
                                                             onChange={v => {
@@ -557,7 +553,7 @@ function ProjectEditor({
                                         <Award size={18} className="inline mr-2" />
                                         List the key results, metrics, and achievements of this project.
                                     </div>
-                                    <TextArea
+                                    <FormTextarea
                                         label="Project Outcomes (One per line)"
                                         value={project.outcomes?.join('\n') || ''}
                                         onChange={v => updateArrayFromText('outcomes', v)}
@@ -675,8 +671,7 @@ function ProjectEditor({
 
 
                         <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-                            <TagInput
-                                label="Tech Stack"
+                            <TechStackInput
                                 tags={project.techStack || []}
                                 onChange={v => updateTags('techStack', v)}
                                 allProjects={allProjects}
@@ -686,322 +681,6 @@ function ProjectEditor({
                 </div >
             </div >
         </div >
-    );
-}
-
-// --- UI Helpers ---
-
-function Input({ label, value, onChange, placeholder }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string }) {
-    return (
-        <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
-            <input
-                type="text"
-                value={value || ''}
-                onChange={e => onChange(e.target.value)}
-                placeholder={placeholder}
-                className="w-full px-3 py-2 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-black dark:text-white focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all"
-            />
-        </div>
-    );
-}
-
-
-function TextArea({ label, value, onChange, placeholder, rows = 3 }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string, rows?: number }) {
-    return (
-        <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
-            <textarea
-                value={value || ''}
-                onChange={e => onChange(e.target.value)}
-                placeholder={placeholder}
-                rows={rows}
-                className="w-full px-3 py-2 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-black dark:text-white focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all resize-y"
-            />
-        </div>
-    );
-}
-
-const PRESET_COLORS = [
-    '#3B82F6', // Blue
-    '#EF4444', // Red
-    '#10B981', // Emerald
-    '#F59E0B', // Amber
-    '#8B5CF6', // Violet
-    '#EC4899', // Pink
-    '#06B6D4', // Cyan
-    '#F97316', // Orange
-    '#6366F1', // Indigo
-    '#14B8A6', // Teal
-    '#84CC16', // Lime
-    '#000000', // Black
-];
-
-function TagInput({
-    label,
-    tags,
-    onChange,
-    allProjects
-}: {
-    label: string,
-    tags: { label: string, color: string }[],
-    onChange: (tags: { label: string, color: string }[]) => void,
-    allProjects?: Project[]
-}) {
-    const [inputValue, setInputValue] = useState('');
-    const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
-    // State for editing an existing tag
-    const [editingIndex, setEditingIndex] = useState<number | null>(null);
-    const [editLabel, setEditLabel] = useState('');
-    const [editColor, setEditColor] = useState(PRESET_COLORS[0]);
-
-    const handleAdd = () => {
-        if (!inputValue.trim()) return;
-        onChange([...tags, { label: inputValue.trim(), color: selectedColor }]);
-        setInputValue('');
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleAdd();
-        }
-    };
-
-    const removeTag = (index: number) => {
-        const newTags = [...tags];
-        newTags.splice(index, 1);
-        onChange(newTags);
-    };
-
-    const startEdit = (index: number) => {
-        setEditingIndex(index);
-        setEditLabel(tags[index].label);
-        setEditColor(tags[index].color);
-    };
-
-    const cancelEdit = () => {
-        setEditingIndex(null);
-        setEditLabel('');
-        setEditColor(PRESET_COLORS[0]);
-    };
-
-    const saveEdit = () => {
-        if (editingIndex === null) return;
-        const newTags = [...tags];
-        newTags[editingIndex] = { label: editLabel.trim() || tags[editingIndex].label, color: editColor };
-        onChange(newTags);
-        cancelEdit();
-    };
-
-    // Drag and drop state
-    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-
-    const handleDragStart = (e: React.DragEvent, index: number) => {
-        setDraggedIndex(index);
-        e.dataTransfer.effectAllowed = 'move';
-    };
-
-    const handleDragOver = (e: React.DragEvent, index: number) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        setDragOverIndex(index);
-    };
-
-    const handleDragLeave = () => {
-        setDragOverIndex(null);
-    };
-
-    const handleDrop = (e: React.DragEvent, dropIndex: number) => {
-        e.preventDefault();
-        if (draggedIndex === null || draggedIndex === dropIndex) {
-            setDraggedIndex(null);
-            setDragOverIndex(null);
-            return;
-        }
-
-        const newTags = [...tags];
-        const [draggedTag] = newTags.splice(draggedIndex, 1);
-        newTags.splice(dropIndex, 0, draggedTag);
-
-        onChange(newTags);
-        setDraggedIndex(null);
-        setDragOverIndex(null);
-    };
-
-    const handleDragEnd = () => {
-        setDraggedIndex(null);
-        setDragOverIndex(null);
-    };
-
-    // Extract all unique tags from all projects
-    const getAllUsedTags = (): { label: string, color: string }[] => {
-        if (!allProjects) return [];
-
-        const tagMap = new Map<string, { label: string, color: string }>();
-
-        allProjects.forEach(project => {
-            if (project.techStack) {
-                project.techStack.forEach(tag => {
-                    // Use lowercase label as key to avoid duplicates with different cases
-                    const key = tag.label.toLowerCase();
-                    if (!tagMap.has(key)) {
-                        tagMap.set(key, tag);
-                    }
-                });
-            }
-        });
-
-        // Convert to array and filter out tags already in current selection
-        const currentTagLabels = tags.map(t => t.label.toLowerCase());
-        return Array.from(tagMap.values())
-            .filter(tag => !currentTagLabels.includes(tag.label.toLowerCase()))
-            .sort((a, b) => a.label.localeCompare(b.label));
-    };
-
-    const frequentlyUsedTags = getAllUsedTags();
-
-    const addFrequentTag = (tag: { label: string, color: string }) => {
-        onChange([...tags, tag]);
-    };
-
-    return (
-        <div className="space-y-3">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                {label}
-                <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-gray-500">
-                    (Drag to reorder)
-                </span>
-            </label>
-
-            <div className="flex gap-2">
-                <div className="relative flex-1">
-                    <input
-                        type="text"
-                        value={inputValue}
-                        onChange={e => setInputValue(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Add technology..."
-                        className="w-full pl-3 pr-10 py-2 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-black dark:text-white focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all"
-                    />
-                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                        <div className="w-4 h-4 rounded-full border border-gray-200" style={{ backgroundColor: selectedColor }} />
-                    </div>
-                </div>
-
-                <button
-                    onClick={handleAdd}
-                    disabled={!inputValue.trim()}
-                    className="bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
-                >
-                    Add
-                </button>
-            </div>
-
-            {/* Color Selection */}
-            <div className="flex flex-wrap gap-2">
-                {PRESET_COLORS.map(color => (
-                    <button
-                        key={color}
-                        onClick={() => setSelectedColor(color)}
-                        className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${selectedColor === color ? 'border-gray-400 dark:border-white scale-110' : 'border-transparent'}`}
-                        style={{ backgroundColor: color }}
-                        title={color}
-                    />
-                ))}
-            </div>
-
-            {/* Frequently Used Tags */}
-            {frequentlyUsedTags.length > 0 && (
-                <div className="space-y-2">
-                    <label className="block text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-                        Frequently Used (Click to add)
-                    </label>
-                    <div className="flex flex-wrap gap-2 p-3 bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg">
-                        {frequentlyUsedTags.map((tag, idx) => (
-                            <button
-                                key={idx}
-                                onClick={() => addFrequentTag(tag)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-white shadow-sm hover:scale-105 transition-transform cursor-pointer"
-                                style={{ backgroundColor: tag.color }}
-                                title={`Click to add ${tag.label}`}
-                            >
-                                <Plus size={10} />
-                                {tag.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* Tags List */}
-            <div className="flex flex-wrap gap-2 min-h-[40px] p-4 bg-gray-50 dark:bg-[#121212]/50 border border-gray-100 dark:border-gray-800 rounded-lg">
-                {tags.length === 0 && (
-                    <span className="text-sm text-gray-400 italic">No tags added yet.</span>
-                )}
-                {tags.map((tag, idx) => (
-                    <span
-                        key={idx}
-                        draggable={editingIndex !== idx}
-                        onDragStart={(e) => handleDragStart(e, idx)}
-                        onDragOver={(e) => handleDragOver(e, idx)}
-                        onDragLeave={handleDragLeave}
-                        onDrop={(e) => handleDrop(e, idx)}
-                        onDragEnd={handleDragEnd}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white shadow-sm transition-all ${editingIndex !== idx ? 'cursor-move' : ''
-                            } ${draggedIndex === idx ? 'opacity-50 scale-95' : ''
-                            } ${dragOverIndex === idx && draggedIndex !== idx ? 'scale-110 ring-2 ring-white/50' : ''
-                            }`}
-                        style={{ backgroundColor: tag.color }}
-                    >
-                        {editingIndex === idx ? (
-                            <div className="flex items-center gap-1">
-                                <input
-                                    type="text"
-                                    value={editLabel}
-                                    onChange={e => setEditLabel(e.target.value)}
-                                    className="bg-white dark:bg-[#121212] text-black dark:text-white rounded px-1 py-0.5 text-xs"
-                                />
-                                <div className="flex gap-1">
-                                    {PRESET_COLORS.map(color => (
-                                        <button
-                                            key={color}
-                                            onClick={() => setEditColor(color)}
-                                            className={`w-4 h-4 rounded-full border-2 ${editColor === color ? 'border-white' : 'border-transparent'}`}
-                                            style={{ backgroundColor: color }}
-                                        />
-                                    ))}
-                                </div>
-                                <button onClick={saveEdit} className="ml-1 text-green-300 hover:text-green-200">
-                                    Save
-                                </button>
-                                <button onClick={cancelEdit} className="ml-1 text-red-300 hover:text-red-200">
-                                    Cancel
-                                </button>
-                            </div>
-                        ) : (
-                            <>
-                                <GripVertical size={12} className="opacity-50" />
-                                {tag.label}
-                                <button
-                                    onClick={() => startEdit(idx)}
-                                    className="ml-1 hover:scale-110 transition-transform opacity-80 hover:opacity-100 cursor-pointer"
-                                >
-                                    ✎
-                                </button>
-                                <button
-                                    onClick={() => removeTag(idx)}
-                                    className="hover:scale-110 transition-transform opacity-80 hover:opacity-100"
-                                >
-                                    <X size={12} />
-                                </button>
-                            </>
-                        )}
-                    </span>
-                ))}
-            </div>
-        </div>
     );
 }
 

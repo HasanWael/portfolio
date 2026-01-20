@@ -1,9 +1,17 @@
 'use server';
 
-import { Project, SkillsData, CaseStudy, SkillCategory, Skill } from '@/types';
+import { Project, ProjectChallenge, SkillsData, CaseStudy, SkillCategory, Skill } from '@/types';
 import { createSupabaseServerClient, createSupabasePublicClient, createSupabaseAdminClient } from '@/lib/supabase';
-import { revalidatePath, unstable_noStore } from 'next/cache';
-import { extractStoragePath } from './utils';
+import { unstable_noStore } from 'next/cache';
+import { extractStoragePath, PLACEHOLDER_ID } from './utils';
+import {
+    deleteStorageFiles,
+    revalidateProjectPages,
+    revalidateHomePage,
+    deleteRecords,
+    collectProjectFiles,
+    findChangedProjectFiles
+} from './helpers';
 
 export interface SaveResult {
     success: boolean;
@@ -12,10 +20,29 @@ export interface SaveResult {
 
 // --- Projects Actions ---
 
+interface ProjectRow {
+    id: string;
+    slug: string;
+    title: string;
+    short_description?: string;
+    tech_stack?: Array<string | { label: string; color: string }>;
+    thumbnail?: string;
+    app_icon?: string;
+    visibility?: boolean;
+    overview?: string;
+    role?: string;
+    responsibilities?: string[];
+    challenges?: ProjectChallenge[];
+    outcomes?: string[];
+    screenshots?: string[];
+    github?: string;
+    live?: string;
+}
+
 export async function getProjects(): Promise<Project[]> {
     // Prevent Next.js from caching this function
     unstable_noStore();
-    
+
     const supabase = createSupabasePublicClient();
 
     const { data, error } = await supabase
@@ -28,14 +55,14 @@ export async function getProjects(): Promise<Project[]> {
         return [];
     }
 
-    return data.map((p: any) => {
+    return (data as ProjectRow[]).map((p) => {
         // Parse tech_stack if elements are JSON strings (due to Postgres text[] column)
-        const techStack = p.tech_stack?.map((t: any) => {
+        const techStack = p.tech_stack?.map((t: string | { label: string; color: string }) => {
             // If already an object, return as-is
             if (typeof t === 'object' && t !== null) {
                 return t;
             }
-            
+
             // If it's a string, try to parse it
             if (typeof t === 'string') {
                 const trimmed = t.trim();
@@ -54,7 +81,7 @@ export async function getProjects(): Promise<Project[]> {
                 // If it's a plain string, convert to object format
                 return { label: trimmed, color: '#3B82F6' };
             }
-            
+
             // Fallback for any other type
             return { label: String(t), color: '#3B82F6' };
         }) || [];
@@ -93,74 +120,24 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
         const projectsToDelete = existingProjects?.filter(p => !projectIds.includes(p.id)) || [];
         const projectsToUpdate = existingProjects?.filter(p => projectIds.includes(p.id)) || [];
 
-        const filesToDelete: string[] = [];
-
         // Collect files from deleted projects
+        const filesToDelete: string[] = [];
         projectsToDelete.forEach(p => {
-            if (p.thumbnail) {
-                const path = extractStoragePath(p.thumbnail);
-                if (path) filesToDelete.push(path);
-            }
-            if (p.app_icon) {
-                const path = extractStoragePath(p.app_icon);
-                if (path) filesToDelete.push(path);
-            }
-            if (p.screenshots && Array.isArray(p.screenshots)) {
-                p.screenshots.forEach((s: string) => {
-                    const path = extractStoragePath(s);
-                    if (path) filesToDelete.push(path);
-                });
-            }
+            filesToDelete.push(...collectProjectFiles(p));
         });
 
         // Collect files from updated projects (where images changed)
         projectsToUpdate.forEach(oldP => {
             const newP = projects.find(p => p.id === oldP.id);
             if (!newP) return;
-
-            // Check thumbnail change
-            if (oldP.thumbnail && oldP.thumbnail !== newP.thumbnail) {
-                const path = extractStoragePath(oldP.thumbnail);
-                if (path) filesToDelete.push(path);
-            }
-
-            // Check app icon change
-            if (oldP.app_icon && oldP.app_icon !== newP.appIcon) {
-                const path = extractStoragePath(oldP.app_icon);
-                if (path) filesToDelete.push(path);
-            }
-
-            // Check screenshots changes
-            if (oldP.screenshots && Array.isArray(oldP.screenshots)) {
-                // Find screenshots in old but not in new
-                const oldScreenshots: string[] = oldP.screenshots;
-                const newScreenshots: string[] = newP.screenshots || [];
-
-                oldScreenshots.forEach(s => {
-                    if (!newScreenshots.includes(s)) {
-                        const path = extractStoragePath(s);
-                        if (path) filesToDelete.push(path);
-                    }
-                });
-            }
+            filesToDelete.push(...findChangedProjectFiles(oldP, newP));
         });
 
         // Delete files from storage
-        let deleteResult = null;
-        if (filesToDelete.length > 0) {
-            deleteResult = await supabaseAdmin.storage.from('uploads').remove(filesToDelete);
-        }
+        await deleteStorageFiles(filesToDelete);
 
-        // 2. Delete projects not in the new list in DB
-        if (projectIds.length > 0) {
-            await supabase.from('projects').delete().not('id', 'in', `(${projectIds.map(id => `"${id}"`).join(',')})`);
-        } else {
-            // If list is empty, delete all? Be careful.
-            // If projectIds is empty, it means we deleted everything.
-            // But .not('id', 'in', '()') is invalid syntax usually.
-            // If empty, simple delete all:
-            await supabase.from('projects').delete().neq('id', 'placeholder__');
-        }
+        // Delete projects not in the new list in DB
+        await deleteRecords(supabase, 'projects', projectIds);
 
         // 3. Upsert all projects with updated display_order
         const rows = projects.map((p, index) => ({
@@ -189,40 +166,25 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
 
         if (error) throw error;
 
-        // Revalidate home page (both layout and page)
-        revalidatePath('/', 'layout');
-        revalidatePath('/', 'page');
-        
-        // Revalidate all current project pages
-        projects.forEach(project => {
-            if (project.slug) {
-                revalidatePath(`/projects/${project.slug}`, 'page');
-            }
-        });
-        
-        // Revalidate deleted project pages (in case they still exist in cache)
-        projectsToDelete.forEach(oldProject => {
-            if (oldProject.slug) {
-                revalidatePath(`/projects/${oldProject.slug}`, 'page');
-            }
-        });
-        
-        // Revalidate projects whose slugs might have changed
+        // Revalidate project pages
+        const currentSlugs = projects.map(p => p.slug).filter(Boolean) as string[];
+        const deletedSlugs = projectsToDelete.map(p => p.slug).filter(Boolean) as string[];
+
+        // Also include old slugs that might have changed
         projectsToUpdate.forEach(oldProject => {
             const newProject = projects.find(p => p.id === oldProject.id);
             if (newProject && oldProject.slug && oldProject.slug !== newProject.slug) {
-                // Old slug path needs revalidation (will 404, but clears cache)
-                revalidatePath(`/projects/${oldProject.slug}`, 'page');
+                deletedSlugs.push(oldProject.slug);
             }
         });
-        
-        // Also revalidate the projects route segment
-        revalidatePath('/projects', 'page');
+
+        revalidateProjectPages(currentSlugs, deletedSlugs);
 
         return { success: true };
-    } catch (e: any) {
+    } catch (e) {
+        const error = e instanceof Error ? e.message : 'Unknown error occurred';
         console.error('Save projects error:', e);
-        return { success: false, error: e.message };
+        return { success: false, error };
     }
 }
 
@@ -254,13 +216,16 @@ export async function getSkills(): Promise<SkillsData> {
     }
 
     // Reconstruct nested structure
-    const joinedCategories = categories.map((cat: any) => ({
+    const joinedCategories = categories.map((cat: {
+        id: string;
+        name: string;
+    }) => ({
         name: cat.name,
         skills: skills
-            .filter((s: any) => s.category_id === cat.id)
-            .map((s: any) => ({
+            .filter((s: { category_id: string }) => s.category_id === cat.id)
+            .map((s: { name: string; icon?: string; custom_icon?: string }) => ({
                 name: s.name,
-                icon: s.icon,
+                icon: s.icon || '',
                 customIcon: s.custom_icon
             }))
     }));
@@ -282,9 +247,9 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
         // Strategy: Full Replace with cleanup
         // 1. Fetch existing skills to find removed custom icons
         const { data: existingSkills } = await supabaseAdmin.from('skills').select('custom_icon');
-        const existingIcons = existingSkills
-            ?.map((s: any) => s.custom_icon)
-            .filter((icon: any) => icon && typeof icon === 'string') || [];
+        const existingIcons = (existingSkills as Array<{ custom_icon?: string }>)
+            ?.map((s) => s.custom_icon)
+            .filter((icon): icon is string => Boolean(icon && typeof icon === 'string')) || [];
 
         // 2. Collect all new icons from payload
         const newIcons: string[] = [];
@@ -300,14 +265,12 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
             .map((url: string) => extractStoragePath(url))
             .filter((path: string | null): path is string => path !== null);
 
-        // 4. Delete orphaned icons from storage
-        if (iconsToDelete.length > 0) {
-            await supabaseAdmin.storage.from('uploads').remove(iconsToDelete);
-        }
+        // Delete orphaned icons from storage
+        await deleteStorageFiles(iconsToDelete);
 
-        // 5. Delete all skills and categories in DB
-        await supabase.from('skills').delete().neq('id', 'placeholder__');
-        await supabase.from('skill_categories').delete().neq('id', 'placeholder__');
+        // Delete all skills and categories in DB
+        await supabase.from('skills').delete().neq('id', PLACEHOLDER_ID);
+        await supabase.from('skill_categories').delete().neq('id', PLACEHOLDER_ID);
 
         // 2. Insert Categories
         for (let i = 0; i < skillsData.categories.length; i++) {
@@ -334,13 +297,13 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
             }
         }
 
-        revalidatePath('/', 'layout');
-        revalidatePath('/projects/[slug]', 'page');
+        revalidateHomePage();
         return { success: true };
 
-    } catch (e: any) {
+    } catch (e) {
+        const error = e instanceof Error ? e.message : 'Unknown error occurred';
         console.error('Save skills error:', e);
-        return { success: false, error: e.message };
+        return { success: false, error };
     }
 }
 
@@ -359,17 +322,26 @@ export async function getCaseStudies(): Promise<CaseStudy[]> {
         return [];
     }
 
-    return data.map((c: any) => ({
+    return data.map((c: {
+        id: string;
+        title: string;
+        subtitle?: string;
+        description?: string;
+        thumbnail?: string;
+        link_live?: string;
+        link_figma?: string;
+        visibility?: boolean;
+    }) => ({
         id: c.id,
         title: c.title,
-        subtitle: c.subtitle,
-        description: c.description,
-        thumbnail: c.thumbnail,
+        subtitle: c.subtitle || '',
+        description: c.description || '',
+        thumbnail: c.thumbnail || '',
         links: {
             live: c.link_live,
             figma: c.link_figma
         },
-        visibility: c.visibility
+        visibility: c.visibility ?? true
     }));
 }
 
@@ -407,16 +379,10 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
         });
 
         // Execute Storage Delete
-        if (filesToDelete.length > 0) {
-            await supabaseAdmin.storage.from('uploads').remove(filesToDelete);
-        }
+        await deleteStorageFiles(filesToDelete);
 
-        // DB: Delete removed
-        if (ids.length > 0) {
-            await supabase.from('case_studies').delete().not('id', 'in', `(${ids.map(id => `"${id}"`).join(',')})`);
-        } else {
-            await supabase.from('case_studies').delete().neq('id', 'placeholder__');
-        }
+        // Delete removed case studies from DB
+        await deleteRecords(supabase, 'case_studies', ids);
 
         // Upsert
         const rows = caseStudies.map((c, index) => ({
@@ -435,11 +401,11 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
         const { error } = await supabase.from('case_studies').upsert(rows);
         if (error) throw error;
 
-        revalidatePath('/', 'layout');
-        revalidatePath('/projects/[slug]', 'page');
+        revalidateHomePage();
         return { success: true };
-    } catch (e: any) {
+    } catch (e) {
+        const error = e instanceof Error ? e.message : 'Unknown error occurred';
         console.error('Save case studies error:', e);
-        return { success: false, error: e.message };
+        return { success: false, error };
     }
 }
