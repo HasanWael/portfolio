@@ -2,7 +2,7 @@
 
 import { Project, SkillsData, CaseStudy, SkillCategory, Skill } from '@/types';
 import { createSupabaseServerClient, createSupabasePublicClient, createSupabaseAdminClient } from '@/lib/supabase';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, unstable_noStore } from 'next/cache';
 import { extractStoragePath } from './utils';
 
 export interface SaveResult {
@@ -13,6 +13,9 @@ export interface SaveResult {
 // --- Projects Actions ---
 
 export async function getProjects(): Promise<Project[]> {
+    // Prevent Next.js from caching this function
+    unstable_noStore();
+    
     const supabase = createSupabasePublicClient();
 
     const { data, error } = await supabase
@@ -25,34 +28,54 @@ export async function getProjects(): Promise<Project[]> {
         return [];
     }
 
-    // Map database snake_case columns back to camelCase properties if needed
-    // However, Supabase JS client handles JSONB and standard columns well.
-    // We need to ensure the DB columns match the Type or we map them manually.
-    // My SQL schema used snake_case for some fields (short_description, tech_stack) but 
-    // Types use camelCase. I need to map them.
-
     return data.map((p: any) => {
         // Parse tech_stack if elements are JSON strings (due to Postgres text[] column)
         const techStack = p.tech_stack?.map((t: any) => {
+            // If already an object, return as-is
+            if (typeof t === 'object' && t !== null) {
+                return t;
+            }
+            
+            // If it's a string, try to parse it
             if (typeof t === 'string') {
-                if (t.startsWith('{') && t.includes('"label"')) {
+                const trimmed = t.trim();
+                // Try to parse as JSON if it looks like JSON
+                if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
                     try {
-                        return JSON.parse(t);
+                        const parsed = JSON.parse(trimmed);
+                        // Ensure it has the expected structure
+                        if (typeof parsed === 'object' && parsed !== null) {
+                            return parsed;
+                        }
                     } catch (e) {
-                        return { label: t, color: '#3B82F6' };
+                        // If parsing fails, treat as plain string
                     }
                 }
-                return { label: t, color: '#3B82F6' };
+                // If it's a plain string, convert to object format
+                return { label: trimmed, color: '#3B82F6' };
             }
-            return t;
+            
+            // Fallback for any other type
+            return { label: String(t), color: '#3B82F6' };
         }) || [];
 
         return {
-            ...p,
-            shortDescription: p.short_description,
+            id: p.id,
+            slug: p.slug,
+            title: p.title,
+            shortDescription: p.short_description || '',
             techStack: techStack,
-            appIcon: p.app_icon,
-            // outcomes, screenshots, challenges are same name
+            thumbnail: p.thumbnail || '',
+            appIcon: p.app_icon || '',
+            visibility: p.visibility ?? true,
+            overview: p.overview || '',
+            role: p.role || '',
+            responsibilities: p.responsibilities || [],
+            challenges: p.challenges || [],
+            outcomes: p.outcomes || [],
+            screenshots: p.screenshots || [],
+            github: p.github || '',
+            live: p.live || '',
         };
     });
 }
@@ -144,19 +167,20 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
             id: p.id,
             slug: p.slug,
             title: p.title,
-            short_description: p.shortDescription,
-            tech_stack: p.techStack,
-            thumbnail: p.thumbnail,
-            app_icon: p.appIcon,
+            short_description: p.shortDescription || '',
+            // Explicitly stringify tech stack items for TEXT[] column support
+            tech_stack: p.techStack?.map(t => typeof t === 'object' ? JSON.stringify(t) : t) || [],
+            thumbnail: p.thumbnail || '',
+            app_icon: p.appIcon || '',
             visibility: p.visibility,
-            overview: p.overview,
-            role: p.role,
-            responsibilities: p.responsibilities,
-            challenges: p.challenges,
-            outcomes: p.outcomes,
-            screenshots: p.screenshots,
-            github: p.github,
-            live: p.live,
+            overview: p.overview || '',
+            role: p.role || '',
+            responsibilities: p.responsibilities || [],
+            challenges: p.challenges || [],
+            outcomes: p.outcomes || [],
+            screenshots: p.screenshots || [],
+            github: p.github || '',
+            live: p.live || '',
             display_order: index,
             updated_at: new Date().toISOString()
         }));
@@ -165,9 +189,35 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
 
         if (error) throw error;
 
-        revalidatePath('/'); // Revalidate public page
-
-        revalidatePath('/'); // Revalidate public page
+        // Revalidate home page (both layout and page)
+        revalidatePath('/', 'layout');
+        revalidatePath('/', 'page');
+        
+        // Revalidate all current project pages
+        projects.forEach(project => {
+            if (project.slug) {
+                revalidatePath(`/projects/${project.slug}`, 'page');
+            }
+        });
+        
+        // Revalidate deleted project pages (in case they still exist in cache)
+        projectsToDelete.forEach(oldProject => {
+            if (oldProject.slug) {
+                revalidatePath(`/projects/${oldProject.slug}`, 'page');
+            }
+        });
+        
+        // Revalidate projects whose slugs might have changed
+        projectsToUpdate.forEach(oldProject => {
+            const newProject = projects.find(p => p.id === oldProject.id);
+            if (newProject && oldProject.slug && oldProject.slug !== newProject.slug) {
+                // Old slug path needs revalidation (will 404, but clears cache)
+                revalidatePath(`/projects/${oldProject.slug}`, 'page');
+            }
+        });
+        
+        // Also revalidate the projects route segment
+        revalidatePath('/projects', 'page');
 
         return { success: true };
     } catch (e: any) {
@@ -284,8 +334,8 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
             }
         }
 
-        revalidatePath('/');
-        revalidatePath('/');
+        revalidatePath('/', 'layout');
+        revalidatePath('/projects/[slug]', 'page');
         return { success: true };
 
     } catch (e: any) {
@@ -385,8 +435,8 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
         const { error } = await supabase.from('case_studies').upsert(rows);
         if (error) throw error;
 
-        revalidatePath('/');
-        revalidatePath('/');
+        revalidatePath('/', 'layout');
+        revalidatePath('/projects/[slug]', 'page');
         return { success: true };
     } catch (e: any) {
         console.error('Save case studies error:', e);

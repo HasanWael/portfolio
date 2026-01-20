@@ -159,21 +159,23 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 </h3>
 
                 {/* Tech Stack Badges */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                    {project.techStack.slice(0, 4).map((tech, idx) => {
-                        const label = typeof tech === 'string' ? tech : tech.label;
-                        const color = typeof tech === 'string' ? '#3B82F6' : tech.color;
-                        return (
-                            <span
-                                key={idx}
-                                className="text-white text-xs font-medium px-3 py-1 rounded-full"
-                                style={{ backgroundColor: color }}
-                            >
-                                {label}
-                            </span>
-                        );
-                    })}
-                </div>
+                {project.techStack && project.techStack.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-4">
+                        {project.techStack.slice(0, 4).map((tech, idx) => {
+                            const label = typeof tech === 'string' ? tech : (tech?.label || '');
+                            const color = typeof tech === 'string' ? '#3B82F6' : (tech?.color || '#3B82F6');
+                            return (
+                                <span
+                                    key={idx}
+                                    className="text-white text-xs font-medium px-3 py-1 rounded-full"
+                                    style={{ backgroundColor: color }}
+                                >
+                                    {label}
+                                </span>
+                            );
+                        })}
+                    </div>
+                )}
 
                 {/* Thumbnail with Device Frame */}
                 <div className="relative flex-1 min-h-[200px] mb-4 rounded-xl overflow-hidden bg-gradient-to-br from-surface to-border">
@@ -214,7 +216,9 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                         View Details
                     </a>
                     <a
-                        href="#"
+                        href={project.github || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-background text-foreground border-border hover:border-accent flex-1 justify-center"
                     >
                         <Github className="w-4 h-4" />

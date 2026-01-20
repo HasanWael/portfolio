@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import ProjectPageClient from "./ProjectPageClient";
 import { getProjects } from "@/app/admin/actions";
 import { Project } from "@/types";
+export const revalidate = 10;
 
 interface PageProps {
     params: Promise<{ slug: string }>;

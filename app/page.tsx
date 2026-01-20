@@ -9,7 +9,7 @@ import CTASection from "@/components/sections/CTASection";
 import Footer from "@/components/sections/Footer";
 import { getProjects, getSkills, getCaseStudies } from "./admin/actions";
 
-export const revalidate = 60; // Revalidate at most every 60 seconds
+export const revalidate = 10; // Revalidate every 10 seconds for faster updates
 
 export default async function Home() {
   const allProjects = await getProjects();
