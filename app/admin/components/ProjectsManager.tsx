@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
 import ProjectCard from './projects/ProjectCard';
+import { useUnsavedChanges } from './UnsavedChangesProvider';
 import FormInput from './shared/FormInput';
 import FormTextarea from './shared/FormTextarea';
 import FormButton from './shared/FormButton';
@@ -20,11 +21,18 @@ export default function ProjectsManager() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+    const [initialData, setInitialData] = useState<Partial<Project>>({});
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const toast = useToast();
-
-    // Form State
+    const { setHasUnsavedChanges } = useUnsavedChanges();
     const [formData, setFormData] = useState<Partial<Project>>({});
+
+    // Sync with global unsaved changes state
+    useEffect(() => {
+        const hasActualChanges = !!editingId && JSON.stringify(formData) !== JSON.stringify(initialData);
+        setHasUnsavedChanges(hasActualChanges);
+        return () => setHasUnsavedChanges(false);
+    }, [editingId, formData, initialData, setHasUnsavedChanges]);
 
     useEffect(() => {
         loadProjects();
@@ -38,7 +46,9 @@ export default function ProjectsManager() {
     }
 
     function handleEdit(project: Project) {
-        setFormData(deepCopy(project));
+        const copy = JSON.parse(JSON.stringify(project));
+        setFormData(copy);
+        setInitialData(copy);
         setEditingId(project.id);
     }
 
@@ -62,6 +72,7 @@ export default function ProjectsManager() {
             live: ''
         };
         setFormData(newProject);
+        setInitialData(newProject);
         setEditingId(newProject.id);
     }
 

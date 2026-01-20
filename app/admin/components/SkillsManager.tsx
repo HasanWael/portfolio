@@ -30,6 +30,7 @@ import { CSS } from '@dnd-kit/utilities';
 import * as LucideIcons from 'lucide-react';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
+import { useUnsavedChanges } from './UnsavedChangesProvider';
 
 // Sortable Item Wrapper
 function SortableItem({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
@@ -404,12 +405,22 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
 
 export default function SkillsManager() {
     const [data, setData] = useState<SkillsData>({ categories: [] });
+    const [initialData, setInitialData] = useState<SkillsData>({ categories: [] });
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
     const [iconPickerState, setIconPickerState] = useState<{ isOpen: boolean; categoryIndex: number; skillIndex: number } | null>(null);
     const [activeId, setActiveId] = useState<string | null>(null); // For DragOverlay
     const toast = useToast();
+    const { setHasUnsavedChanges } = useUnsavedChanges();
+
+    // Sync with global unsaved changes state
+    useEffect(() => {
+        const hasActualChanges = JSON.stringify(data) !== JSON.stringify(initialData);
+        setHasChanges(hasActualChanges);
+        setHasUnsavedChanges(hasActualChanges);
+        return () => setHasUnsavedChanges(false);
+    }, [data, initialData, setHasUnsavedChanges]);
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -437,7 +448,8 @@ export default function SkillsManager() {
     async function loadSkills() {
         setIsLoading(true);
         const skillsData = await getSkills();
-        setData(skillsData);
+        setData(JSON.parse(JSON.stringify(skillsData)));
+        setInitialData(JSON.parse(JSON.stringify(skillsData)));
         setIsLoading(false);
         setHasChanges(false);
     }
@@ -448,6 +460,7 @@ export default function SkillsManager() {
         setIsSaving(false);
 
         if (result.success) {
+            setInitialData(JSON.parse(JSON.stringify(data)));
             setHasChanges(false);
             toast.success('Skills saved successfully');
         } else {

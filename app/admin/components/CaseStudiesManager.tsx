@@ -8,17 +8,25 @@ import ImageUploader from './ImageUploader';
 import { motion } from 'framer-motion';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
+import { useUnsavedChanges } from './UnsavedChangesProvider';
 
 export default function CaseStudiesManager() {
     const [caseStudies, setCaseStudies] = useState<CaseStudy[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+    const [initialData, setInitialData] = useState<Partial<CaseStudy>>({});
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const toast = useToast();
-
-    // Form State
+    const { setHasUnsavedChanges } = useUnsavedChanges();
     const [formData, setFormData] = useState<Partial<CaseStudy>>({});
+
+    // Sync with global unsaved changes state
+    useEffect(() => {
+        const hasActualChanges = !!editingId && JSON.stringify(formData) !== JSON.stringify(initialData);
+        setHasUnsavedChanges(hasActualChanges);
+        return () => setHasUnsavedChanges(false);
+    }, [editingId, formData, initialData, setHasUnsavedChanges]);
 
     useEffect(() => {
         loadCaseStudies();
@@ -32,7 +40,9 @@ export default function CaseStudiesManager() {
     }
 
     function handleEdit(item: CaseStudy) {
-        setFormData(JSON.parse(JSON.stringify(item))); // Deep copy
+        const copy = JSON.parse(JSON.stringify(item));
+        setFormData(copy);
+        setInitialData(copy);
         setEditingId(item.id);
     }
 
@@ -50,6 +60,7 @@ export default function CaseStudiesManager() {
             visibility: true
         };
         setFormData(newCaseStudy);
+        setInitialData(newCaseStudy);
         setEditingId(newCaseStudy.id);
     }
 

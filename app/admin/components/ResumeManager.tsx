@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Upload, FileText, Loader2, Download, Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
+import { useUnsavedChanges } from './UnsavedChangesProvider';
 
 interface ResumeData {
     file_url: string;
@@ -21,6 +22,14 @@ export default function ResumeManager() {
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const toast = useToast();
+    const { setHasUnsavedChanges } = useUnsavedChanges();
+
+    // Sync with global unsaved changes state
+    useEffect(() => {
+        setHasUnsavedChanges(isUploading);
+        // Clear global state on unmount
+        return () => setHasUnsavedChanges(false);
+    }, [isUploading, setHasUnsavedChanges]);
 
     useEffect(() => {
         loadResume();

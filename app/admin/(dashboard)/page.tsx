@@ -7,6 +7,7 @@ import ProjectsManager from '../components/ProjectsManager';
 import SkillsManager from '../components/SkillsManager';
 import CaseStudiesManager from '../components/CaseStudiesManager';
 import ResumeManager from '../components/ResumeManager';
+import { useUnsavedChanges } from '../components/UnsavedChangesProvider';
 
 // Tabs configuration
 const TABS = [
@@ -20,6 +21,12 @@ type TabId = typeof TABS[number]['id'];
 
 export default function AdminDashboard() {
     const [activeTab, setActiveTab] = useState<TabId>('projects');
+    const { warnIfUnsaved } = useUnsavedChanges();
+
+    const handleTabChange = (tabId: TabId) => {
+        if (activeTab === tabId) return;
+        warnIfUnsaved(() => setActiveTab(tabId));
+    };
 
     return (
         <div className="space-y-8">
@@ -39,7 +46,7 @@ export default function AdminDashboard() {
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
+                                onClick={() => handleTabChange(tab.id)}
                                 className={`
                   relative flex items-center gap-2 py-4 px-1 text-sm font-medium transition-colors
                   ${isActive
