@@ -36,7 +36,12 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Protect /admin routes
-    if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
+    const isPublicAdminRoute =
+        pathname === '/admin/login' ||
+        pathname === '/admin/forgot-password' ||
+        pathname === '/admin/reset-password';
+
+    if (pathname.startsWith('/admin') && !isPublicAdminRoute) {
         if (!user) {
             const loginUrl = new URL('/admin/login', request.url);
             loginUrl.searchParams.set('from', pathname);

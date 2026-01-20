@@ -3,7 +3,8 @@
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Lock, ArrowRight, AlertCircle, ShieldCheck, User, Eye, EyeOff } from 'lucide-react';
+import Link from 'next/link';
+import { Lock, ArrowRight, AlertCircle, ShieldCheck, User, Eye, EyeOff, Loader2 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 
 function LoginForm() {
@@ -114,6 +115,14 @@ function LoginForm() {
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
+                        <div className="flex justify-end">
+                            <Link
+                                href="/admin/forgot-password"
+                                className="text-xs font-medium text-gray-500 hover:text-accent transition-colors"
+                            >
+                                Forgot Password?
+                            </Link>
+                        </div>
                     </div>
 
                     {error && (
@@ -129,7 +138,10 @@ function LoginForm() {
                         className="w-full flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-white font-semibold py-3.5 rounded-lg transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed group shadow-lg shadow-accent/20"
                     >
                         {isLoading ? (
-                            <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            <div className="flex items-center gap-2">
+                                <Loader2 size={20} className="animate-spin" />
+                                <span>Signing in...</span>
+                            </div>
                         ) : (
                             <>
                                 <span>Sign In</span>
@@ -138,15 +150,15 @@ function LoginForm() {
                         )}
                     </button>
                 </form>
-            </div>
+            </div >
 
             {/* Footer text */}
-            <div className="text-center mt-6">
+            < div className="text-center mt-6" >
                 <p className="text-xs text-gray-400 dark:text-gray-600">
                     Restricted access. HSN. Portfolio CMS.
                 </p>
-            </div>
-        </motion.div>
+            </div >
+        </motion.div >
     );
 }
 
