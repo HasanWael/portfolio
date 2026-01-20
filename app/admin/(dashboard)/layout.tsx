@@ -44,8 +44,6 @@ export default function AdminLayout({
                             </div>
 
                             <div className="flex items-center gap-4">
-                                <ThemeToggle />
-
                                 <button
                                     onClick={handleLogout}
                                     disabled={isLoggingOut}
@@ -71,6 +69,11 @@ export default function AdminLayout({
                 <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     {children}
                 </main>
+
+                {/* Theme Toggle - Bottom Right */}
+                <div className="fixed bottom-6 right-6 z-50">
+                    <ThemeToggle />
+                </div>
             </div>
         </ToastProvider>
     );
