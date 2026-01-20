@@ -17,6 +17,7 @@ export default function ResumeManager() {
     const [resumeData, setResumeData] = useState<ResumeData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isUploading, setIsUploading] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const toast = useToast();
@@ -42,10 +43,7 @@ export default function ResumeManager() {
         }
     }
 
-    async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
+    async function processFile(file: File) {
         // Validate file type
         if (file.type !== 'application/pdf') {
             toast.error('Please upload a PDF file');
@@ -85,6 +83,32 @@ export default function ResumeManager() {
             if (fileInputRef.current) fileInputRef.current.value = '';
         }
     }
+
+    async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0];
+        if (file) processFile(file);
+    }
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+
+        const file = e.dataTransfer.files?.[0];
+        if (file) processFile(file);
+    };
 
     function formatFileSize(bytes: number): string {
         if (bytes === 0) return '0 Bytes';
@@ -218,25 +242,32 @@ export default function ResumeManager() {
                     {hasResume ? 'Upload New Version' : 'Upload Resume'}
                 </h3>
 
-                <button
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploading}
-                    className="w-full flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl hover:border-accent hover:bg-accent/5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                <div
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    onClick={() => !isUploading && fileInputRef.current?.click()}
+                    className={`w-full flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed rounded-xl transition-all cursor-pointer ${isDragging
+                        ? 'border-accent bg-accent/5 scale-[0.99]'
+                        : 'border-gray-300 dark:border-gray-700 hover:border-accent hover:bg-accent/5'
+                        } ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                    {isUploading ? (
-                        <Loader2 size={40} className="animate-spin text-accent" />
-                    ) : (
-                        <Upload size={40} className="text-gray-400" />
-                    )}
-                    <div className="text-center">
+                    <div className={`p-4 rounded-full transition-colors pointer-events-none ${isDragging ? 'bg-accent/10 text-accent' : 'bg-gray-100 dark:bg-gray-800 text-gray-400'}`}>
+                        {isUploading ? (
+                            <Loader2 size={40} className="animate-spin text-accent" />
+                        ) : (
+                            <Upload size={40} />
+                        )}
+                    </div>
+                    <div className="text-center pointer-events-none">
                         <p className="text-sm font-medium dark:text-white mb-1">
-                            {isUploading ? 'Uploading...' : 'Click to upload or drag and drop'}
+                            {isUploading ? 'Uploading...' : isDragging ? 'Drop PDF now' : 'Click to upload or drag and drop'}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
                             PDF only, maximum 10MB
                         </p>
                     </div>
-                </button>
+                </div>
 
                 <input
                     ref={fileInputRef}

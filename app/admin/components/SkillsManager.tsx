@@ -133,6 +133,7 @@ interface IconPickerProps {
 function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, currentCustomIcon }: IconPickerProps) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const toast = useToast();
 
@@ -140,9 +141,14 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
         icon.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
+    const handleFile = async (file: File) => {
         if (!file) return;
+
+        // Size check (Max 500KB)
+        if (file.size > 500 * 1024) {
+            toast.error('Icon file should be less than 500KB');
+            return;
+        }
 
         setIsUploading(true);
 
@@ -173,7 +179,78 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
         }
     };
 
+    const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) handleFile(file);
+    };
+
+    const handleDragEnter = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const { clientX, clientY } = e;
+
+        if (
+            clientX <= rect.left ||
+            clientX >= rect.right ||
+            clientY <= rect.top ||
+            clientY >= rect.bottom
+        ) {
+            setIsDragging(false);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+
+        const file = e.dataTransfer.files?.[0];
+        if (file) {
+            if (!file.type.startsWith('image/')) {
+                toast.error('Please upload an image file (PNG, SVG, JPG)');
+                return;
+            }
+            handleFile(file);
+        }
+    };
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const preventDefault = (e: DragEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+        };
+
+        window.addEventListener('dragover', preventDefault);
+        window.addEventListener('drop', preventDefault);
+
+        return () => {
+            window.removeEventListener('dragover', preventDefault);
+            window.removeEventListener('drop', preventDefault);
+        };
+    }, [isOpen]);
+
     if (!isOpen) return null;
+
+    // Local prevention helper for modal background
+    const stopPropagation = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
 
     return (
         <AnimatePresence>
@@ -183,6 +260,8 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                 exit={{ opacity: 0 }}
                 className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
                 onClick={onClose}
+                onDragOver={stopPropagation}
+                onDrop={stopPropagation}
             >
                 <motion.div
                     initial={{ scale: 0.95, opacity: 0 }}
@@ -190,6 +269,8 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                     exit={{ scale: 0.95, opacity: 0 }}
                     className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-hidden flex flex-col"
                     onClick={(e) => e.stopPropagation()}
+                    onDragOver={stopPropagation}
+                    onDrop={stopPropagation}
                 >
                     {/* Header */}
                     <div className="p-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
@@ -199,7 +280,7 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                         </button>
                     </div>
 
-                    <div className="flex-1">
+                    <div className="flex-1 overflow-y-auto">
                         {/* Current Selection */}
                         <div className="p-3 bg-gray-50 dark:bg-[#252525] border-b border-gray-200 dark:border-gray-800">
                             <p className="text-xs text-gray-500 mb-2">Current Icon</p>
@@ -218,23 +299,33 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                             </div>
                         </div>
 
-                        {/* Upload Section */}
-                        <div className="p-3 border-b border-gray-200 dark:border-gray-800">
+                        <div className="p-4 border-b border-gray-200 dark:border-gray-800">
                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Upload Custom Icon</p>
-                            <button
-                                onClick={() => fileInputRef.current?.click()}
-                                disabled={isUploading}
-                                className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg hover:border-accent hover:bg-accent/5 transition-all text-gray-500 hover:text-accent"
+                            <div
+                                onDragEnter={handleDragEnter}
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                                onClick={() => !isUploading && fileInputRef.current?.click()}
+                                className={`w-full flex items-center justify-center gap-3 p-3 border-2 border-dashed rounded-lg transition-all cursor-pointer group ${isDragging
+                                    ? 'border-accent bg-accent/5 scale-[0.99]'
+                                    : 'border-gray-300 dark:border-gray-700 hover:border-accent hover:bg-accent/5'
+                                    } ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
                             >
-                                {isUploading ? (
-                                    <Loader2 size={18} className="animate-spin" />
-                                ) : (
-                                    <Upload size={18} />
-                                )}
-                                <span className="text-sm font-medium">
-                                    {isUploading ? 'Uploading...' : 'Click to upload PNG, SVG, or JPG'}
-                                </span>
-                            </button>
+                                <div className={`p-2 rounded-full transition-colors pointer-events-none ${isDragging ? 'bg-accent/10 text-accent' : 'bg-gray-100 dark:bg-gray-800 text-gray-400 group-hover:text-accent group-hover:bg-accent/10'}`}>
+                                    {isUploading ? (
+                                        <Loader2 size={18} className="animate-spin" />
+                                    ) : (
+                                        <Upload size={18} />
+                                    )}
+                                </div>
+                                <div className="text-left pointer-events-none">
+                                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200 leading-tight">
+                                        {isUploading ? 'Uploading...' : isDragging ? 'Drop now' : 'Click or drag icon here'}
+                                    </p>
+                                    <p className="text-[10px] text-gray-400 mt-0.5">PNG, SVG, or JPG (Max 500KB)</p>
+                                </div>
+                            </div>
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -242,7 +333,6 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                                 onChange={handleUpload}
                                 className="hidden"
                             />
-                            <p className="text-xs text-gray-400 mt-2 text-center">Max 500KB</p>
                         </div>
 
                         {/* Lucide Icons Section */}
