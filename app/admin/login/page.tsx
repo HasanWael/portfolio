@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Lock, ArrowRight, AlertCircle, ShieldCheck, User, Eye, EyeOff, Loader2, Info } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import ThemeToggle from '@/components/ThemeToggle';
+import { ToastProvider, useToast } from '../components/ui/Toast';
 
 function LoginForm() {
     const [email, setEmail] = useState('');
@@ -16,6 +17,7 @@ function LoginForm() {
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
     const [isLoading, setIsLoading] = useState(false);
+    const toast = useToast();
     const router = useRouter();
     const searchParams = useSearchParams();
     const from = searchParams.get('from') || '/admin';
@@ -68,11 +70,11 @@ function LoginForm() {
                 // until the next page actually loads.
             } else {
                 const data = await res.json();
-                setError(data.error || 'Invalid credentials');
+                toast.error(data.error || 'Invalid credentials');
                 setIsLoading(false);
             }
         } catch (err) {
-            setError('Something went wrong. Please try again.');
+            toast.error('Something went wrong. Please try again.');
             setIsLoading(false);
         }
     };
@@ -207,13 +209,6 @@ function LoginForm() {
                         </div>
                     </div>
 
-                    {error && (
-                        <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm bg-red-50 dark:bg-red-900/10 p-3 rounded-lg border border-red-100 dark:border-red-900/20">
-                            <AlertCircle size={16} />
-                            <span>{error}</span>
-                        </div>
-                    )}
-
                     <button
                         type="submit"
                         disabled={isLoading}
@@ -232,15 +227,15 @@ function LoginForm() {
                         )}
                     </button>
                 </form>
-            </div >
+            </div>
 
             {/* Footer text */}
-            < div className="text-center mt-6" >
+            <div className="text-center mt-6">
                 <p className="text-xs text-gray-400 dark:text-gray-600">
                     Restricted access. HSN. Portfolio CMS.
                 </p>
-            </div >
-        </motion.div >
+            </div>
+        </motion.div>
     );
 }
 
@@ -297,11 +292,13 @@ export default function AdminLogin() {
                 <ThemeToggle />
             </div>
 
-            <Suspense fallback={
-                <div className="w-full max-w-md bg-white dark:bg-[#1E1E1E] h-[500px] rounded-2xl animate-pulse shadow-xl border border-gray-100 dark:border-gray-800" />
-            }>
-                <LoginForm />
-            </Suspense>
+            <ToastProvider>
+                <Suspense fallback={
+                    <div className="w-full max-w-md bg-white dark:bg-[#1E1E1E] h-[500px] rounded-2xl animate-pulse shadow-xl border border-gray-100 dark:border-gray-800" />
+                }>
+                    <LoginForm />
+                </Suspense>
+            </ToastProvider>
         </div>
     );
 }
