@@ -12,10 +12,13 @@ import { getProjects, getSkills, getCaseStudies } from "./admin/actions";
 export const revalidate = 10; // Revalidate every 10 seconds for faster updates
 
 export default async function Home() {
-  const allProjects = await getProjects();
+  const [allProjects, skillsData, allCaseStudies] = await Promise.all([
+    getProjects(),
+    getSkills(),
+    getCaseStudies(),
+  ]);
+
   const projects = allProjects.filter((project) => project.visibility);
-  const skillsData = await getSkills();
-  const allCaseStudies = await getCaseStudies();
   const caseStudies = allCaseStudies.filter((study) => study.visibility);
 
   return (

@@ -192,7 +192,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                                                 alt={`${project.title} preview`}
                                                 fill
                                                 className="object-cover"
-                                                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center text-gray-500">

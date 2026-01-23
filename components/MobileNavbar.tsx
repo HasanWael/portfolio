@@ -87,21 +87,15 @@ export default function MobileNavbar({ onOpenChange }: MobileNavbarProps) {
     return (
         <div className="md:hidden">
             {/* Floating Burger Button */}
-            <AnimatePresence>
-                {!isOpen && (
-                    <motion.button
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-                        onClick={() => setIsOpen(true)}
-                        className="fixed top-6 right-6 z-50 w-12 h-12 rounded-full bg-surface border border-border shadow-md flex items-center justify-center cursor-pointer hover:shadow-lg transition-shadow"
-                        aria-label="Open navigation menu"
-                    >
-                        <Menu className="w-5 h-5 text-foreground" strokeWidth={2.5} />
-                    </motion.button>
-                )}
-            </AnimatePresence>
+            {!isOpen && (
+                <button
+                    onClick={() => setIsOpen(true)}
+                    className="fixed top-6 right-6 z-50 w-12 h-12 rounded-full bg-surface border border-border shadow-md flex items-center justify-center cursor-pointer hover:shadow-lg transition-shadow"
+                    aria-label="Open navigation menu"
+                >
+                    <Menu className="w-5 h-5 text-foreground" strokeWidth={2.5} />
+                </button>
+            )}
 
             {/* Backdrop */}
             <AnimatePresence>

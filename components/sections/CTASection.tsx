@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Copy, Check, Mail, Github, Linkedin, Twitter } from "lucide-react";
 
 export default function CTASection() {
     const [copied, setCopied] = useState(false);
-    // Removed isDarkMode state and local observer as we now use CSS semantic tokens for theming
     const email = "hasan.w.mustafa@gmail.com";
 
     const handleCopyEmail = () => {
@@ -22,17 +21,11 @@ export default function CTASection() {
 
     return (
         <section
-            id="contact" // Changed ID to contact to match navbar link usually
+            id="contact"
             className="section-snap flex items-center justify-center bg-background min-h-[60vh] py-20"
         >
             <div className="container mx-auto px-section-x text-center">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="max-w-3xl mx-auto"
-                >
+                <div className="max-w-3xl mx-auto">
                     <h2
                         className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
@@ -49,10 +42,8 @@ export default function CTASection() {
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         {/* Email Split Button */}
                         <div className="relative z-10">
-                            <motion.div
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="flex bg-accent text-white rounded-full transition-all duration-200 group shadow-lg hover:shadow-xl"
+                            <div
+                                className="flex bg-accent text-white rounded-full transition-all duration-300 group shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
                             >
                                 {/* Mail Action (Primary) */}
                                 <a
@@ -86,7 +77,7 @@ export default function CTASection() {
                                         <span className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-foreground" />
                                     </span>
                                 </div>
-                            </motion.div>
+                            </div>
 
                             {/* Helper Text (Only shows when copied) */}
                             <AnimatePresence>
@@ -106,22 +97,20 @@ export default function CTASection() {
                         {/* Social Icons */}
                         <div className="flex items-center gap-2 mt-4 sm:mt-0 sm:ml-4">
                             {socialLinks.map((link) => (
-                                <motion.a
+                                <a
                                     key={link.name}
                                     href={link.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    whileHover={{ scale: 1.1, rotate: 5 }}
-                                    whileTap={{ scale: 0.9 }}
-                                    className="w-12 h-12 flex items-center justify-center rounded-full bg-surface text-foreground hover:bg-background hover:text-accent hover:shadow-md transition-all duration-300 border border-transparent hover:border-border"
+                                    className="w-12 h-12 flex items-center justify-center rounded-full bg-surface text-foreground hover:bg-background hover:text-accent hover:shadow-md transition-all duration-300 border border-transparent hover:border-border hover:scale-110 hover:rotate-6 active:scale-95"
                                     aria-label={link.name}
                                 >
                                     {link.icon}
-                                </motion.a>
+                                </a>
                             ))}
                         </div>
                     </div>
-                </motion.div>
+                </div>
             </div>
         </section>
     );

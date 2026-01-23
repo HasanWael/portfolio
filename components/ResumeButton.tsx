@@ -40,7 +40,7 @@ export default function ResumeButton() {
     }
 
     return (
-        <div className="flex items-center bg-accent text-white rounded-full transition-all duration-200 group">
+        <div className="flex items-center bg-accent text-white rounded-full transition-colors duration-200 group">
             {/* View Resume (Main Action) */}
             <a
                 href="/api/resume/download?type=view"
