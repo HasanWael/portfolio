@@ -129,9 +129,11 @@ interface IconPickerProps {
     onUploadIcon: (url: string) => void;
     currentIcon: string;
     currentCustomIcon?: string;
+    folder?: string;
+    subfolder?: string;
 }
 
-function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, currentCustomIcon }: IconPickerProps) {
+function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, currentCustomIcon, folder, subfolder }: IconPickerProps) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isUploading, setIsUploading] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
@@ -156,6 +158,17 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
         try {
             const formData = new FormData();
             formData.append('file', file);
+            formData.append('folder', 'skills');
+
+            // Get current category name for subfolder
+            // Note: We need to pass the category name into this component to do this properly
+            // But since IconPicker is a modal without direct access, we might need to pass it in props
+            // For now, let's stick to 'skills/icons' as a safe default if we can't easily get it
+            // Or better, let's use the folder param passed to it
+
+            // Actually, we should refactor IconPicker to accept folder props.
+            if (folder) formData.append('folder', folder);
+            if (subfolder) formData.append('subfolder', subfolder);
 
             const res = await fetch('/api/upload/icon', {
                 method: 'POST',
@@ -706,6 +719,8 @@ export default function SkillsManager() {
                     }}
                     currentIcon={currentSkillForPicker.icon}
                     currentCustomIcon={currentSkillForPicker.customIcon}
+                    folder="skills"
+                    subfolder={data.categories[iconPickerState.categoryIndex]?.name || 'icons'}
                 />
             )}
 

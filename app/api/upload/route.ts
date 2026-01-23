@@ -20,28 +20,49 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'No file uploaded' }, { status: 400 });
         }
 
+        const folder = data.get('folder') as string || 'misc';
+        const subfolder = data.get('subfolder') as string || '';
+
         // Validate MIME type
-        if (!file.type.startsWith('image/')) {
-            return NextResponse.json({ success: false, error: 'Only images are allowed' }, { status: 400 });
+        if (!file.type.startsWith('image/') && !file.type.startsWith('application/pdf')) {
+            return NextResponse.json({ success: false, error: 'Only images and PDFs are allowed' }, { status: 400 });
         }
 
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Optimize Image
-        const { buffer: optimizedBuffer } = await optimizeImage(buffer);
+        // Optimize Image if it is an image
+        let finalBuffer = buffer;
+        let finalContentType = file.type;
+        let finalExtension = file.name.split('.').pop() || '';
 
-        // Sanitize filename & force .webp extension
+        if (file.type.startsWith('image/')) {
+            const result = await optimizeImage(buffer);
+            finalBuffer = result.buffer;
+            finalContentType = 'image/webp';
+            finalExtension = 'webp';
+        }
+
+        // Sanitize filename & formatting
         const safeName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9.-]/g, '');
-        const filename = `${Date.now()}-${safeName}.webp`;
+
+        let filename = '';
+        if (folder === 'cv') {
+            // For CV, keep original name (sanitized) to be professional
+            filename = `${folder}/${safeName}.${finalExtension}`;
+        } else {
+            // For others, use timestamp to avoid collisions
+            const path = subfolder ? `${folder}/${subfolder}` : folder;
+            filename = `${path}/${Date.now()}-${safeName}.${finalExtension}`;
+        }
 
         // 2. Upload using Admin Client (Bypass RLS for reliability/speed)
         const supabaseAdmin = createSupabaseAdminClient();
         const { data: uploadData, error } = await supabaseAdmin.storage
             .from('uploads')
-            .upload(filename, optimizedBuffer, {
-                contentType: 'image/webp',
-                upsert: false
+            .upload(filename, finalBuffer, {
+                contentType: finalContentType,
+                upsert: true
             });
 
         if (error) {

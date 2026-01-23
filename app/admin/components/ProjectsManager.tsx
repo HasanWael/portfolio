@@ -303,6 +303,9 @@ function ProjectEditor({
         const uploadPromises = Array.from(files).map(async (file) => {
             const formData = new FormData();
             formData.append('file', file);
+            formData.append('folder', 'projects');
+            formData.append('subfolder', `${project.slug || 'new'}/screenshots`);
+
             try {
                 const res = await fetch('/api/upload', { method: 'POST', body: formData });
                 const data = await res.json();
@@ -418,6 +421,8 @@ function ProjectEditor({
                                 value={project.appIcon || ''}
                                 onChange={v => updateField('appIcon', v)}
                                 onRemove={() => updateField('appIcon', '')}
+                                folder="projects"
+                                subfolder={`${project.slug || 'new'}/icons`}
                             />
                         </div>
 
@@ -598,6 +603,8 @@ function ProjectEditor({
                                 label=""
                                 value={project.thumbnail}
                                 onChange={v => updateField('thumbnail', v)}
+                                folder="projects"
+                                subfolder={`${project.slug || 'new'}/thumbnails`}
                             />
                         </div>
                         <p className="text-xs text-center text-gray-400 mt-2">Recommended: 1920x1080px, Max 5MB</p>
@@ -706,12 +713,16 @@ function ScreenshotRow({
     value,
     onChange,
     onRemove,
-    index
+    index,
+    folder,
+    subfolder
 }: {
-    value: string,
-    onChange: (v: string) => void,
-    onRemove: () => void,
-    index?: number
+    value: string;
+    onChange: (v: string) => void;
+    onRemove: () => void;
+    index?: number;
+    folder?: string;
+    subfolder?: string;
 }) {
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -753,6 +764,9 @@ function ScreenshotRow({
         try {
             const formData = new FormData();
             formData.append('file', file);
+            if (folder) formData.append('folder', folder);
+            if (subfolder) formData.append('subfolder', subfolder);
+
             const res = await fetch('/api/upload', { method: 'POST', body: formData });
             const data = await res.json();
             if (data.success) {

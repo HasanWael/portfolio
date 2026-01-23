@@ -221,6 +221,7 @@ export default function CaseStudiesManager() {
                         <div className="flex-1 min-w-0">
                             <h3 className="font-medium text-black dark:text-white truncate">{item.title}</h3>
                             <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{item.subtitle}</p>
+                            <p className="text-[10px] text-gray-400 font-mono mt-0.5 truncate select-all">{item.id}</p>
                         </div>
 
                         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -370,6 +371,8 @@ function CaseStudyEditor({
                                 label=""
                                 value={caseStudy.thumbnail}
                                 onChange={v => updateField('thumbnail', v)}
+                                folder="designs"
+                                subfolder={caseStudy.id || 'new'}
                             />
                         </div>
                         <p className="text-xs text-center text-gray-400 mt-2">Recommended: 1920x1080px, Max 5MB</p>
