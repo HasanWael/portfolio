@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase';
+import { optimizeImage } from '@/lib/image-optimizer';
 
 export async function POST(request: NextRequest) {
     try {
@@ -19,19 +20,27 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'No file uploaded' }, { status: 400 });
         }
 
+        // Validate MIME type
+        if (!file.type.startsWith('image/')) {
+            return NextResponse.json({ success: false, error: 'Only images are allowed' }, { status: 400 });
+        }
+
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Sanitize filename
-        const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '');
-        const filename = `${Date.now()}-${safeName}`;
+        // Optimize Image
+        const { buffer: optimizedBuffer } = await optimizeImage(buffer);
+
+        // Sanitize filename & force .webp extension
+        const safeName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9.-]/g, '');
+        const filename = `${Date.now()}-${safeName}.webp`;
 
         // 2. Upload using Admin Client (Bypass RLS for reliability/speed)
         const supabaseAdmin = createSupabaseAdminClient();
         const { data: uploadData, error } = await supabaseAdmin.storage
             .from('uploads')
-            .upload(filename, buffer, {
-                contentType: file.type,
+            .upload(filename, optimizedBuffer, {
+                contentType: 'image/webp',
                 upsert: false
             });
 

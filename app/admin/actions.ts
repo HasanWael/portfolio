@@ -137,7 +137,7 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
         await deleteStorageFiles(filesToDelete);
 
         // Delete projects not in the new list in DB
-        await deleteRecords(supabase, 'projects', projectIds);
+        await deleteRecords(supabaseAdmin, 'projects', projectIds);
 
         // 3. Upsert all projects with updated display_order
         const rows = projects.map((p, index) => ({
@@ -162,9 +162,12 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
             updated_at: new Date().toISOString()
         }));
 
-        const { error } = await supabase.from('projects').upsert(rows);
+        const { error } = await supabaseAdmin.from('projects').upsert(rows);
 
-        if (error) throw error;
+        if (error) {
+            console.error('Project upsert error:', error);
+            throw error;
+        }
 
         // Revalidate project pages
         const currentSlugs = projects.map(p => p.slug).filter(Boolean) as string[];
@@ -268,20 +271,25 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
         // Delete orphaned icons from storage
         await deleteStorageFiles(iconsToDelete);
 
-        // Delete all skills and categories in DB
-        await supabase.from('skills').delete().neq('id', PLACEHOLDER_ID);
-        await supabase.from('skill_categories').delete().neq('id', PLACEHOLDER_ID);
+        // Delete all skills and categories in DB using Admin client
+        await supabaseAdmin.from('skills').delete().neq('id', PLACEHOLDER_ID);
+        await supabaseAdmin.from('skill_categories').delete().neq('id', PLACEHOLDER_ID);
 
         // 2. Insert Categories
         for (let i = 0; i < skillsData.categories.length; i++) {
             const cat = skillsData.categories[i];
             const catId = `cat-${Date.now()}-${i}`; // Generate generic ID
 
-            await supabase.from('skill_categories').insert({
+            const { error: catError } = await supabaseAdmin.from('skill_categories').insert({
                 id: catId,
                 name: cat.name,
                 display_order: i
             });
+
+            if (catError) {
+                console.error('Skill category insert error:', catError);
+                throw catError;
+            }
 
             // 3. Insert Skills for this category
             if (cat.skills && cat.skills.length > 0) {
@@ -293,7 +301,11 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
                     custom_icon: s.customIcon,
                     display_order: sIdx
                 }));
-                await supabase.from('skills').insert(skillRows);
+                const { error: skillError } = await supabaseAdmin.from('skills').insert(skillRows);
+                if (skillError) {
+                    console.error('Skill insert error:', skillError);
+                    throw skillError;
+                }
             }
         }
 
@@ -382,7 +394,7 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
         await deleteStorageFiles(filesToDelete);
 
         // Delete removed case studies from DB
-        await deleteRecords(supabase, 'case_studies', ids);
+        await deleteRecords(supabaseAdmin, 'case_studies', ids);
 
         // Upsert
         const rows = caseStudies.map((c, index) => ({
@@ -398,8 +410,11 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
             updated_at: new Date().toISOString()
         }));
 
-        const { error } = await supabase.from('case_studies').upsert(rows);
-        if (error) throw error;
+        const { error } = await supabaseAdmin.from('case_studies').upsert(rows);
+        if (error) {
+            console.error('Case study upsert error:', error);
+            throw error;
+        }
 
         revalidateHomePage();
         return { success: true };

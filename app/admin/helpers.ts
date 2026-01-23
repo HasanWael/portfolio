@@ -11,9 +11,15 @@ import { extractStoragePath, collectFilePaths, findRemovedFiles, PLACEHOLDER_ID,
  */
 export async function deleteStorageFiles(filePaths: string[]): Promise<void> {
     if (filePaths.length === 0) return;
-    
+
     const supabaseAdmin = createSupabaseAdminClient();
-    await supabaseAdmin.storage.from(STORAGE_BUCKET).remove(filePaths);
+    const { data, error } = await supabaseAdmin.storage.from(STORAGE_BUCKET).remove(filePaths);
+
+    if (error) {
+        console.error('Error deleting files from storage:', error);
+    } else {
+        console.log(`Successfully deleted ${filePaths.length} files from storage`);
+    }
 }
 
 /**
@@ -23,21 +29,21 @@ export function revalidateProjectPages(projectSlugs: string[], deletedSlugs: str
     // Revalidate home page
     revalidatePath('/', 'layout');
     revalidatePath('/', 'page');
-    
+
     // Revalidate all current project pages
     projectSlugs.forEach(slug => {
         if (slug) {
             revalidatePath(`/projects/${slug}`, 'page');
         }
     });
-    
+
     // Revalidate deleted project pages
     deletedSlugs.forEach(slug => {
         if (slug) {
             revalidatePath(`/projects/${slug}`, 'page');
         }
     });
-    
+
     // Revalidate projects route segment
     revalidatePath('/projects', 'page');
 }
@@ -60,16 +66,25 @@ export async function deleteRecords(
 ): Promise<void> {
     if (idsToKeep.length > 0) {
         // Delete records not in the keep list
-        await supabase
+        // Using the array directly with .in() is supported by supabase-js
+        const { error } = await supabase
             .from(tableName)
             .delete()
-            .not('id', 'in', `(${idsToKeep.map(id => `"${id}"`).join(',')})`);
+            .not('id', 'in', idsToKeep);
+
+        if (error) {
+            console.error(`Error deleting records from ${tableName}:`, error);
+        }
     } else {
         // If no IDs to keep, delete all (using placeholder to avoid syntax error)
-        await supabase
+        const { error } = await supabase
             .from(tableName)
             .delete()
             .neq('id', PLACEHOLDER_ID);
+
+        if (error) {
+            console.error(`Error clearing table ${tableName}:`, error);
+        }
     }
 }
 
@@ -82,24 +97,24 @@ export function collectProjectFiles(project: {
     screenshots?: string[];
 }): string[] {
     const files: string[] = [];
-    
+
     if (project.thumbnail) {
         const path = extractStoragePath(project.thumbnail);
         if (path) files.push(path);
     }
-    
+
     if (project.app_icon) {
         const path = extractStoragePath(project.app_icon);
         if (path) files.push(path);
     }
-    
+
     if (project.screenshots && Array.isArray(project.screenshots)) {
         project.screenshots.forEach(screenshot => {
             const path = extractStoragePath(screenshot);
             if (path) files.push(path);
         });
     }
-    
+
     return files;
 }
 
@@ -111,19 +126,19 @@ export function findChangedProjectFiles(
     newProject: { thumbnail?: string; appIcon?: string; screenshots?: string[] }
 ): string[] {
     const filesToDelete: string[] = [];
-    
+
     // Check thumbnail change
     if (oldProject.thumbnail && oldProject.thumbnail !== newProject.thumbnail) {
         const path = extractStoragePath(oldProject.thumbnail);
         if (path) filesToDelete.push(path);
     }
-    
+
     // Check app icon change
     if (oldProject.app_icon && oldProject.app_icon !== newProject.appIcon) {
         const path = extractStoragePath(oldProject.app_icon);
         if (path) filesToDelete.push(path);
     }
-    
+
     // Check screenshots changes
     if (oldProject.screenshots && Array.isArray(oldProject.screenshots)) {
         const oldScreenshots = oldProject.screenshots;
@@ -131,6 +146,6 @@ export function findChangedProjectFiles(
         const removed = findRemovedFiles(oldScreenshots, newScreenshots);
         filesToDelete.push(...removed);
     }
-    
+
     return filesToDelete;
 }

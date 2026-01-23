@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase';
+import { optimizeImage } from '@/lib/image-optimizer';
 
 export async function POST(request: NextRequest) {
     try {
@@ -28,16 +29,19 @@ export async function POST(request: NextRequest) {
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
+        // Optimize Image
+        const { buffer: optimizedBuffer } = await optimizeImage(buffer);
+
         // Save to public/icons (bucket folder)
-        const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '');
-        const filename = `icons/${Date.now()}-${safeName}`; // Store in 'icons/' folder within 'uploads' bucket
+        const safeName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9.-]/g, '');
+        const filename = `icons/${Date.now()}-${safeName}.webp`;
 
         // 2. Upload using Admin Client (Bypass RLS)
         const supabaseAdmin = createSupabaseAdminClient();
         const { data: uploadData, error } = await supabaseAdmin.storage
             .from('uploads') // Using the same 'uploads' bucket
-            .upload(filename, buffer, {
-                contentType: file.type,
+            .upload(filename, optimizedBuffer, {
+                contentType: 'image/webp',
                 upsert: false
             });
 

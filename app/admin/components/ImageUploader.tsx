@@ -44,7 +44,7 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
         try {
             name = decodeURIComponent(name);
             name = name.replace(/^\d+-/, '');
-        } catch (e) { }
+        } catch (error) { }
 
         const info = { name, size: null as string | null };
         setFileInfo(info);
@@ -78,10 +78,11 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
 
             if (data.success) {
                 onChange(data.url);
-                // Pre-set size immediately if possible, though useEffect will handle it
+                // Pre-set size and new extension
+                const newName = file.name.replace(/\.[^/.]+$/, "") + ".webp";
                 setFileInfo({
-                    name: file.name,
-                    size: formatBytes(file.size)
+                    name: newName,
+                    size: "Processing..." // We don't know the final size yet without another HEAD request, but this is fine
                 });
             } else {
                 toast.error('Upload failed: ' + (data.error || 'Unknown error'));
