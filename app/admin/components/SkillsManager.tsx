@@ -31,6 +31,7 @@ import * as LucideIcons from 'lucide-react';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
 import { useUnsavedChanges } from './UnsavedChangesProvider';
+import { slugify } from '../utils';
 
 // Sortable Item Wrapper
 function SortableItem({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
@@ -721,7 +722,7 @@ export default function SkillsManager() {
                     currentIcon={currentSkillForPicker.icon}
                     currentCustomIcon={currentSkillForPicker.customIcon}
                     folder="skills"
-                    subfolder={data.categories[iconPickerState.categoryIndex]?.name || 'icons'}
+                    subfolder={slugify(data.categories[iconPickerState.categoryIndex]?.name || 'icons')}
                 />
             )}
 

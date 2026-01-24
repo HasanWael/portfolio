@@ -14,7 +14,7 @@ import FormInput from './shared/FormInput';
 import FormTextarea from './shared/FormTextarea';
 import FormButton from './shared/FormButton';
 import TechStackInput from './projects/TechStackInput';
-import { deepCopy, generateId } from '../utils';
+import { deepCopy, generateId, slugify } from '../utils';
 
 export default function ProjectsManager() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -304,7 +304,7 @@ function ProjectEditor({
             const formData = new FormData();
             formData.append('file', file);
             formData.append('folder', 'projects');
-            formData.append('subfolder', `${project.slug || 'new'}/screenshots`);
+            formData.append('subfolder', `${slugify(project.slug || 'new')}/screenshots`);
 
             try {
                 const res = await fetch('/api/upload', { method: 'POST', body: formData });
@@ -422,7 +422,7 @@ function ProjectEditor({
                                 onChange={v => updateField('appIcon', v)}
                                 onRemove={() => updateField('appIcon', '')}
                                 folder="projects"
-                                subfolder={`${project.slug || 'new'}/icons`}
+                                subfolder={`${slugify(project.slug || 'new')}/icons`}
                             />
                         </div>
 
@@ -604,7 +604,7 @@ function ProjectEditor({
                                 value={project.thumbnail}
                                 onChange={v => updateField('thumbnail', v)}
                                 folder="projects"
-                                subfolder={`${project.slug || 'new'}/thumbnails`}
+                                subfolder={`${slugify(project.slug || 'new')}/thumbnails`}
                             />
                         </div>
                         <p className="text-xs text-center text-gray-400 mt-2">Recommended: 1920x1080px, Max 5MB</p>
@@ -638,6 +638,8 @@ function ProjectEditor({
                                     key={idx}
                                     index={idx}
                                     value={url}
+                                    folder="projects"
+                                    subfolder={`${slugify(project.slug || 'new')}/screenshots`}
                                     onChange={v => {
                                         const newScreenshots = [...(project.screenshots || [])];
                                         newScreenshots[idx] = v;

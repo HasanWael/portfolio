@@ -62,3 +62,18 @@ export function deepCopy<T>(obj: T): T {
 export function generateId(prefix: string): string {
     return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
+
+/**
+ * Sanitizes text for use in file paths (kebab-case)
+ */
+export function slugify(text: string): string {
+    return text
+        .toString()
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '-')       // Replace special chars with -
+        .replace(/\s+/g, '-')           // Replace spaces with -
+        .replace(/--+/g, '-')           // Replace multiple - with single -
+        .replace(/^-+/, '')             // Trim - from start
+        .replace(/-+$/, '');            // Trim - from end
+}

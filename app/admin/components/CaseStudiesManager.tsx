@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
 import { useUnsavedChanges } from './UnsavedChangesProvider';
+import { slugify } from '../utils';
 
 export default function CaseStudiesManager() {
     const [caseStudies, setCaseStudies] = useState<CaseStudy[]>([]);
@@ -372,7 +373,7 @@ function CaseStudyEditor({
                                 value={caseStudy.thumbnail}
                                 onChange={v => updateField('thumbnail', v)}
                                 folder="designs"
-                                subfolder={caseStudy.id || 'new'}
+                                subfolder={slugify(caseStudy.id || 'new')}
                             />
                         </div>
                         <p className="text-xs text-center text-gray-400 mt-2">Recommended: 1920x1080px, Max 5MB</p>
