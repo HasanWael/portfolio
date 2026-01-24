@@ -169,7 +169,9 @@ export default function ImageUploader({ value, onChange, label = "Image", folder
                         <ImageIcon size={14} className="text-gray-400 flex-shrink-0" />
                         <span className="font-medium text-gray-700 dark:text-gray-300 truncate" title={fileInfo.name}>{fileInfo.name}</span>
                     </div>
-                    <span className="text-gray-400 font-mono ml-2 flex-shrink-0 text-[10px]">{fileInfo.size || 'Loading...'}</span>
+                    {fileInfo.size && (
+                        <span className="text-gray-400 font-mono ml-2 flex-shrink-0 text-[10px]">{fileInfo.size}</span>
+                    )}
                 </div>
             ) : (
                 <div className="relative">

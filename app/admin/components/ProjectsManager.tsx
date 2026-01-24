@@ -816,7 +816,9 @@ function ScreenshotRow({
                     <div className="flex flex-col justify-center h-full">
                         <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate" title={fileInfo.name}>{fileInfo.name}</span>
-                            <span className="text-[10px] text-gray-400 font-mono flex-shrink-0 bg-gray-100 dark:bg-gray-800 px-1 rounded">{fileInfo.size || '...'}</span>
+                            {fileInfo.size && (
+                                <span className="text-[10px] text-gray-400 font-mono flex-shrink-0 bg-gray-100 dark:bg-gray-800 px-1 rounded">{fileInfo.size}</span>
+                            )}
                         </div>
                     </div>
                 ) : (
