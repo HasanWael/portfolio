@@ -358,6 +358,8 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                             {/* Search */}
                             <input
                                 type="text"
+                                id="icon-search"
+                                name="icon-search"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Search icons..."
@@ -397,6 +399,8 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                                 <div className="flex gap-2">
                                     <input
                                         type="text"
+                                        id="manual-icon-name"
+                                        name="manual-icon-name"
                                         value={currentIcon}
                                         onChange={(e) => onSelectIcon(e.target.value)}
                                         placeholder="e.g., Code, Database, Rocket"
@@ -801,6 +805,8 @@ export default function SkillsManager() {
                                             <div className="flex items-center gap-2">
                                                 <input
                                                     type="text"
+                                                    id={`category-name-${catIndex}`}
+                                                    name={`category-name-${catIndex}`}
                                                     value={category.name}
                                                     onChange={(e) => updateCategoryName(catIndex, e.target.value)}
                                                     className="bg-transparent text-base font-semibold text-black dark:text-white outline-none placeholder-gray-400 flex-1 min-w-0"
@@ -849,6 +855,8 @@ export default function SkillsManager() {
                                                     <div className="flex-1 min-w-0">
                                                         <input
                                                             type="text"
+                                                            id={`skill-name-${catIndex}-${skillIndex}`}
+                                                            name={`skill-name-${catIndex}-${skillIndex}`}
                                                             value={skill.name}
                                                             onChange={(e) => updateSkill(catIndex, skillIndex, 'name', e.target.value)}
                                                             className="w-full bg-transparent text-sm font-medium text-black dark:text-white outline-none placeholder-gray-400"

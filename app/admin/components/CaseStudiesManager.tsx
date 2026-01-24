@@ -386,11 +386,15 @@ function CaseStudyEditor({
 
 // --- UI Helpers ---
 
-function Input({ label, value, onChange, placeholder }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string }) {
+function Input({ label, value, onChange, placeholder, id, name }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string, id?: string, name?: string }) {
+    const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const inputName = name || inputId;
     return (
         <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
+            <label htmlFor={inputId} className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
             <input
+                id={inputId}
+                name={inputName}
                 type="text"
                 value={value || ''}
                 onChange={e => onChange(e.target.value)}
@@ -401,11 +405,15 @@ function Input({ label, value, onChange, placeholder }: { label: string, value: 
     );
 }
 
-function TextArea({ label, value, onChange, placeholder, rows = 3 }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string, rows?: number }) {
+function TextArea({ label, value, onChange, placeholder, rows = 3, id, name }: { label: string, value: any, onChange: (val: string) => void, placeholder?: string, rows?: number, id?: string, name?: string }) {
+    const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const inputName = name || inputId;
     return (
         <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
+            <label htmlFor={inputId} className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</label>
             <textarea
+                id={inputId}
+                name={inputName}
                 value={value || ''}
                 onChange={e => onChange(e.target.value)}
                 placeholder={placeholder}

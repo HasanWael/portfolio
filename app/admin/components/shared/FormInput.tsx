@@ -9,6 +9,8 @@ interface FormInputProps {
     placeholder?: string;
     type?: string;
     required?: boolean;
+    id?: string;
+    name?: string;
 }
 
 export default function FormInput({
@@ -17,15 +19,25 @@ export default function FormInput({
     onChange,
     placeholder,
     type = 'text',
-    required = false
+    required = false,
+    id,
+    name
 }: FormInputProps) {
+    const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const inputName = name || inputId;
+
     return (
         <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <label
+                htmlFor={inputId}
+                className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+            >
                 {label}
                 {required && <span className="text-red-500 ml-1">*</span>}
             </label>
             <input
+                id={inputId}
+                name={inputName}
                 type={type}
                 value={value || ''}
                 onChange={e => onChange(e.target.value)}

@@ -9,6 +9,8 @@ interface FormTextareaProps {
     placeholder?: string;
     rows?: number;
     required?: boolean;
+    id?: string;
+    name?: string;
 }
 
 export default function FormTextarea({
@@ -17,15 +19,25 @@ export default function FormTextarea({
     onChange,
     placeholder,
     rows = 3,
-    required = false
+    required = false,
+    id,
+    name
 }: FormTextareaProps) {
+    const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const inputName = name || inputId;
+
     return (
         <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <label
+                htmlFor={inputId}
+                className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+            >
                 {label}
                 {required && <span className="text-red-500 ml-1">*</span>}
             </label>
             <textarea
+                id={inputId}
+                name={inputName}
                 value={value || ''}
                 onChange={e => onChange(e.target.value)}
                 placeholder={placeholder}
