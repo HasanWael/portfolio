@@ -34,7 +34,7 @@ import { useUnsavedChanges } from './UnsavedChangesProvider';
 import { slugify } from '../utils';
 
 // Sortable Item Wrapper
-function SortableItem({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
+function SortableItem({ id, children, className }: { id: string; children: (props: { attributes: any; listeners: any }) => React.ReactNode; className?: string }) {
     const {
         attributes,
         listeners,
@@ -51,13 +51,13 @@ function SortableItem({ id, children, className }: { id: string; children: React
     };
 
     return (
-        <div ref={setNodeRef} style={style} className={className} {...attributes} {...listeners}>
-            {children}
+        <div ref={setNodeRef} style={style} className={className}>
+            {children({ attributes, listeners })}
         </div>
     );
 }
 
-function SortableSkillItem({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
+function SortableSkillItem({ id, children, className }: { id: string; children: (props: { attributes: any; listeners: any }) => React.ReactNode; className?: string }) {
     const {
         attributes,
         listeners,
@@ -70,13 +70,13 @@ function SortableSkillItem({ id, children, className }: { id: string; children: 
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        zIndex: isDragging ? 2 : 1, // Ensure dragged item is above others
-        position: 'relative' as 'relative', // Typescript needs explicit string literal here or casting
+        zIndex: isDragging ? 2 : 1,
+        position: 'relative' as const,
     };
 
     return (
-        <div ref={setNodeRef} style={style} className={className} {...attributes} {...listeners}>
-            {children}
+        <div ref={setNodeRef} style={style} className={className}>
+            {children({ attributes, listeners })}
         </div>
     );
 }
@@ -422,9 +422,22 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
     );
 }
 
+interface SkillWithId extends Skill {
+    id: string;
+}
+
+interface SkillCategoryWithId extends Omit<SkillCategory, 'skills'> {
+    id: string;
+    skills: SkillWithId[];
+}
+
+interface SkillsDataWithId {
+    categories: SkillCategoryWithId[];
+}
+
 export default function SkillsManager() {
-    const [data, setData] = useState<SkillsData>({ categories: [] });
-    const [initialData, setInitialData] = useState<SkillsData>({ categories: [] });
+    const [data, setData] = useState<SkillsDataWithId>({ categories: [] });
+    const [initialData, setInitialData] = useState<SkillsDataWithId>({ categories: [] });
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
@@ -467,15 +480,37 @@ export default function SkillsManager() {
     async function loadSkills() {
         setIsLoading(true);
         const skillsData = await getSkills();
-        setData(JSON.parse(JSON.stringify(skillsData)));
-        setInitialData(JSON.parse(JSON.stringify(skillsData)));
+
+        // Inject stable IDs
+        const dataWithIds: SkillsDataWithId = {
+            categories: skillsData.categories.map((cat, cIdx) => ({
+                ...cat,
+                id: `cat-${Date.now()}-${cIdx}`,
+                skills: cat.skills.map((skill, sIdx) => ({
+                    ...skill,
+                    id: `skill-${Date.now()}-${cIdx}-${sIdx}`
+                }))
+            }))
+        };
+
+        setData(dataWithIds);
+        setInitialData(JSON.parse(JSON.stringify(dataWithIds)));
         setIsLoading(false);
         setHasChanges(false);
     }
 
     async function handleSave() {
         setIsSaving(true);
-        const result = await saveSkills(data);
+
+        // Strip IDs before saving
+        const dataToSave: SkillsData = {
+            categories: data.categories.map(({ id, ...cat }) => ({
+                ...cat,
+                skills: cat.skills.map(({ id, ...skill }) => skill)
+            }))
+        };
+
+        const result = await saveSkills(dataToSave);
         setIsSaving(false);
 
         if (result.success) {
@@ -514,7 +549,8 @@ export default function SkillsManager() {
     // --- Category Actions ---
 
     function addCategory() {
-        const newCategory: SkillCategory = {
+        const newCategory: SkillCategoryWithId = {
+            id: `cat-${Date.now()}`,
             name: 'New Category',
             skills: []
         };
@@ -537,65 +573,8 @@ export default function SkillsManager() {
         setHasChanges(true);
     }
 
-    function onReorderCategories(newCategories: SkillCategory[]) {
-        setData({ ...data, categories: newCategories });
-        setHasChanges(true);
-    }
-
-    // --- DnD Handlers ---
-
     function handleDragStart(event: DragStartEvent) {
         setActiveId(event.active.id as string);
-    }
-
-    function handleDragEnd(event: DragEndEvent) {
-        const { active, over } = event;
-        setActiveId(null);
-
-        if (!over) return;
-
-        // Handling Category Reorder
-        if (data.categories.some(cat => `cat-${cat.name}` === active.id)) {
-            if (active.id !== over.id) {
-                const oldIndex = data.categories.findIndex(c => `cat-${c.name}` === active.id);
-                const newIndex = data.categories.findIndex(c => `cat-${c.name}` === over.id);
-
-                if (oldIndex !== -1 && newIndex !== -1) {
-                    const newCategories = arrayMove(data.categories, oldIndex, newIndex);
-                    setData({ ...data, categories: newCategories });
-                    setHasChanges(true);
-                }
-            }
-            return;
-        }
-
-        // Handling Skill Reorder
-        // Find which category the active skill belongs to
-        // Note: With dnd-kit, unique IDs are crucial. We used `skillIndex` in loops which is unstable. 
-        // We should generate stable IDs or use composite IDs.
-        // Let's assume ID format: `skill-[catIndex]-[skillIndex]` for keys, BUT indices change on reorder!
-        // Using name as ID is risky if duplicates exist.
-        // Ideally we need generating stable IDs for components. created_at timestamps works for internal logic.
-
-        // Wait, the previous code just relied on index.
-        // To properly support DnD, we need to map the flat IDs back to our structure.
-
-        // Let's fix IDs in the render loop first to be `catIndex-skillIndex` based but that breaks drag drop logic since indices change.
-        // We need to use `active.id` which should be stable *during* drag.
-        // But if we reorder, indices change.
-
-        // Strategy: Use a generated ID if available, or generate one on load?
-        // The type `Skill` doesn't have an ID.
-        // I will rely on `catIndex` and `skillIndex` encoded in ID for *initial* render,
-        // but finding items by ID is tricky if they shift.
-        // Actually, for dnd-kit, we need to find items by content.
-
-        // Hack: We will stick to single-category reorder for now to simplify.
-        // Or better: Each skill item needs a unique ID in local state.
-
-        // Let's rely on string format: `skill-${categoryIndex}-${skillIndex}` IS BAD for reordering.
-        // Better: Use `skill-${skill.name}` provided names are unique-ish, or add ephemeral IDs.
-        // I will add ephemeral IDs to state on load.
     }
 
     // Better DragEnd Logic tailored for simple reordering within lists
@@ -611,8 +590,8 @@ export default function SkillsManager() {
     // Basic reorder logic:
 
     function moveCategory(activeId: string, overId: string) {
-        const oldIndex = data.categories.findIndex(c => `cat-${c.name}` === activeId);
-        const newIndex = data.categories.findIndex(c => `cat-${c.name}` === overId);
+        const oldIndex = data.categories.findIndex(c => c.id === activeId);
+        const newIndex = data.categories.findIndex(c => c.id === overId);
 
         if (oldIndex !== -1 && newIndex !== -1) {
             const newCategories = arrayMove(data.categories, oldIndex, newIndex);
@@ -622,12 +601,6 @@ export default function SkillsManager() {
     }
 
     function moveSkill(activeId: string, overId: string) {
-        // activeId format: skill-catIdx-skillIdx (Wait, indices shift!)
-        // Using `skill-{name}` is safer assuming names are unique in category.
-
-        // Let's find source and dest.
-        // We need to iterate all categories to find where activeId and overId belong.
-
         let sourceCatIdx = -1;
         let sourceSkillIdx = -1;
         let destCatIdx = -1;
@@ -635,11 +608,11 @@ export default function SkillsManager() {
 
         data.categories.forEach((cat, cIdx) => {
             cat.skills.forEach((s, sIdx) => {
-                if (`skill-${cIdx}-${s.name}` === activeId) {
+                if (s.id === activeId) {
                     sourceCatIdx = cIdx;
                     sourceSkillIdx = sIdx;
                 }
-                if (`skill-${cIdx}-${s.name}` === overId) {
+                if (s.id === overId) {
                     destCatIdx = cIdx;
                     destSkillIdx = sIdx;
                 }
@@ -660,7 +633,11 @@ export default function SkillsManager() {
 
     function addSkill(categoryIndex: number) {
         const newCategories = [...data.categories];
-        newCategories[categoryIndex].skills.push({ name: 'New Skill', icon: 'Code' });
+        newCategories[categoryIndex].skills.push({
+            id: `skill-${Date.now()}`,
+            name: 'New Skill',
+            icon: 'Code'
+        });
         setData({ ...data, categories: newCategories });
         setHasChanges(true);
     }
@@ -780,118 +757,128 @@ export default function SkillsManager() {
                     }}
                 >
                     <SortableContext
-                        items={data.categories.map(c => `cat-${c.name}`)}
+                        items={data.categories.map(c => c.id)}
                         strategy={rectSortingStrategy}
                     >
                         {/* Categories Grid - Standard Grid Spacing */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {data.categories.map((category, catIndex) => (
                                 <SortableItem
-                                    key={`cat-${category.name}`}
-                                    id={`cat-${category.name}`}
+                                    key={category.id}
+                                    id={category.id}
                                     className="bg-white dark:bg-[#1E1E1E] rounded-xl border border-gray-200 dark:border-[#2A2A2A] shadow-sm hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-700 transition-all overflow-hidden flex flex-col group"
                                 >
-                                    {/* Category Header */}
-                                    <div className="p-4 flex items-start gap-3 bg-gray-50/50 dark:bg-white/[0.02]">
-                                        <div className="cursor-grab active:cursor-grabbing p-1 touch-none mt-0.5 opacity-50 hover:opacity-100">
-                                            <div className="grid grid-cols-2 gap-0.5">
-                                                {[...Array(6)].map((_, i) => (
-                                                    <div key={i} className="w-1 h-1 rounded-full bg-gray-400 dark:bg-gray-500" />
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <input
-                                                    type="text"
-                                                    id={`category-name-${catIndex}`}
-                                                    name={`category-name-${catIndex}`}
-                                                    value={category.name}
-                                                    onChange={(e) => updateCategoryName(catIndex, e.target.value)}
-                                                    className="bg-transparent text-base font-semibold text-black dark:text-white outline-none placeholder-gray-400 flex-1 min-w-0"
-                                                    placeholder="Category Name"
-                                                    onKeyDown={(e) => e.stopPropagation()}
-                                                    onPointerDown={(e) => e.stopPropagation()}
-                                                />
-                                                <span className="flex-shrink-0 px-2 py-0.5 bg-gray-100 dark:bg-[#2A2A2A] text-gray-500 dark:text-gray-400 text-xs font-medium rounded-full border border-gray-200 dark:border-gray-700">
-                                                    {category.skills.length}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <button
-                                            onClick={() => deleteCategory(catIndex)}
-                                            className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                                            onPointerDown={(e) => e.stopPropagation()}
-                                        >
-                                            <Trash2 size={14} />
-                                        </button>
-                                    </div>
-
-                                    {/* Skills List */}
-                                    <div className="px-4 pb-4 pt-2 flex-1 flex flex-col gap-2">
-                                        <SortableContext
-                                            items={category.skills.map(s => `skill-${catIndex}-${s.name}`)}
-                                            strategy={verticalListSortingStrategy}
-                                        >
-                                            {category.skills.map((skill, skillIndex) => (
-                                                <SortableSkillItem
-                                                    key={`skill-${catIndex}-${skill.name}`}
-                                                    id={`skill-${catIndex}-${skill.name}`}
-                                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-[#252525] border border-gray-100 dark:border-[#2A2A2A] group touch-none hover:border-accent dark:hover:border-accent transition-colors"
+                                    {({ attributes, listeners }) => (
+                                        <>
+                                            {/* Category Header */}
+                                            <div className="p-4 flex items-start gap-3 bg-gray-50/50 dark:bg-white/[0.02]">
+                                                <div
+                                                    {...attributes}
+                                                    {...listeners}
+                                                    className="cursor-grab active:cursor-grabbing p-1 touch-none mt-0.5 opacity-50 hover:opacity-100"
                                                 >
-                                                    {/* Icon */}
-                                                    <button
-                                                        onClick={() => setIconPickerState({ isOpen: true, categoryIndex: catIndex, skillIndex })}
-                                                        className="w-8 h-8 flex-shrink-0 rounded-md bg-white dark:bg-[#1E1E1E] border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center hover:bg-accent/5 hover:border-accent/50 transition-all text-gray-500 dark:text-gray-400"
-                                                        title="Click to change icon"
-                                                        onPointerDown={(e) => e.stopPropagation()}
-                                                    >
-                                                        <IconPreview icon={skill.icon} customIcon={skill.customIcon} size={16} />
-                                                    </button>
+                                                    <div className="grid grid-cols-2 gap-0.5">
+                                                        {[...Array(6)].map((_, i) => (
+                                                            <div key={i} className="w-1 h-1 rounded-full bg-gray-400 dark:bg-gray-500" />
+                                                        ))}
+                                                    </div>
+                                                </div>
 
-                                                    {/* Skill Name Input */}
-                                                    <div className="flex-1 min-w-0">
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="flex items-center gap-2">
                                                         <input
                                                             type="text"
-                                                            id={`skill-name-${catIndex}-${skillIndex}`}
-                                                            name={`skill-name-${catIndex}-${skillIndex}`}
-                                                            value={skill.name}
-                                                            onChange={(e) => updateSkill(catIndex, skillIndex, 'name', e.target.value)}
-                                                            className="w-full bg-transparent text-sm font-medium text-black dark:text-white outline-none placeholder-gray-400"
-                                                            placeholder="Skill Name"
+                                                            id={category.id}
+                                                            name={`category-name-${catIndex}`}
+                                                            value={category.name}
+                                                            onChange={(e) => updateCategoryName(catIndex, e.target.value)}
+                                                            className="bg-transparent text-base font-semibold text-black dark:text-white outline-none placeholder-gray-400 flex-1 min-w-0"
+                                                            placeholder="Category Name"
                                                             onKeyDown={(e) => e.stopPropagation()}
-                                                            onPointerDown={(e) => e.stopPropagation()}
                                                         />
+                                                        <span className="flex-shrink-0 px-2 py-0.5 bg-gray-100 dark:bg-[#2A2A2A] text-gray-500 dark:text-gray-400 text-xs font-medium rounded-full border border-gray-200 dark:border-gray-700">
+                                                            {category.skills.length}
+                                                        </span>
                                                     </div>
+                                                </div>
 
-                                                    {/* Delete Button */}
-                                                    <button
-                                                        onClick={() => deleteSkill(catIndex, skillIndex)}
-                                                        className="p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                                                        onPointerDown={(e) => e.stopPropagation()}
-                                                    >
-                                                        <X size={14} />
-                                                    </button>
+                                                <button
+                                                    onClick={() => deleteCategory(catIndex)}
+                                                    className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            </div>
 
-                                                    {/* Drag Handle */}
-                                                    <div className="cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        <GripVertical size={14} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
-                                                    </div>
-                                                </SortableSkillItem>
-                                            ))}
-                                        </SortableContext>
+                                            {/* Skills List */}
+                                            <div className="px-4 pb-4 pt-2 flex-1 flex flex-col gap-2">
+                                                <SortableContext
+                                                    items={category.skills.map(s => s.id)}
+                                                    strategy={verticalListSortingStrategy}
+                                                >
+                                                    {category.skills.map((skill, skillIndex) => (
+                                                        <SortableSkillItem
+                                                            key={skill.id}
+                                                            id={skill.id}
+                                                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-[#252525] border border-gray-100 dark:border-[#2A2A2A] group touch-none hover:border-accent dark:hover:border-accent transition-colors"
+                                                        >
+                                                            {({ attributes, listeners }) => (
+                                                                <>
+                                                                    {/* Icon */}
+                                                                    <button
+                                                                        onClick={() => setIconPickerState({ isOpen: true, categoryIndex: catIndex, skillIndex })}
+                                                                        className="w-8 h-8 flex-shrink-0 rounded-md bg-white dark:bg-[#1E1E1E] border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center hover:bg-accent/5 hover:border-accent/50 transition-all text-gray-500 dark:text-gray-400"
+                                                                        title="Click to change icon"
+                                                                    >
+                                                                        <IconPreview icon={skill.icon} customIcon={skill.customIcon} size={16} />
+                                                                    </button>
 
-                                        {/* Add Skill Button */}
-                                        <button
-                                            onClick={() => addSkill(catIndex)}
-                                            className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-dashed border-gray-200 dark:border-[#2A2A2A] text-gray-400 dark:text-gray-500 hover:text-accent hover:border-accent hover:bg-accent/5 dark:hover:text-accent dark:hover:border-accent transition-all text-xs font-semibold uppercase tracking-wide mt-1"
-                                            onPointerDown={(e) => e.stopPropagation()}
-                                        >
-                                            <Plus size={14} /> Add Skill
-                                        </button>
-                                    </div>
+                                                                    {/* Skill Name Input */}
+                                                                    <div className="flex-1 min-w-0">
+                                                                        <input
+                                                                            type="text"
+                                                                            id={skill.id}
+                                                                            name={`skill-name-${catIndex}-${skillIndex}`}
+                                                                            value={skill.name}
+                                                                            onChange={(e) => updateSkill(catIndex, skillIndex, 'name', e.target.value)}
+                                                                            className="w-full bg-transparent text-sm font-medium text-black dark:text-white outline-none placeholder-gray-400"
+                                                                            placeholder="Skill Name"
+                                                                            onKeyDown={(e) => e.stopPropagation()}
+                                                                        />
+                                                                    </div>
+
+                                                                    {/* Delete Button */}
+                                                                    <button
+                                                                        onClick={() => deleteSkill(catIndex, skillIndex)}
+                                                                        className="p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                    >
+                                                                        <X size={14} />
+                                                                    </button>
+
+                                                                    {/* Drag Handle */}
+                                                                    <div
+                                                                        {...attributes}
+                                                                        {...listeners}
+                                                                        className="cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                                                                    >
+                                                                        <GripVertical size={14} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
+                                                                    </div>
+                                                                </>
+                                                            )}
+                                                        </SortableSkillItem>
+                                                    ))}
+                                                </SortableContext>
+
+                                                {/* Add Skill Button */}
+                                                <button
+                                                    onClick={() => addSkill(catIndex)}
+                                                    className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-dashed border-gray-200 dark:border-[#2A2A2A] text-gray-400 dark:text-gray-500 hover:text-accent hover:border-accent hover:bg-accent/5 dark:hover:text-accent dark:hover:border-accent transition-all text-xs font-semibold uppercase tracking-wide mt-1"
+                                                >
+                                                    <Plus size={14} /> Add Skill
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
                                 </SortableItem>
                             ))}
 
