@@ -55,10 +55,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return (
         <ToastContext.Provider value={{ showToast, success, error, info, warning }}>
             {children}
-            <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+            <div className="fixed bottom-8 right-8 z-[100] pointer-events-none flex items-center justify-center">
                 <AnimatePresence mode="popLayout">
-                    {toasts.map((toast) => (
-                        <ToastItem key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
+                    {toasts.slice(-3).map((toast, index, arr) => (
+                        <ToastItem
+                            key={toast.id}
+                            toast={toast}
+                            index={arr.length - 1 - index}
+                            onClose={() => removeToast(toast.id)}
+                        />
                     ))}
                 </AnimatePresence>
             </div>
@@ -80,45 +85,60 @@ const toastStyles = {
     warning: 'border-amber-500/20 bg-amber-50/90 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200',
 };
 
-function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
+function ToastItem({ toast, onClose, index }: { toast: Toast; onClose: () => void; index: number }) {
+    // Determine stacking position effects
+    const scale = 1 - index * 0.05;
+    const y = -index * 12;
+    const opacity = 1 - index * 0.3;
+    const zIndex = 50 - index;
+
     return (
         <motion.div
             layout
-            initial={{ opacity: 0, x: 50, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 20, scale: 0.9 }}
-            className={`pointer-events-auto min-w-[300px] max-w-sm rounded-lg shadow-lg border p-4 backdrop-blur-md flex items-start gap-3 relative overflow-hidden ${toastStyles[toast.type]}`}
+            initial={{ opacity: 0, y: 20, scale: 0.8, x: 20 }}
+            animate={{
+                opacity: index >= 3 ? 0 : opacity,
+                scale,
+                y,
+                zIndex,
+                x: 0,
+                filter: index > 0 ? `blur(${index * 1}px)` : 'none'
+            }}
+            exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
+            transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+            className={`absolute bottom-0 right-0 pointer-events-auto min-w-[320px] max-w-sm rounded-xl shadow-2xl border p-4 backdrop-blur-xl flex items-start gap-4 overflow-hidden transition-colors duration-300 ${toastStyles[toast.type]}`}
+            style={{ originY: 1 }}
         >
-            <div className="flex-shrink-0 mt-0.5">{toastIcons[toast.type]}</div>
-            <p className="flex-1 text-sm font-medium pr-2">{toast.message}</p>
+            <div className="flex-shrink-0 mt-0.5 bg-white/20 dark:bg-black/20 p-1.5 rounded-lg">
+                {toastIcons[toast.type]}
+            </div>
+            <div className="flex-1 pt-0.5">
+                <p className="text-sm font-semibold pr-2 leading-tight">{toast.message}</p>
+                <p className="text-[10px] opacity-60 mt-1 uppercase tracking-wider font-bold">{toast.type}</p>
+            </div>
             <button
                 onClick={onClose}
-                className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors flex-shrink-0"
+                className="p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors flex-shrink-0 mt-0.5"
             >
-                <X size={14} />
+                <X size={16} />
             </button>
 
-            {/* Animated Perimeter Border */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                <motion.rect
-                    x="0"
-                    y="0"
-                    width="100%"
-                    height="100%"
-                    rx="8"
-                    fill="transparent"
-                    strokeWidth="2"
-                    stroke="currentColor"
-                    className={`opacity-40 ${toast.type === 'success' ? 'text-green-500' :
-                        toast.type === 'error' ? 'text-red-500' :
-                            toast.type === 'info' ? 'text-blue-500' :
-                                'text-amber-500'
-                        }`}
-                    initial={{ pathLength: 1 }}
-                    animate={{ pathLength: 0 }}
-                    transition={{ duration: 5, ease: "linear" }}
-                />
-            </svg>
+            {/* Progress Bar (Only for top toast) */}
+            {index === 0 && (
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/5 dark:bg-white/5">
+                    <motion.div
+                        initial={{ width: '100%' }}
+                        animate={{ width: '0%' }}
+                        transition={{ duration: 5, ease: 'linear' }}
+                        className={`h-full ${toast.type === 'success' ? 'bg-green-500' :
+                                toast.type === 'error' ? 'text-red-500' :
+                                    toast.type === 'info' ? 'bg-blue-500' :
+                                        'bg-amber-500'
+                            }`}
+                        style={{ backgroundColor: 'currentColor' }}
+                    />
+                </div>
+            )}
         </motion.div>
     );
 }
