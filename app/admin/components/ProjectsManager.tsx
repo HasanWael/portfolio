@@ -130,9 +130,11 @@ export default function ProjectsManager() {
 
     async function handleConfirmDelete() {
         if (!deleteId) return;
+        const idToDelete = deleteId;
+        setDeleteId(null);
 
         const originalProjects = [...projects];
-        const updatedProjects = projects.filter(p => p.id !== deleteId);
+        const updatedProjects = projects.filter(p => p.id !== idToDelete);
         setProjects(updatedProjects);
 
         try {
@@ -147,8 +149,6 @@ export default function ProjectsManager() {
             console.error('Delete error:', error);
             setProjects(originalProjects); // Revert on error
             toast.error('An unexpected error occurred while deleting');
-        } finally {
-            setDeleteId(null);
         }
     }
 

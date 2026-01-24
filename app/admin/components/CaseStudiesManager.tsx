@@ -108,8 +108,10 @@ export default function CaseStudiesManager() {
 
     async function handleConfirmDelete() {
         if (!deleteId) return;
+        const idToDelete = deleteId;
+        setDeleteId(null);
 
-        const updatedList = caseStudies.filter(p => p.id !== deleteId);
+        const updatedList = caseStudies.filter(p => p.id !== idToDelete);
         setCaseStudies(updatedList);
 
         const result = await saveCaseStudies(updatedList);
@@ -117,9 +119,9 @@ export default function CaseStudiesManager() {
             toast.success('Design deleted');
         } else {
             toast.error('Failed to delete design');
+            // Revert on error
+            loadCaseStudies();
         }
-
-        setDeleteId(null);
     }
 
     async function moveItem(index: number, direction: 'up' | 'down') {
