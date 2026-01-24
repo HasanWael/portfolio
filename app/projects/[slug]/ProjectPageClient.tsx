@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import {
     Lightbulb,
     Target,
     CheckCircle2,
+    X,
 } from "lucide-react";
 import { Project } from "@/types";
 
@@ -23,20 +24,51 @@ interface ProjectPageClientProps {
 }
 
 export default function ProjectPageClient({ project }: ProjectPageClientProps) {
-    const [currentScreenshot, setCurrentScreenshot] = useState(0);
+    const [activeDot, setActiveDot] = useState(0);
+    const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
     const [showShareToast, setShowShareToast] = useState(false);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     const screenshots = project.screenshots.length > 0
         ? project.screenshots
         : ["/placeholder-screenshot.png", "/placeholder-screenshot.png", "/placeholder-screenshot.png"];
 
-    const nextScreenshot = () => {
-        setCurrentScreenshot((prev) => (prev + 1) % screenshots.length);
+    const handleScroll = () => {
+        if (scrollContainerRef.current) {
+            const { scrollLeft, clientWidth } = scrollContainerRef.current;
+            const index = Math.round(scrollLeft / (clientWidth * 0.8));
+            setActiveDot(index);
+        }
     };
 
-    const prevScreenshot = () => {
-        setCurrentScreenshot((prev) => (prev - 1 + screenshots.length) % screenshots.length);
+    const scroll = (direction: 'left' | 'right') => {
+        if (scrollContainerRef.current) {
+            const { scrollLeft, clientWidth } = scrollContainerRef.current;
+            const scrollAmount = clientWidth * 0.8;
+            const scrollTo = direction === 'left' ? scrollLeft - scrollAmount : scrollLeft + scrollAmount;
+            scrollContainerRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
+        }
     };
+
+    const nextImage = () => {
+        setSelectedImageIndex((prev) => (prev !== null ? (prev + 1) % screenshots.length : null));
+    };
+
+    const prevImage = () => {
+        setSelectedImageIndex((prev) => (prev !== null ? (prev - 1 + screenshots.length) % screenshots.length : null));
+    };
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (selectedImageIndex === null) return;
+            if (e.key === "Escape") setSelectedImageIndex(null);
+            if (e.key === "ArrowRight") nextImage();
+            if (e.key === "ArrowLeft") prevImage();
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [selectedImageIndex]);
 
     const handleShare = async () => {
         try {
@@ -179,90 +211,155 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                     </div>
                 </motion.header>
 
-                {/* Screenshot Gallery - Chrome Store Style */}
+                {/* Screenshot Gallery - Play Store Style */}
                 <motion.section
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.1 }}
-                    className="mb-16"
+                    className="mb-16 relative"
                 >
-                    {/* Main Screenshot Carousel */}
-                    <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-accent/10 to-accent-light/10 mb-4">
-                        <div className="flex items-center justify-center p-8 min-h-[400px] lg:min-h-[500px]">
-                            {/* Navigation Arrows */}
-                            <button
-                                onClick={prevScreenshot}
-                                className="absolute left-4 z-10 w-10 h-10 rounded-full bg-surface/90 shadow-lg flex items-center justify-center text-text-secondary hover:text-foreground transition-colors"
-                                aria-label="Previous screenshot"
-                            >
-                                <ChevronLeft className="w-5 h-5" />
-                            </button>
+                    <div className="flex items-center gap-4">
+                        {/* Navigation Buttons - Outside */}
+                        <button
+                            onClick={() => scroll('left')}
+                            className="flex-shrink-0 w-12 h-12 rounded-full bg-background shadow-lg items-center justify-center text-text-secondary hover:text-accent border border-border transition-all hidden md:flex"
+                            aria-label="Scroll left"
+                        >
+                            <ChevronLeft className="w-6 h-6" />
+                        </button>
 
-                            {/* Screenshot Display */}
-                            <AnimatePresence mode="wait">
-                                <motion.div
-                                    key={currentScreenshot}
-                                    initial={{ opacity: 0, x: 50 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -50 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden bg-gray-800 shadow-2xl"
+                        {/* Scroll Container */}
+                        <div
+                            ref={scrollContainerRef}
+                            onScroll={handleScroll}
+                            className="flex-grow flex gap-4 overflow-x-auto pb-6 no-scrollbar snap-x snap-mandatory scroll-smooth"
+                        >
+                            {screenshots.map((shot, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => setSelectedImageIndex(index)}
+                                    className="flex-shrink-0 w-48 md:w-56 aspect-[9/16] relative rounded-2xl overflow-hidden bg-surface-elevated snap-start border border-border/50 shadow-sm group/shot cursor-zoom-in transition-transform duration-300 hover:border-accent/40"
                                 >
-                                    {/* Device Frame Effect */}
-                                    <div className="absolute inset-0 bg-gradient-to-b from-gray-700 to-gray-900 dark:from-gray-800 dark:to-black p-1 rounded-xl">
-                                        <div className="relative w-full h-full bg-background rounded-lg">
-                                            {screenshots[currentScreenshot] !== "/placeholder-screenshot.png" ? (
-                                                <Image
-                                                    src={screenshots[currentScreenshot]}
-                                                    alt={`${project.title} screenshot ${currentScreenshot + 1}`}
-                                                    fill
-                                                    className="object-cover rounded-lg"
-                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex flex-col items-center justify-center bg-surface rounded-lg">
-                                                    <span className="text-6xl mb-4">📱</span>
-                                                    <span className="text-foreground text-lg font-medium opacity-60">
-                                                        {project.title}
-                                                    </span>
-                                                    <span className="text-text-secondary text-sm mt-1">
-                                                        Screenshot {currentScreenshot + 1}
-                                                    </span>
-                                                </div>
-                                            )}
+                                    {shot !== "/placeholder-screenshot.png" ? (
+                                        <div className="w-full h-full bg-black/5 flex items-center justify-center">
+                                            <Image
+                                                src={shot}
+                                                alt={`${project.title} screenshot ${index + 1}`}
+                                                fill
+                                                className="object-contain p-1"
+                                                sizes="(max-width: 768px) 192px, 224px"
+                                                priority={index < 4}
+                                            />
                                         </div>
-                                    </div>
-                                </motion.div>
-                            </AnimatePresence>
+                                    ) : (
+                                        <div className="w-full h-full flex flex-col items-center justify-center">
+                                            <span className="text-4xl mb-4">📱</span>
+                                            <span className="text-text-secondary text-sm">Screen {index + 1}</span>
+                                        </div>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
 
-                            <button
-                                onClick={nextScreenshot}
-                                className="absolute right-4 z-10 w-10 h-10 rounded-full bg-surface/90 shadow-lg flex items-center justify-center text-text-secondary hover:text-foreground transition-colors"
-                                aria-label="Next screenshot"
-                            >
-                                <ChevronRight className="w-5 h-5" />
-                            </button>
+                        <button
+                            onClick={() => scroll('right')}
+                            className="flex-shrink-0 w-12 h-12 rounded-full bg-background shadow-lg items-center justify-center text-text-secondary hover:text-accent border border-border transition-all hidden md:flex"
+                            aria-label="Scroll right"
+                        >
+                            <ChevronRight className="w-6 h-6" />
+                        </button>
+                    </div>
+
+                    {/* Mobile Hint - Indicators */}
+                    <div className="md:hidden flex justify-center mt-2">
+                        <div className="flex gap-2">
+                            {screenshots.map((_, i) => (
+                                <div
+                                    key={i}
+                                    className={`h-1.5 rounded-full transition-all duration-300 ${i === activeDot ? "w-6 bg-accent" : "w-1.5 bg-border"
+                                        }`}
+                                />
+                            ))}
                         </div>
                     </div>
-
-                    {/* Thumbnail Strip */}
-                    <div className="flex justify-center gap-3">
-                        {screenshots.map((_, index) => (
-                            <button
-                                key={index}
-                                onClick={() => setCurrentScreenshot(index)}
-                                className={`w-20 h-14 rounded-lg overflow-hidden border-2 transition-all ${index === currentScreenshot
-                                    ? "border-accent shadow-md scale-105"
-                                    : "border-border hover:border-accent/40 opacity-60 hover:opacity-100"
-                                    }`}
-                            >
-                                <div className="w-full h-full bg-surface flex items-center justify-center">
-                                    <span className="text-xs text-text-secondary">{index + 1}</span>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
                 </motion.section>
+
+                {/* Lightbox Modal */}
+                <AnimatePresence>
+                    {selectedImageIndex !== null && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 md:p-8"
+                            onClick={() => setSelectedImageIndex(null)}
+                        >
+                            {/* Close Button */}
+                            <motion.button
+                                initial={{ opacity: 0, y: -20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="absolute top-6 right-6 z-[110] w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedImageIndex(null);
+                                }}
+                            >
+                                <X className="w-6 h-6" />
+                            </motion.button>
+
+                            {/* Navigation Arrows */}
+                            <motion.button
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-[110] w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors group"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    prevImage();
+                                }}
+                            >
+                                <ChevronLeft className="w-8 h-8 group-hover:-translate-x-0.5 transition-transform" />
+                            </motion.button>
+
+                            <motion.button
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-[110] w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors group"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    nextImage();
+                                }}
+                            >
+                                <ChevronRight className="w-8 h-8 group-hover:translate-x-0.5 transition-transform" />
+                            </motion.button>
+
+                            {/* Image Container */}
+                            <motion.div
+                                initial={{ scale: 0.9, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.9, opacity: 0 }}
+                                transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                                className="relative w-full h-full max-w-5xl flex items-center justify-center"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div className="relative w-full h-full">
+                                    <Image
+                                        src={screenshots[selectedImageIndex]}
+                                        alt={`Full view ${selectedImageIndex + 1}`}
+                                        fill
+                                        className="object-contain"
+                                        priority
+                                        quality={100}
+                                    />
+                                </div>
+                            </motion.div>
+
+                            {/* Info Overlay */}
+                            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/60 text-sm font-medium">
+                                {selectedImageIndex + 1} / {screenshots.length}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {/* Content Grid: About + Challenges */}
                 <motion.div

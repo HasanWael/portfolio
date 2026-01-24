@@ -289,6 +289,7 @@ function ProjectEditor({
     const [activeTab, setActiveTab] = useState<'overview' | 'role' | 'challenges' | 'outcomes'>('overview');
     const multipleFileInputRef = useRef<HTMLInputElement>(null);
     const [isBulkUploading, setIsBulkUploading] = useState(false);
+    const [shouldCompressScreenshots, setShouldCompressScreenshots] = useState(true);
     const toast = useToast();
 
     const handleBulkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -305,6 +306,7 @@ function ProjectEditor({
             formData.append('file', file);
             formData.append('folder', 'projects');
             formData.append('subfolder', `${slugify(project.slug || 'new')}/screenshots`);
+            formData.append('compress', shouldCompressScreenshots.toString());
 
             try {
                 const res = await fetch('/api/upload', { method: 'POST', body: formData });
@@ -632,6 +634,22 @@ function ProjectEditor({
                             />
                         </div>
 
+                        <div className="flex items-center gap-2 mb-4 px-1">
+                            <input
+                                type="checkbox"
+                                id="compress-screenshots"
+                                checked={shouldCompressScreenshots}
+                                onChange={(e) => setShouldCompressScreenshots(e.target.checked)}
+                                className="w-3.5 h-3.5 rounded border-gray-300 text-accent focus:ring-accent accent-accent"
+                            />
+                            <label
+                                htmlFor="compress-screenshots"
+                                className="text-[11px] font-medium text-gray-500 dark:text-gray-400 cursor-pointer select-none"
+                            >
+                                Compress screenshots (WebP, optimized)
+                            </label>
+                        </div>
+
                         <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1">
                             {project.screenshots?.map((url, idx) => (
                                 <ScreenshotRow
@@ -640,6 +658,7 @@ function ProjectEditor({
                                     value={url}
                                     folder="projects"
                                     subfolder={`${slugify(project.slug || 'new')}/screenshots`}
+                                    compress={shouldCompressScreenshots}
                                     onChange={v => {
                                         const newScreenshots = [...(project.screenshots || [])];
                                         newScreenshots[idx] = v;
@@ -725,6 +744,7 @@ function ScreenshotRow({
     index?: number;
     folder?: string;
     subfolder?: string;
+    compress?: boolean;
 }) {
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -769,6 +789,7 @@ function ScreenshotRow({
             if (folder) formData.append('folder', folder);
             if (subfolder) formData.append('subfolder', subfolder);
             if (value) formData.append('oldUrl', value);
+            if (typeof compress === 'boolean') formData.append('compress', compress.toString());
 
             const res = await fetch('/api/upload', { method: 'POST', body: formData });
             const data = await res.json();
