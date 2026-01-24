@@ -766,6 +766,7 @@ function ScreenshotRow({
             formData.append('file', file);
             if (folder) formData.append('folder', folder);
             if (subfolder) formData.append('subfolder', subfolder);
+            if (value) formData.append('oldUrl', value);
 
             const res = await fetch('/api/upload', { method: 'POST', body: formData });
             const data = await res.json();

@@ -22,6 +22,22 @@ export async function POST(request: NextRequest) {
 
         const folder = data.get('folder') as string || 'misc';
         const subfolder = data.get('subfolder') as string || '';
+        const oldUrl = data.get('oldUrl') as string || '';
+
+        // 2. Initialize Admin Client
+        const supabaseAdmin = createSupabaseAdminClient();
+
+        // 3. Delete old file if provided to free up space
+        if (oldUrl && oldUrl.includes('/storage/v1/object/public/uploads/')) {
+            try {
+                const oldPath = oldUrl.split('/storage/v1/object/public/uploads/')[1];
+                if (oldPath) {
+                    await supabaseAdmin.storage.from('uploads').remove([oldPath]);
+                }
+            } catch (e) {
+                console.error('Failed to delete old file:', e);
+            }
+        }
 
         // Validate MIME type
         if (!file.type.startsWith('image/') && !file.type.startsWith('application/pdf')) {
@@ -57,7 +73,6 @@ export async function POST(request: NextRequest) {
         }
 
         // 2. Upload using Admin Client (Bypass RLS for reliability/speed)
-        const supabaseAdmin = createSupabaseAdminClient();
         const { data: uploadData, error } = await supabaseAdmin.storage
             .from('uploads')
             .upload(filename, finalBuffer, {

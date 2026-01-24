@@ -159,6 +159,7 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
             const formData = new FormData();
             formData.append('file', file);
             formData.append('folder', 'skills');
+            if (currentCustomIcon) formData.append('oldUrl', currentCustomIcon);
 
             // Get current category name for subfolder
             // Note: We need to pass the category name into this component to do this properly

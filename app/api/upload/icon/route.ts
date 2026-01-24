@@ -22,6 +22,22 @@ export async function POST(request: NextRequest) {
 
         const folder = data.get('folder') as string || 'icons';
         const subfolder = data.get('subfolder') as string || '';
+        const oldUrl = data.get('oldUrl') as string || '';
+
+        // 2. Initialize Admin Client
+        const supabaseAdmin = createSupabaseAdminClient();
+
+        // 3. Delete old file if provided
+        if (oldUrl && oldUrl.includes('/storage/v1/object/public/uploads/')) {
+            try {
+                const oldPath = oldUrl.split('/storage/v1/object/public/uploads/')[1];
+                if (oldPath) {
+                    await supabaseAdmin.storage.from('uploads').remove([oldPath]);
+                }
+            } catch (e) {
+                console.error('Failed to delete old icon:', e);
+            }
+        }
 
         // Validate file type (only allow images)
         const allowedTypes = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'image/gif'];
@@ -41,7 +57,6 @@ export async function POST(request: NextRequest) {
         const filename = `${path}/${Date.now()}-${safeName}.webp`;
 
         // 2. Upload using Admin Client (Bypass RLS)
-        const supabaseAdmin = createSupabaseAdminClient();
         const { data: uploadData, error } = await supabaseAdmin.storage
             .from('uploads') // Using the same 'uploads' bucket
             .upload(filename, optimizedBuffer, {

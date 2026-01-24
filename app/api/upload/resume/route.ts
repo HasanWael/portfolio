@@ -39,8 +39,9 @@ export async function POST(request: NextRequest) {
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Use a fixed filename to replace previous resume
-        const filename = `resume/cv-${Date.now()}.pdf`;
+        // Sanitize filename
+        const safeName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9.-]/g, '');
+        const filename = `resume/${safeName}.pdf`;
 
         // 2. Upload using Admin Client
         const supabaseAdmin = createSupabaseAdminClient();

@@ -72,8 +72,10 @@ export default function ImageUploader({ value, onChange, label = "Image", folder
             formData.append('file', file);
             if (folder) formData.append('folder', folder);
             if (subfolder) formData.append('subfolder', subfolder);
+            if (value) formData.append('oldUrl', value);
 
-            const res = await fetch('/api/upload', {
+            const endpoint = folder === 'icons' || folder === 'skills' ? '/api/upload/icon' : '/api/upload';
+            const res = await fetch(endpoint, {
                 method: 'POST',
                 body: formData,
             });
