@@ -289,7 +289,7 @@ function ProjectEditor({
     const [activeTab, setActiveTab] = useState<'overview' | 'role' | 'challenges' | 'outcomes'>('overview');
     const multipleFileInputRef = useRef<HTMLInputElement>(null);
     const [isBulkUploading, setIsBulkUploading] = useState(false);
-    const [shouldCompressScreenshots, setShouldCompressScreenshots] = useState(true);
+    const [shouldCompressScreenshots, setShouldCompressScreenshots] = useState(false);
     const toast = useToast();
 
     const handleBulkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -736,7 +736,8 @@ function ScreenshotRow({
     onRemove,
     index,
     folder,
-    subfolder
+    subfolder,
+    compress
 }: {
     value: string;
     onChange: (v: string) => void;

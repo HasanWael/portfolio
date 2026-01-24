@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
         const buffer = Buffer.from(bytes);
 
         const shouldCompress = data.get('compress') !== 'false';
-        let optimizedBuffer = buffer;
+        let optimizedBuffer: any = buffer;
         let finalExtension = 'webp';
         let finalContentType = 'image/webp';
 
