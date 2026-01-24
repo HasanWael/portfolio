@@ -799,7 +799,7 @@ function ScreenshotRow({
             <div
                 className="w-16 h-10 bg-gray-200 dark:bg-[#2A2A2A] rounded overflow-hidden flex-shrink-0 cursor-pointer relative border border-gray-100 dark:border-gray-700 hover:border-accent transition-colors"
                 onClick={() => fileInputRef.current?.click()}
-                title="Click to change image"
+                title={value ? "Click to change image" : "Click to upload image"}
             >
                 {value ? (
                     <img src={value} alt="Preview" className="w-full h-full object-cover" />
@@ -820,38 +820,56 @@ function ScreenshotRow({
                         </div>
                     </div>
                 ) : (
-                    <>
-                        <input
-                            type="text"
-                            value={value || ''}
-                            readOnly
-                            className="w-full text-xs bg-transparent border-none p-0 text-gray-600 dark:text-gray-300 truncate focus:ring-0 cursor-pointer hover:text-accent transition-colors"
-                            placeholder="No image uploaded"
+                    <div className="flex flex-col justify-center h-full">
+                        <button
+                            type="button"
                             onClick={() => fileInputRef.current?.click()}
-                        />
-                        <span className="text-[10px] text-gray-400 truncate hidden sm:block">
-                            {value ? 'Image uploaded' : 'Click to upload'}
-                        </span>
-                    </>
+                            className="text-left text-xs text-gray-500 dark:text-gray-400 hover:text-accent transition-colors focus:outline-none"
+                        >
+                            {isUploading ? 'Uploading...' : 'No image uploaded. Click to upload.'}
+                        </button>
+                    </div>
                 )}
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="p-1.5 text-gray-400 hover:text-accent hover:bg-white dark:hover:bg-[#2A2A2A] rounded-md transition-colors"
-                    title="Change Image"
-                >
-                    <Pencil size={12} />
-                </button>
-                <button
-                    onClick={onRemove}
-                    className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-white dark:hover:bg-[#2A2A2A] rounded-md transition-colors"
-                    title="Remove"
-                >
-                    <Trash2 size={12} />
-                </button>
+            <div className={`flex items-center gap-1 transition-opacity ${value ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
+                {value ? (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="p-1.5 text-gray-400 hover:text-accent hover:bg-white dark:hover:bg-[#2A2A2A] rounded-md transition-colors"
+                            title="Change Image"
+                        >
+                            <Pencil size={12} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onRemove}
+                            className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-white dark:hover:bg-[#2A2A2A] rounded-md transition-colors"
+                            title="Remove"
+                        >
+                            <Trash2 size={12} />
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="p-1.5 text-accent hover:bg-accent/10 rounded-md transition-colors flex items-center gap-1.5 px-2.5 py-1"
+                        title="Upload Image"
+                    >
+                        {isUploading ? (
+                            <Loader2 size={12} className="animate-spin" />
+                        ) : (
+                            <>
+                                <Upload size={12} />
+                                <span className="text-[10px] font-bold uppercase tracking-wider">Upload</span>
+                            </>
+                        )}
+                    </button>
+                )}
             </div>
 
             <input
