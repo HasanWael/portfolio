@@ -20,6 +20,9 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'No file uploaded' }, { status: 400 });
         }
 
+        const folder = data.get('folder') as string || 'icons';
+        const subfolder = data.get('subfolder') as string || '';
+
         // Validate file type (only allow images)
         const allowedTypes = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'image/gif'];
         if (!allowedTypes.includes(file.type)) {
@@ -34,7 +37,8 @@ export async function POST(request: NextRequest) {
 
         // Save to public/icons (bucket folder)
         const safeName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9.-]/g, '');
-        const filename = `icons/${Date.now()}-${safeName}.webp`;
+        const path = subfolder ? `${folder}/${subfolder}` : folder;
+        const filename = `${path}/${Date.now()}-${safeName}.webp`;
 
         // 2. Upload using Admin Client (Bypass RLS)
         const supabaseAdmin = createSupabaseAdminClient();

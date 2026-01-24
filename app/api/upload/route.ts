@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
         const buffer = Buffer.from(bytes);
 
         // Optimize Image if it is an image
-        let finalBuffer = buffer;
+        let finalBuffer: any = buffer;
         let finalContentType = file.type;
         let finalExtension = file.name.split('.').pop() || '';
 

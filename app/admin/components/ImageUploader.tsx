@@ -8,9 +8,11 @@ interface ImageUploaderProps {
     value?: string;
     onChange: (url: string) => void;
     label?: string;
+    folder?: string;
+    subfolder?: string;
 }
 
-export default function ImageUploader({ value, onChange, label = "Image" }: ImageUploaderProps) {
+export default function ImageUploader({ value, onChange, label = "Image", folder, subfolder }: ImageUploaderProps) {
     const [isUploading, setIsUploading] = useState(false);
     const [preview, setPreview] = useState(value);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -68,6 +70,8 @@ export default function ImageUploader({ value, onChange, label = "Image" }: Imag
         try {
             const formData = new FormData();
             formData.append('file', file);
+            if (folder) formData.append('folder', folder);
+            if (subfolder) formData.append('subfolder', subfolder);
 
             const res = await fetch('/api/upload', {
                 method: 'POST',
