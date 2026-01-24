@@ -48,13 +48,24 @@ export async function POST(request: NextRequest) {
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Optimize Image
-        const { buffer: optimizedBuffer } = await optimizeImage(buffer);
+        const shouldCompress = data.get('compress') !== 'false';
+        let optimizedBuffer = buffer;
+        let finalExtension = 'webp';
+        let finalContentType = 'image/webp';
+
+        if (shouldCompress) {
+            // Optimize Image
+            const { buffer: result } = await optimizeImage(buffer);
+            optimizedBuffer = result;
+        } else {
+            finalExtension = file.name.split('.').pop() || 'png';
+            finalContentType = file.type;
+        }
 
         // Save to public/icons (bucket folder)
         const safeName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9.-]/g, '');
         const path = subfolder ? `${folder}/${subfolder}` : folder;
-        const filename = `${path}/${Date.now()}-${safeName}.webp`;
+        const filename = `${path}/${Date.now()}-${safeName}.${finalExtension}`;
 
         // 2. Upload using Admin Client (Bypass RLS)
         const { data: uploadData, error } = await supabaseAdmin.storage

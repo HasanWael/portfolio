@@ -14,6 +14,7 @@ interface ImageUploaderProps {
 
 export default function ImageUploader({ value, onChange, label = "Image", folder, subfolder }: ImageUploaderProps) {
     const [isUploading, setIsUploading] = useState(false);
+    const [shouldCompress, setShouldCompress] = useState(false);
     const [preview, setPreview] = useState(value);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const toast = useToast();
@@ -73,6 +74,7 @@ export default function ImageUploader({ value, onChange, label = "Image", folder
             if (folder) formData.append('folder', folder);
             if (subfolder) formData.append('subfolder', subfolder);
             if (value) formData.append('oldUrl', value);
+            formData.append('compress', shouldCompress.toString());
 
             const endpoint = folder === 'icons' || folder === 'skills' ? '/api/upload/icon' : '/api/upload';
             const res = await fetch(endpoint, {
@@ -85,10 +87,12 @@ export default function ImageUploader({ value, onChange, label = "Image", folder
             if (data.success) {
                 onChange(data.url);
                 // Pre-set size and new extension
-                const newName = file.name.replace(/\.[^/.]+$/, "") + ".webp";
+                const newName = shouldCompress
+                    ? file.name.replace(/\.[^/.]+$/, "") + ".webp"
+                    : file.name;
                 setFileInfo({
                     name: newName,
-                    size: "Processing..." // We don't know the final size yet without another HEAD request, but this is fine
+                    size: "Processing..."
                 });
             } else {
                 toast.error('Upload failed: ' + (data.error || 'Unknown error'));
@@ -159,6 +163,24 @@ export default function ImageUploader({ value, onChange, label = "Image", folder
                             <X size={18} />
                         </button>
                     </div>
+                </div>
+            )}
+
+            {!preview && !isUploading && (
+                <div className="flex items-center gap-2 px-1">
+                    <input
+                        type="checkbox"
+                        id={`compress-${label.replace(/\s+/g, '-').toLowerCase()}`}
+                        checked={shouldCompress}
+                        onChange={(e) => setShouldCompress(e.target.checked)}
+                        className="w-3.5 h-3.5 rounded border-gray-300 text-accent focus:ring-accent accent-accent"
+                    />
+                    <label
+                        htmlFor={`compress-${label.replace(/\s+/g, '-').toLowerCase()}`}
+                        className="text-[11px] font-medium text-gray-500 dark:text-gray-400 cursor-pointer select-none"
+                    >
+                        Compress image (WebP, optimized)
+                    </label>
                 </div>
             )}
 

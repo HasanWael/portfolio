@@ -51,8 +51,9 @@ export async function POST(request: NextRequest) {
         let finalBuffer: any = buffer;
         let finalContentType = file.type;
         let finalExtension = file.name.split('.').pop() || '';
+        const shouldCompress = data.get('compress') !== 'false';
 
-        if (file.type.startsWith('image/')) {
+        if (file.type.startsWith('image/') && shouldCompress) {
             const result = await optimizeImage(buffer);
             finalBuffer = result.buffer;
             finalContentType = 'image/webp';

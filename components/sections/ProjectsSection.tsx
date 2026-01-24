@@ -151,7 +151,12 @@ function ProjectCard({ project, index }: ProjectCardProps) {
             transition={{ duration: 0.5, delay: index * 0.1 }}
             className="group relative w-full aspect-[3/4] rounded-[2.5rem] overflow-hidden bg-surface-elevated cursor-pointer"
         >
-            <Link href={`/projects/${project.slug}`} className="block w-full h-full">
+            <div className="block w-full h-full">
+                <Link
+                    href={`/projects/${project.slug}`}
+                    className="absolute inset-0 z-10"
+                    aria-label={`View ${project.title} details`}
+                />
                 {/* Background Image */}
                 <div className="absolute inset-0 w-full h-full">
                     {project.thumbnail ? (
@@ -173,10 +178,14 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 </div>
 
                 {/* Content Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 group-hover:from-black/60 group-hover:via-black/20 group-hover:to-black/70 transition-all duration-500 p-8 flex flex-col justify-between">
+                <div className="absolute inset-0 transition-all duration-500 p-8 flex flex-col justify-between pointer-events-none z-10 group-hover:bg-black/60">
+                    {/* Contrast Protection for normal state - subtle localized vignettes */}
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent opacity-100 group-hover:opacity-0 transition-opacity duration-500" />
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/40 to-transparent opacity-100 group-hover:opacity-0 transition-opacity duration-500" />
+
                     {/* Top Content */}
                     <div>
-                        <h3 className="text-3xl font-bold text-white mb-2 drop-shadow-lg">
+                        <h3 className="text-3xl font-bold text-white mb-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] relative z-20">
                             {project.title}
                         </h3>
                         {/* Description - revealed on hover */}
@@ -189,7 +198,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                     <div className="relative">
                         {/* Tech Stack Tags - Always Visible */}
                         {project.techStack && project.techStack.length > 0 && (
-                            <div className="flex flex-wrap gap-2 transform transition-transform duration-500 ease-out group-hover:-translate-y-16">
+                            <div className="flex flex-wrap gap-2 transform transition-transform duration-500 ease-out group-hover:-translate-y-16 relative z-20 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
                                 {project.techStack.slice(0, 3).map((tech, idx) => (
                                     <span
                                         key={idx}
@@ -220,7 +229,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={(e) => e.stopPropagation()}
-                                        className="p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md border border-white/10 transition-all active:scale-95"
+                                        className="p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md border border-white/10 transition-all active:scale-95 pointer-events-auto relative z-20"
                                         title="View Source on GitHub"
                                     >
                                         <Github className="w-5 h-5" />
@@ -229,13 +238,13 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                             </div>
 
                             {/* Arrow Indicator - Always Visible */}
-                            <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 group-hover:rotate-45 transition-transform duration-500 flex-shrink-0">
+                            <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 group-hover:rotate-45 transition-transform duration-500 flex-shrink-0 relative z-20">
                                 <ArrowUpRight className="w-6 h-6 text-white" />
                             </div>
                         </div>
                     </div>
                 </div>
-            </Link>
+            </div>
         </motion.article>
     );
 }

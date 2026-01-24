@@ -137,6 +137,7 @@ interface IconPickerProps {
 function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, currentCustomIcon, folder, subfolder }: IconPickerProps) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    const [shouldCompress, setShouldCompress] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const toast = useToast();
@@ -160,6 +161,7 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
             const formData = new FormData();
             formData.append('file', file);
             formData.append('folder', 'skills');
+            formData.append('compress', shouldCompress.toString());
             if (currentCustomIcon) formData.append('oldUrl', currentCustomIcon);
 
             // Get current category name for subfolder
@@ -342,6 +344,23 @@ function IconPicker({ isOpen, onClose, onSelectIcon, onUploadIcon, currentIcon, 
                                     <p className="text-[10px] text-gray-400 mt-0.5">PNG, SVG, or JPG (Max 500KB)</p>
                                 </div>
                             </div>
+                            {!isUploading && (
+                                <div className="mt-3 flex items-center gap-2 px-1">
+                                    <input
+                                        type="checkbox"
+                                        id="compress-icon"
+                                        checked={shouldCompress}
+                                        onChange={(e) => setShouldCompress(e.target.checked)}
+                                        className="w-3.5 h-3.5 rounded border-gray-300 text-accent focus:ring-accent accent-accent"
+                                    />
+                                    <label
+                                        htmlFor="compress-icon"
+                                        className="text-[11px] font-medium text-gray-500 dark:text-gray-400 cursor-pointer select-none"
+                                    >
+                                        Compress image (WebP, optimized)
+                                    </label>
+                                </div>
+                            )}
                             <input
                                 ref={fileInputRef}
                                 type="file"
