@@ -64,27 +64,37 @@ export async function deleteRecords(
     tableName: string,
     idsToKeep: string[]
 ): Promise<void> {
-    if (idsToKeep.length > 0) {
-        // Delete records not in the keep list
-        // Using the array directly with .in() is supported by supabase-js
-        const { error } = await supabase
-            .from(tableName)
-            .delete()
-            .not('id', 'in', idsToKeep);
+    try {
+        if (idsToKeep.length > 0) {
+            // Delete records not in the keep list
+            // Use .filter with 'not.in' for robust PostgREST support
+            // For standard string IDs, we don't need double quotes unless they contain commas.
+            const inList = `(${idsToKeep.join(',')})`;
 
-        if (error) {
-            console.error(`Error deleting records from ${tableName}:`, error);
-        }
-    } else {
-        // If no IDs to keep, delete all (using placeholder to avoid syntax error)
-        const { error } = await supabase
-            .from(tableName)
-            .delete()
-            .neq('id', PLACEHOLDER_ID);
+            const { error } = await supabase
+                .from(tableName)
+                .delete()
+                .filter('id', 'not.in', inList);
 
-        if (error) {
-            console.error(`Error clearing table ${tableName}:`, error);
+            if (error) {
+                console.error(`Error deleting records from ${tableName}:`, error);
+                throw error; // Throw so the caller knows it failed
+            }
+        } else {
+            // If no IDs to keep, delete all (using placeholder to avoid syntax error)
+            const { error } = await supabase
+                .from(tableName)
+                .delete()
+                .neq('id', PLACEHOLDER_ID);
+
+            if (error) {
+                console.error(`Error clearing table ${tableName}:`, error);
+                throw error;
+            }
         }
+    } catch (e) {
+        console.error(`Exception in deleteRecords for ${tableName}:`, e);
+        throw e;
     }
 }
 
