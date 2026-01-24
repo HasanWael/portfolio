@@ -30,7 +30,7 @@ export default function Navbar() {
 
     return (
         <nav
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden md:flex items-stretch gap-4"
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden md:flex items-center gap-4"
         >
             <div className="flex items-center gap-8 bg-background/90 backdrop-blur-md border border-border rounded-full px-6 py-3 shadow-md whitespace-nowrap min-w-max">
                 {/* Logo & Avatar Section */}

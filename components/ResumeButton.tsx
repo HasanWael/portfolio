@@ -29,7 +29,7 @@ export default function ResumeButton() {
     // Don't show button if no resume is uploaded
     if (isLoading) {
         return (
-            <div className="flex items-center bg-accent/80 text-white rounded-full px-5 py-2">
+            <div className="flex items-center bg-accent/80 text-white rounded-full px-5 h-[41px]">
                 <Loader2 className="w-4 h-4 animate-spin" />
             </div>
         );
@@ -40,7 +40,7 @@ export default function ResumeButton() {
     }
 
     return (
-        <div className="flex items-center bg-accent text-white rounded-full transition-colors duration-200 group">
+        <div className="flex items-center bg-accent text-white rounded-full transition-colors duration-200 group h-[41px]">
             {/* View Resume (Main Action) */}
             <a
                 href="/api/resume/download?type=view"
