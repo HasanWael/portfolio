@@ -3,7 +3,8 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Github, ExternalLink } from "lucide-react";
+import { ChevronLeft, ChevronRight, Github, ExternalLink, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { Project } from "@/types";
 
 interface ProjectsSectionProps {
@@ -142,92 +143,99 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, index }: ProjectCardProps) {
-
-
     return (
         <motion.article
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="group flex flex-col h-full"
+            className="group relative w-full aspect-[3/4] rounded-[2.5rem] overflow-hidden bg-surface-elevated cursor-pointer"
         >
-            <div className="bg-surface-elevated rounded-2xl p-6 h-full flex flex-col border border-border transition-all duration-300 hover:border-accent/30 hover:shadow-xl hover:-translate-y-2">
-                {/* Project Title */}
-                <h3 className="text-xl font-semibold text-foreground mb-3 group-hover:text-accent transition-colors duration-200">
-                    {project.title}
-                </h3>
+            <Link href={`/projects/${project.slug}`} className="block w-full h-full">
+                {/* Background Image */}
+                <div className="absolute inset-0 w-full h-full">
+                    {project.thumbnail ? (
+                        <Image
+                            src={project.thumbnail}
+                            alt={`${project.title} preview`}
+                            fill
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                            priority={index < 3}
+                        />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface to-surface-elevated">
+                            <span className="text-4xl font-bold opacity-10">
+                                {project.title.charAt(0)}
+                            </span>
+                        </div>
+                    )}
+                </div>
 
-                {/* Tech Stack Badges */}
-                {project.techStack && project.techStack.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                        {project.techStack.slice(0, 4).map((tech, idx) => {
-                            const label = typeof tech === 'string' ? tech : (tech?.label || '');
-                            const color = typeof tech === 'string' ? '#3B82F6' : (tech?.color || '#3B82F6');
-                            return (
-                                <span
-                                    key={idx}
-                                    className="text-white text-xs font-medium px-3 py-1 rounded-full"
-                                    style={{ backgroundColor: color }}
-                                >
-                                    {label}
-                                </span>
-                            );
-                        })}
+                {/* Content Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 group-hover:from-black/60 group-hover:via-black/20 group-hover:to-black/70 transition-all duration-500 p-8 flex flex-col justify-between">
+                    {/* Top Content */}
+                    <div>
+                        <h3 className="text-3xl font-bold text-white mb-2 drop-shadow-lg">
+                            {project.title}
+                        </h3>
+                        {/* Description - revealed on hover */}
+                        <p className="text-white/90 text-sm leading-relaxed line-clamp-3 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-75 ease-out">
+                            {project.shortDescription}
+                        </p>
                     </div>
-                )}
 
-                {/* Thumbnail with Device Frame */}
-                <div className="relative flex-1 min-h-[200px] mb-4 rounded-xl overflow-hidden bg-gradient-to-br from-surface to-border">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        {/* Device Frame */}
-                        <div className="relative w-full h-full p-4">
-                            <div className="relative w-full h-full rounded-lg overflow-hidden bg-gray-800 shadow-lg transform group-hover:scale-105 transition-transform duration-500">
-                                {/* Screen Content */}
-                                <div className="absolute inset-1 rounded-md overflow-hidden bg-gray-900">
-                                    <div className="relative w-full h-full">
-                                        {project.thumbnail ? (
-                                            <Image
-                                                src={project.thumbnail}
-                                                alt={`${project.title} preview`}
-                                                fill
-                                                className="object-cover"
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-500">
-                                                <span className="text-4xl font-bold opacity-20">
-                                                    {project.title.charAt(0)}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
+                    {/* Bottom Content */}
+                    <div className="relative">
+                        {/* Tech Stack Tags - Always Visible */}
+                        {project.techStack && project.techStack.length > 0 && (
+                            <div className="flex flex-wrap gap-2 transform transition-transform duration-500 ease-out group-hover:-translate-y-16">
+                                {project.techStack.slice(0, 3).map((tech, idx) => (
+                                    <span
+                                        key={idx}
+                                        className="px-4 py-1.5 rounded-full bg-white/20 text-white text-xs font-medium backdrop-blur-md border border-white/10"
+                                    >
+                                        {typeof tech === 'string' ? tech : tech.label}
+                                    </span>
+                                ))}
+                                {project.techStack.length > 3 && (
+                                    <span className="px-3 py-1.5 rounded-full bg-white/10 text-white text-xs font-medium backdrop-blur-md border border-white/10">
+                                        +{project.techStack.length - 3}
+                                    </span>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between">
+                            {/* Buttons - revealed on hover */}
+                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75 ease-out">
+                                <div
+                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-black rounded-full text-sm font-semibold hover:bg-accent hover:text-white hover:scale-105 transition-all duration-300 active:scale-95 shadow-sm"
+                                >
+                                    View Details
                                 </div>
+                                {project.github && (
+                                    <a
+                                        href={project.github}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md border border-white/10 transition-all active:scale-95"
+                                        title="View Source on GitHub"
+                                    >
+                                        <Github className="w-5 h-5" />
+                                    </a>
+                                )}
+                            </div>
+
+                            {/* Arrow Indicator - Always Visible */}
+                            <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 group-hover:rotate-45 transition-transform duration-500 flex-shrink-0">
+                                <ArrowUpRight className="w-6 h-6 text-white" />
                             </div>
                         </div>
                     </div>
                 </div>
-
-                {/* Project Links - Updated Style */}
-                <div className="flex flex-wrap items-center gap-3 mt-auto pt-4 border-t border-border">
-                    <a
-                        href={`/projects/${project.slug}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background rounded-lg text-sm font-semibold hover:bg-accent hover:text-white transition-colors duration-300 flex-1 justify-center"
-                    >
-                        <ExternalLink className="w-4 h-4" />
-                        View Details
-                    </a>
-                    <a
-                        href={project.github || "#"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-background text-foreground border-border hover:border-accent flex-1 justify-center"
-                    >
-                        <Github className="w-4 h-4" />
-                        Github
-                    </a>
-                </div>
-            </div>
+            </Link>
         </motion.article>
     );
 }
