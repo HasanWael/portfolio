@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { ExternalLink, Figma } from "lucide-react";
 import { CaseStudy } from "@/types";
@@ -14,7 +17,13 @@ export default function CaseStudiesSection({ caseStudies }: CaseStudiesSectionPr
         >
             <div className="container mx-auto px-section-x">
                 {/* Section Header */}
-                <div className="mb-16 text-center">
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="mb-16 text-center"
+                >
                     <h2
                         className="text-section-title font-bold text-foreground leading-tight mb-4"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
@@ -24,12 +33,12 @@ export default function CaseStudiesSection({ caseStudies }: CaseStudiesSectionPr
                     <p className="text-text-secondary max-w-2xl mx-auto">
                         Exploring design solutions and user experiences
                     </p>
-                </div>
+                </motion.div>
 
                 {/* Case Studies Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                    {caseStudies.map((study) => (
-                        <CaseStudyCard key={study.id} study={study} />
+                    {caseStudies.map((study, index) => (
+                        <CaseStudyCard key={study.id} study={study} index={index} />
                     ))}
                 </div>
             </div>
@@ -37,10 +46,14 @@ export default function CaseStudiesSection({ caseStudies }: CaseStudiesSectionPr
     );
 }
 
-function CaseStudyCard({ study }: { study: CaseStudy }) {
+function CaseStudyCard({ study, index }: { study: CaseStudy; index: number }) {
     return (
-        <div
-            className="group bg-surface-elevated rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border flex flex-col h-full hover:-translate-y-1"
+        <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: index * 0.1 }}
+            className="group bg-surface-elevated rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border flex flex-col h-full"
         >
             {/* Thumbnail */}
             <div className="relative aspect-[16/9] overflow-hidden bg-surface">
@@ -92,6 +105,6 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
                     )}
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 }

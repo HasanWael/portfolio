@@ -29,7 +29,7 @@ export default function ResumeButton() {
     // Don't show button if no resume is uploaded
     if (isLoading) {
         return (
-            <div className="flex items-center bg-accent/80 text-white rounded-full px-5 h-[41px]">
+            <div className="flex items-center bg-accent/80 text-white rounded-full px-5 py-5">
                 <Loader2 className="w-4 h-4 animate-spin" />
             </div>
         );
@@ -40,13 +40,13 @@ export default function ResumeButton() {
     }
 
     return (
-        <div className="flex items-center bg-accent text-white rounded-full transition-colors duration-200 group h-[41px]">
+        <div className="flex items-center bg-accent text-white rounded-full transition-colors duration-200 group">
             {/* View Resume (Main Action) */}
             <a
                 href="/api/resume/download?type=view"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-5 h-full hover:bg-accent-hover transition-colors font-semibold rounded-l-full"
+                className="flex items-center gap-2 px-5 py-5 hover:bg-accent-hover transition-colors font-semibold rounded-l-full"
                 aria-label="View Resume"
             >
                 Resume
@@ -57,10 +57,10 @@ export default function ResumeButton() {
             <div className="w-[1px] h-6 bg-white/20" />
 
             {/* Download Resume (Secondary Action) */}
-            <div className="relative h-full">
+            <div className="relative">
                 <a
                     href="/api/resume/download"
-                    className="flex items-center justify-center px-4 h-full hover:bg-accent-hover transition-colors peer rounded-r-full"
+                    className="flex items-center justify-center px-4 py-6 hover:bg-accent-hover transition-colors peer rounded-r-full"
                     aria-label="Download Resume"
                 >
                     <Download className="w-8 h-4" />

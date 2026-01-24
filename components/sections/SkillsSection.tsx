@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Image from "next/image";
 import * as LucideIcons from "lucide-react";
 import { SkillCategory, Skill } from "@/types";
@@ -92,7 +93,13 @@ export default function SkillsSection({ categories }: SkillsSectionProps) {
         >
             <div className="container mx-auto px-section-x">
                 {/* Section Header */}
-                <div className="mb-16 text-center">
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="mb-16 text-center"
+                >
                     <h2
                         className="text-section-title font-bold text-foreground text-center mb-4"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
@@ -102,12 +109,18 @@ export default function SkillsSection({ categories }: SkillsSectionProps) {
                     <p className="text-body text-text-secondary mt-4 text-center max-w-2xl mx-auto">
                         Technologies and tools I use to bring ideas to life
                     </p>
-                </div>
+                </motion.div>
 
                 {/* Skills Categories */}
                 <div className="space-y-16">
-                    {categories.map((category) => (
-                        <div key={category.name}>
+                    {categories.map((category, categoryIndex) => (
+                        <motion.div
+                            key={category.name}
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5, delay: categoryIndex * 0.1 }}
+                        >
                             {/* Category Title */}
                             <h3 className="text-xl font-semibold text-foreground mb-8 flex items-center gap-3">
                                 <span className="w-8 h-1 bg-accent rounded-full" />
@@ -116,14 +129,15 @@ export default function SkillsSection({ categories }: SkillsSectionProps) {
 
                             {/* Skills Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                                {category.skills.map((skill) => (
+                                {category.skills.map((skill, skillIndex) => (
                                     <SkillCard
                                         key={skill.name}
                                         skill={skill}
+                                        index={skillIndex}
                                     />
                                 ))}
                             </div>
-                        </div>
+                        </motion.div>
                     ))}
                 </div>
             </div>
@@ -133,9 +147,10 @@ export default function SkillsSection({ categories }: SkillsSectionProps) {
 
 interface SkillCardProps {
     skill: Skill;
+    index: number;
 }
 
-function SkillCard({ skill }: SkillCardProps) {
+function SkillCard({ skill, index }: SkillCardProps) {
     // Check if it's a custom uploaded icon
     const hasCustomIcon = Boolean(skill.customIcon);
 
@@ -150,55 +165,69 @@ function SkillCard({ skill }: SkillCardProps) {
     const hoverColor = getIconColor(skill.icon);
 
     return (
-        <div
-            className="group relative bg-surface hover:bg-surface-elevated rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 border border-border hover:border-accent/50 hover:shadow-lg cursor-pointer min-h-[140px] hover:-translate-y-1"
-            style={{
-                ["--hover-color" as string]: hoverColor,
+        <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.3, delay: index * 0.05 }}
+            whileHover={{
+                scale: 1.05,
+                y: -5,
             }}
+            className="group relative"
         >
-            {/* Icon */}
             <div
-                className="text-text-secondary group-hover:text-[var(--hover-color)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-6"
-            >
-                {hasCustomIcon ? (
-                    // Custom uploaded icon
-                    <Image
-                        src={skill.customIcon!}
-                        alt={skill.name}
-                        width={32}
-                        height={32}
-                        className="w-8 h-8 object-contain grayscale group-hover:grayscale-0 transition-all duration-300"
-                    />
-                ) : hasLegacyImage ? (
-                    // Legacy image icon (backwards compatibility)
-                    <Image
-                        src={legacyImageIcon}
-                        alt={skill.name}
-                        width={32}
-                        height={32}
-                        className="w-8 h-8 object-contain grayscale group-hover:grayscale-0 transition-all duration-300"
-                    />
-                ) : LucideIcon ? (
-                    // Dynamic Lucide icon
-                    <LucideIcon size={32} className="w-8 h-8" />
-                ) : (
-                    // Fallback to Code icon
-                    <LucideIcons.Code size={32} className="w-8 h-8" />
-                )}
-            </div>
-
-            {/* Skill Name */}
-            <span className="text-sm font-medium text-text-secondary group-hover:text-foreground transition-colors duration-300 text-center">
-                {skill.name}
-            </span>
-
-            {/* Hover Glow Effect */}
-            <div
-                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                className="bg-surface hover:bg-surface-elevated rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 border border-border hover:border-accent/50 hover:shadow-lg cursor-pointer min-h-[140px]"
                 style={{
-                    background: `radial-gradient(circle at center, ${hoverColor}10 0%, transparent 70%)`,
+                    ["--hover-color" as string]: hoverColor,
                 }}
-            />
-        </div>
+            >
+                {/* Icon */}
+                <motion.div
+                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ duration: 0.4 }}
+                    className="text-text-secondary group-hover:text-[var(--hover-color)] transition-all duration-300"
+                >
+                    {hasCustomIcon ? (
+                        // Custom uploaded icon
+                        <Image
+                            src={skill.customIcon!}
+                            alt={skill.name}
+                            width={32}
+                            height={32}
+                            className="w-8 h-8 object-contain grayscale group-hover:grayscale-0 transition-all duration-300"
+                        />
+                    ) : hasLegacyImage ? (
+                        // Legacy image icon (backwards compatibility)
+                        <Image
+                            src={legacyImageIcon}
+                            alt={skill.name}
+                            width={32}
+                            height={32}
+                            className="w-8 h-8 object-contain grayscale group-hover:grayscale-0 transition-all duration-300"
+                        />
+                    ) : LucideIcon ? (
+                        // Dynamic Lucide icon
+                        <LucideIcon size={32} className="w-8 h-8" />
+                    ) : (
+                        // Fallback to Code icon
+                        <LucideIcons.Code size={32} className="w-8 h-8" />
+                    )}
+                </motion.div>
+
+                {/* Skill Name */}
+                <span className="text-sm font-medium text-text-secondary group-hover:text-foreground transition-colors duration-300 text-center">
+                    {skill.name}
+                </span>
+
+                {/* Hover Glow Effect */}
+                <motion.div
+                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    style={{
+                        background: `radial-gradient(circle at center, ${hoverColor}10 0%, transparent 70%)`,
+                    }}
+                />
+            </div>
+        </motion.div>
     );
 }

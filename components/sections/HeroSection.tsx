@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import Image from "next/image";
 
 export default function HeroSection() {
@@ -12,14 +15,24 @@ export default function HeroSection() {
             <div className="container mx-auto px-section-x py-section-y relative z-10">
                 <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-0">
                     {/* Left Content */}
-                    <div className="flex-1 w-full lg:w-1/2 flex flex-col justify-center">
+                    <motion.div
+                        initial={{ opacity: 0, x: -40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1], delay: 0.4 }}
+                        className="flex-1 w-full lg:w-1/2 flex flex-col justify-center"
+                    >
                         {/* Logo */}
-                        <div className="mb-8">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.2 }}
+                            className="mb-8"
+                        >
                             <h2 className="text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}>
                                 HSN
                                 <span className="text-accent">.</span>
                             </h2>
-                        </div>
+                        </motion.div>
 
                         {/* Headline */}
                         <h1 className="text-hero font-bold text-foreground leading-tight mb-6">
@@ -40,7 +53,12 @@ export default function HeroSection() {
                         </p>
 
                         {/* CTA Buttons */}
-                        <div className="flex flex-wrap gap-4">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.8 }}
+                            className="flex flex-wrap gap-4"
+                        >
                             <a
                                 href="#projects"
                                 className="bg-accent hover:bg-accent-hover text-white px-8 py-4 rounded-lg font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
@@ -53,14 +71,24 @@ export default function HeroSection() {
                             >
                                 Get in Touch
                             </a>
-                        </div>
-                    </div>
+                        </motion.div>
+                    </motion.div>
 
                     {/* Right Content - Avatar */}
-                    <div className="flex-1 w-full lg:w-1/2 flex justify-center items-center">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1], delay: 0.6 }}
+                        className="flex-1 w-full lg:w-1/2 flex justify-center items-center"
+                    >
                         <div className="relative">
                             {/* Background accent shape */}
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-24 bg-accent/10 -z-10" />
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.6, delay: 0.8 }}
+                                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-24 bg-accent/10 -z-10"
+                            />
 
                             {/* Avatar Image */}
                             <div className="relative w-72 h-72 md:w-96 md:h-96">
@@ -76,20 +104,25 @@ export default function HeroSection() {
                                 />
                             </div>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
 
                 {/* Scroll Indicator Text */}
-                <div
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 1.2 }}
                     className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
                 >
                     <span className="text-xs text-text-secondary/60 tracking-widest uppercase">
                         Scroll
                     </span>
-                    <div
-                        className="w-px h-8 bg-border animate-bounce"
+                    <motion.div
+                        animate={{ y: [0, 8, 0] }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                        className="w-px h-8 bg-border"
                     />
-                </div>
+                </motion.div>
             </div>
         </section>
     );
