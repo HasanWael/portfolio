@@ -453,3 +453,91 @@ export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveRes
         return { success: false, error };
     }
 }
+
+export async function saveProject(project: Project): Promise<SaveResult> {
+    const supabase = await createSupabaseServerClient();
+    const supabaseAdmin = createSupabaseAdminClient();
+
+    try {
+        // 1. Fetch existing project to check for deletions/updates
+        const { data: existingProject } = await supabaseAdmin
+            .from('projects')
+            .select('*')
+            .eq('id', project.id)
+            .single();
+
+        let filesToDelete: string[] = [];
+
+        // 2. Collect files from updated project (where images changed)
+        if (existingProject) {
+            const oldP = mapProjectRow(existingProject as ProjectRow);
+            filesToDelete.push(...findChangedProjectFiles(oldP, project));
+        }
+
+        // 3. Delete files from storage
+        if (filesToDelete.length > 0) {
+            await deleteStorageFiles(filesToDelete);
+        }
+
+        // 4. Upsert the single project
+        const row = {
+            id: project.id,
+            slug: project.slug,
+            title: project.title,
+            short_description: project.shortDescription || '',
+            tech_stack: project.techStack?.map(t => typeof t === 'object' ? JSON.stringify(t) : t) || [],
+            thumbnail: project.thumbnail || '',
+            app_icon: project.appIcon || '',
+            visibility: project.visibility,
+            overview: project.overview || '',
+            role: project.role || '',
+            responsibilities: project.responsibilities || [],
+            challenges: project.challenges || [],
+            outcomes: project.outcomes || [],
+            screenshots: project.screenshots || [],
+            github: project.github || '',
+            live: project.live || '',
+            display_order: existingProject?.display_order ?? 0,
+            updated_at: new Date().toISOString()
+        };
+
+        if (!existingProject) {
+             const { data: maxOrderData } = await supabaseAdmin
+                .from('projects')
+                .select('display_order')
+                .order('display_order', { ascending: false })
+                .limit(1)
+                .single();
+             
+             row.display_order = (maxOrderData?.display_order ?? -1) + 1;
+        }
+
+        const { error } = await supabaseAdmin.from('projects').upsert(row);
+
+        if (error) {
+            console.error('Project upsert error:', error);
+            throw error;
+        }
+
+        // 5. Revalidate project pages
+        // Revalidate homepage
+        revalidateHomePage(); 
+        
+        // Custom revalidation logic for project pages
+        const slugsToRevalidate = [];
+        if (project.slug) slugsToRevalidate.push(project.slug);
+        if (existingProject?.slug && existingProject.slug !== project.slug) {
+            slugsToRevalidate.push(existingProject.slug);
+        }
+        
+        if (slugsToRevalidate.length > 0) {
+            revalidateProjectPages(slugsToRevalidate, []);
+        }
+
+        return { success: true };
+    } catch (e) {
+        const error = e instanceof Error ? e.message : 'Unknown error occurred';
+        console.error('Save project error:', e);
+        return { success: false, error };
+    }
+}
