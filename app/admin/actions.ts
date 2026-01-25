@@ -2,7 +2,8 @@
 
 import { Project, ProjectChallenge, SkillsData, CaseStudy, SkillCategory, Skill } from '@/types';
 import { createSupabaseServerClient, createSupabasePublicClient, createSupabaseAdminClient } from '@/lib/supabase';
-import { unstable_noStore } from 'next/cache';
+import { unstable_noStore, revalidatePath } from 'next/cache';
+import { cache } from 'react';
 import { extractStoragePath, PLACEHOLDER_ID } from './utils';
 import {
     deleteStorageFiles,
@@ -16,6 +17,16 @@ import {
 export interface SaveResult {
     success: boolean;
     error?: string;
+}
+
+/**
+ * Helper to add a timeout to any promise
+ */
+async function withTimeout<T>(promise: Promise<T> | T, timeoutMs: number = 10000): Promise<T> {
+    const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('TIMEOUT_ERR')), timeoutMs)
+    );
+    return Promise.race([Promise.resolve(promise), timeout]);
 }
 
 // --- Projects Actions ---
@@ -39,73 +50,87 @@ interface ProjectRow {
     live?: string;
 }
 
-export async function getProjects(): Promise<Project[]> {
-    // Prevent Next.js from caching this function
-    unstable_noStore();
+/**
+ * Mapping function for Project rows to Project objects
+ */
+function mapProjectRow(p: ProjectRow): Project {
+    const techStack = p.tech_stack?.map((t: string | { label: string; color: string }) => {
+        if (typeof t === 'object' && t !== null) return t;
+        if (typeof t === 'string') {
+            const trimmed = t.trim();
+            if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                try {
+                    const parsed = JSON.parse(trimmed);
+                    if (typeof parsed === 'object' && parsed !== null) return parsed;
+                } catch (e) { }
+            }
+            return { label: trimmed, color: '#3B82F6' };
+        }
+        return { label: String(t), color: '#3B82F6' };
+    }) || [];
 
-    const supabase = createSupabasePublicClient();
+    return {
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        shortDescription: p.short_description || '',
+        techStack: techStack,
+        thumbnail: p.thumbnail || '',
+        appIcon: p.app_icon || '',
+        visibility: p.visibility ?? true,
+        overview: p.overview || '',
+        role: p.role || '',
+        responsibilities: p.responsibilities || [],
+        challenges: p.challenges || [],
+        outcomes: p.outcomes || [],
+        screenshots: p.screenshots || [],
+        github: p.github || '',
+        live: p.live || '',
+    };
+}
 
-    const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .order('display_order', { ascending: true });
+export const getProjects = cache(async (): Promise<Project[]> => {
+    try {
+        const supabase = createSupabasePublicClient();
+        const { data, error } = await withTimeout(supabase
+            .from('projects')
+            .select('*')
+            .order('display_order', { ascending: true }) as any);
 
-    if (error) {
-        console.error('Failed to fetch projects:', error);
+        if (error) {
+            console.error('Failed to fetch projects:', error);
+            return [];
+        }
+
+        return (data as ProjectRow[]).map(mapProjectRow);
+    } catch (err) {
+        console.error('getProjects timed out or failed:', err);
         return [];
     }
+});
 
-    return (data as ProjectRow[]).map((p) => {
-        // Parse tech_stack if elements are JSON strings (due to Postgres text[] column)
-        const techStack = p.tech_stack?.map((t: string | { label: string; color: string }) => {
-            // If already an object, return as-is
-            if (typeof t === 'object' && t !== null) {
-                return t;
+export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
+    try {
+        const supabase = createSupabasePublicClient();
+        const { data, error } = await withTimeout(supabase
+            .from('projects')
+            .select('*')
+            .eq('slug', slug)
+            .single() as any);
+
+        if (error) {
+            if (error.code !== 'PGRST116') { // Not found error code for single()
+                console.error(`Failed to fetch project with slug ${slug}:`, error);
             }
+            return null;
+        }
 
-            // If it's a string, try to parse it
-            if (typeof t === 'string') {
-                const trimmed = t.trim();
-                // Try to parse as JSON if it looks like JSON
-                if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-                    try {
-                        const parsed = JSON.parse(trimmed);
-                        // Ensure it has the expected structure
-                        if (typeof parsed === 'object' && parsed !== null) {
-                            return parsed;
-                        }
-                    } catch (e) {
-                        // If parsing fails, treat as plain string
-                    }
-                }
-                // If it's a plain string, convert to object format
-                return { label: trimmed, color: '#3B82F6' };
-            }
-
-            // Fallback for any other type
-            return { label: String(t), color: '#3B82F6' };
-        }) || [];
-
-        return {
-            id: p.id,
-            slug: p.slug,
-            title: p.title,
-            shortDescription: p.short_description || '',
-            techStack: techStack,
-            thumbnail: p.thumbnail || '',
-            appIcon: p.app_icon || '',
-            visibility: p.visibility ?? true,
-            overview: p.overview || '',
-            role: p.role || '',
-            responsibilities: p.responsibilities || [],
-            challenges: p.challenges || [],
-            outcomes: p.outcomes || [],
-            screenshots: p.screenshots || [],
-            github: p.github || '',
-            live: p.live || '',
-        };
-    });
-}
+        return mapProjectRow(data as ProjectRow);
+    } catch (err) {
+        console.error(`getProjectBySlug(${slug}) timed out or failed:`, err);
+        return null;
+    }
+});
 
 export async function saveProjects(projects: Project[]): Promise<SaveResult> {
     const supabase = await createSupabaseServerClient();
@@ -193,60 +218,59 @@ export async function saveProjects(projects: Project[]): Promise<SaveResult> {
 
 // --- Skills Actions ---
 
-export async function getSkills(): Promise<SkillsData> {
-    const supabase = createSupabasePublicClient();
+export const getSkills = cache(async (): Promise<SkillsData> => {
+    try {
+        const supabase = createSupabasePublicClient();
 
-    // Fetch categories
-    const { data: categories, error: catError } = await supabase
-        .from('skill_categories')
-        .select('*')
-        .order('display_order', { ascending: true });
+        // Fetch categories with timeout
+        const { data: categories, error: catError } = await withTimeout(supabase
+            .from('skill_categories')
+            .select('*')
+            .order('display_order', { ascending: true }) as any);
 
-    if (catError) {
-        console.error('Error fetching categories:', catError);
+        if (catError) {
+            console.error('Error fetching categories:', catError);
+            return { categories: [] };
+        }
+
+        // Fetch all skills with timeout
+        const { data: skills, error: skillError } = await withTimeout(supabase
+            .from('skills')
+            .select('*')
+            .order('display_order', { ascending: true }) as any);
+
+        if (skillError) {
+            console.error('Error fetching skills:', skillError);
+            return { categories: [] };
+        }
+
+        // Reconstruct nested structure
+        const joinedCategories = categories.map((cat: {
+            id: string;
+            name: string;
+        }) => ({
+            name: cat.name,
+            skills: skills
+                .filter((s: { category_id: string }) => s.category_id === cat.id)
+                .map((s: { name: string; icon?: string; custom_icon?: string }) => ({
+                    name: s.name,
+                    icon: s.icon || '',
+                    customIcon: s.custom_icon
+                }))
+        }));
+
+        return { categories: joinedCategories };
+    } catch (err) {
+        console.error('getSkills timed out or failed:', err);
         return { categories: [] };
     }
-
-    // Fetch all skills
-    const { data: skills, error: skillError } = await supabase
-        .from('skills')
-        .select('*')
-        .order('display_order', { ascending: true });
-
-    if (skillError) {
-        console.error('Error fetching skills:', skillError);
-        return { categories: [] };
-    }
-
-    // Reconstruct nested structure
-    const joinedCategories = categories.map((cat: {
-        id: string;
-        name: string;
-    }) => ({
-        name: cat.name,
-        skills: skills
-            .filter((s: { category_id: string }) => s.category_id === cat.id)
-            .map((s: { name: string; icon?: string; custom_icon?: string }) => ({
-                name: s.name,
-                icon: s.icon || '',
-                customIcon: s.custom_icon
-            }))
-    }));
-
-    return { categories: joinedCategories };
-}
+});
 
 export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
     const supabase = await createSupabaseServerClient();
     const supabaseAdmin = createSupabaseAdminClient();
 
     try {
-        // This is tricky because the UI sends a nested structure without IDs for categories/skills sometimes?
-        // Actually, the `SkillsData` interface in `types/index.ts` DOES NOT have IDs.
-        // It relies on Names?
-        // interface SkillCategory { name: string; skills: Skill[]; }
-        // interface Skill { name: string; ... }
-
         // Strategy: Full Replace with cleanup
         // 1. Fetch existing skills to find removed custom icons
         const { data: existingSkills } = await supabaseAdmin.from('skills').select('custom_icon');
@@ -321,41 +345,46 @@ export async function saveSkills(skillsData: SkillsData): Promise<SaveResult> {
 
 // --- Case Studies Actions ---
 
-export async function getCaseStudies(): Promise<CaseStudy[]> {
-    const supabase = createSupabasePublicClient();
+export const getCaseStudies = cache(async (): Promise<CaseStudy[]> => {
+    try {
+        const supabase = createSupabasePublicClient();
 
-    const { data, error } = await supabase
-        .from('case_studies')
-        .select('*')
-        .order('display_order', { ascending: true });
+        const { data, error } = await withTimeout(supabase
+            .from('case_studies')
+            .select('*')
+            .order('display_order', { ascending: true }) as any);
 
-    if (error) {
-        console.error('Failed to fetch case studies:', error);
+        if (error) {
+            console.error('Failed to fetch case studies:', error);
+            return [];
+        }
+
+        return (data as any[]).map((c: {
+            id: string;
+            title: string;
+            subtitle?: string;
+            description?: string;
+            thumbnail?: string;
+            link_live?: string;
+            link_figma?: string;
+            visibility?: boolean;
+        }) => ({
+            id: c.id,
+            title: c.title,
+            subtitle: c.subtitle || '',
+            description: c.description || '',
+            thumbnail: c.thumbnail || '',
+            links: {
+                live: c.link_live,
+                figma: c.link_figma
+            },
+            visibility: c.visibility ?? true
+        }));
+    } catch (err) {
+        console.error('getCaseStudies timed out or failed:', err);
         return [];
     }
-
-    return data.map((c: {
-        id: string;
-        title: string;
-        subtitle?: string;
-        description?: string;
-        thumbnail?: string;
-        link_live?: string;
-        link_figma?: string;
-        visibility?: boolean;
-    }) => ({
-        id: c.id,
-        title: c.title,
-        subtitle: c.subtitle || '',
-        description: c.description || '',
-        thumbnail: c.thumbnail || '',
-        links: {
-            live: c.link_live,
-            figma: c.link_figma
-        },
-        visibility: c.visibility ?? true
-    }));
-}
+});
 
 export async function saveCaseStudies(caseStudies: CaseStudy[]): Promise<SaveResult> {
     const supabase = await createSupabaseServerClient();

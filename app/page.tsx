@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import ScrollIndicator from "@/components/ScrollIndicator";
 import Navbar from "@/components/Navbar";
 import MobileNavbar from "@/components/MobileNavbar";
@@ -9,35 +10,65 @@ import CTASection from "@/components/sections/CTASection";
 import Footer from "@/components/sections/Footer";
 import { getProjects, getSkills, getCaseStudies } from "./admin/actions";
 
-export const revalidate = 10; // Revalidate every 10 seconds for faster updates
+export const revalidate = 3600; // Cache for 1 hour, actions will revalidate on change
 
-export default async function Home() {
-  const [allProjects, skillsData, allCaseStudies] = await Promise.all([
-    getProjects(),
-    getSkills(),
-    getCaseStudies(),
-  ]);
+/**
+ * Loading skeleton for sections
+ */
+function SectionSkeleton({ height = "400px" }: { height?: string }) {
+  return (
+    <div className="container mx-auto px-section-x py-20 animate-pulse">
+      <div className="h-10 w-64 bg-border/50 rounded-lg mx-auto mb-16" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-[400px] bg-border/30 rounded-3xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
+async function ProjectsWrapper() {
+  const allProjects = await getProjects();
   const projects = allProjects.filter((project) => project.visibility);
-  const caseStudies = allCaseStudies.filter((study) => study.visibility);
+  return <ProjectsSection projects={projects} />;
+}
 
+async function SkillsWrapper() {
+  const skillsData = await getSkills();
+  return <SkillsSection categories={skillsData.categories} />;
+}
+
+async function CaseStudiesWrapper() {
+  const allCaseStudies = await getCaseStudies();
+  const caseStudies = allCaseStudies.filter((study) => study.visibility);
+  return <CaseStudiesSection caseStudies={caseStudies} />;
+}
+
+export default function Home() {
   return (
     <>
       <Navbar />
       <MobileNavbar />
       <ScrollIndicator />
       <div className="min-h-screen">
-        {/* Hero Section */}
+        {/* Hero Section - Loads instantly as it has no data fetching */}
         <HeroSection />
 
-        {/* Projects Section */}
-        <ProjectsSection projects={projects} />
+        {/* Projects Section - Streamed */}
+        <Suspense fallback={<SectionSkeleton />}>
+          <ProjectsWrapper />
+        </Suspense>
 
-        {/* Skills Section */}
-        <SkillsSection categories={skillsData.categories} />
+        {/* Skills Section - Streamed */}
+        <Suspense fallback={<SectionSkeleton />}>
+          <SkillsWrapper />
+        </Suspense>
 
-        {/* Case Studies Section */}
-        <CaseStudiesSection caseStudies={caseStudies} />
+        {/* Case Studies Section - Streamed */}
+        <Suspense fallback={<SectionSkeleton />}>
+          <CaseStudiesWrapper />
+        </Suspense>
 
         {/* Call to Action Section */}
         <CTASection />

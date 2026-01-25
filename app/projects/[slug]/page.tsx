@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import ProjectPageClient from "./ProjectPageClient";
-import { getProjects } from "@/app/admin/actions";
+import { getProjects, getProjectBySlug } from "@/app/admin/actions";
 import { Project } from "@/types";
-export const revalidate = 10;
+export const revalidate = 3600; // Increase revalidation time, rely on on-demand revalidation
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -18,8 +18,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
-    const projects = await getProjects();
-    const project = projects.find((p) => p.slug === slug);
+    const project = await getProjectBySlug(slug);
 
     if (!project) {
         return {
@@ -40,8 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProjectPage({ params }: PageProps) {
     const { slug } = await params;
-    const projects = await getProjects();
-    const project = projects.find((p) => p.slug === slug);
+    const project = await getProjectBySlug(slug);
 
     if (!project) {
         notFound();
