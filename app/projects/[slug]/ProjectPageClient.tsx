@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,6 +17,7 @@ import {
     X,
 } from "lucide-react";
 import { Project } from "@/types";
+import ScreenshotCarousel from "@/components/ScreenshotCarousel";
 
 
 interface ProjectPageClientProps {
@@ -24,31 +25,12 @@ interface ProjectPageClientProps {
 }
 
 export default function ProjectPageClient({ project }: ProjectPageClientProps) {
-    const [activeDot, setActiveDot] = useState(0);
     const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
     const [showShareToast, setShowShareToast] = useState(false);
-    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     const screenshots = project.screenshots.length > 0
         ? project.screenshots
         : ["/placeholder-screenshot.png", "/placeholder-screenshot.png", "/placeholder-screenshot.png"];
-
-    const handleScroll = () => {
-        if (scrollContainerRef.current) {
-            const { scrollLeft, clientWidth } = scrollContainerRef.current;
-            const index = Math.round(scrollLeft / (clientWidth * 0.8));
-            setActiveDot(index);
-        }
-    };
-
-    const scroll = (direction: 'left' | 'right') => {
-        if (scrollContainerRef.current) {
-            const { scrollLeft, clientWidth } = scrollContainerRef.current;
-            const scrollAmount = clientWidth * 0.8;
-            const scrollTo = direction === 'left' ? scrollLeft - scrollAmount : scrollLeft + scrollAmount;
-            scrollContainerRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
-        }
-    };
 
     const nextImage = () => {
         setSelectedImageIndex((prev) => (prev !== null ? (prev + 1) % screenshots.length : null));
@@ -211,77 +193,18 @@ export default function ProjectPageClient({ project }: ProjectPageClientProps) {
                     </div>
                 </motion.header>
 
-                {/* Screenshot Gallery - Play Store Style */}
+                {/* Screenshot Gallery - Custom Carousel */}
                 <motion.section
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.1 }}
                     className="mb-16 relative"
                 >
-                    <div className="flex items-center gap-4">
-                        {/* Navigation Buttons - Outside */}
-                        <button
-                            onClick={() => scroll('left')}
-                            className="flex-shrink-0 w-12 h-12 rounded-full bg-background shadow-lg items-center justify-center text-text-secondary hover:text-accent border border-border transition-all hidden md:flex"
-                            aria-label="Scroll left"
-                        >
-                            <ChevronLeft className="w-6 h-6" />
-                        </button>
-
-                        {/* Scroll Container */}
-                        <div
-                            ref={scrollContainerRef}
-                            onScroll={handleScroll}
-                            className="flex-grow flex gap-4 overflow-x-auto pb-6 no-scrollbar snap-x snap-mandatory scroll-smooth"
-                        >
-                            {screenshots.map((shot, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => setSelectedImageIndex(index)}
-                                    className="flex-shrink-0 w-48 md:w-56 aspect-[9/16] relative rounded-2xl overflow-hidden bg-surface-elevated snap-start border border-border/50 shadow-sm group/shot cursor-zoom-in transition-transform duration-300 hover:border-accent/40"
-                                >
-                                    {shot !== "/placeholder-screenshot.png" ? (
-                                        <div className="w-full h-full bg-black/5 flex items-center justify-center">
-                                            <Image
-                                                src={shot}
-                                                alt={`${project.title} screenshot ${index + 1}`}
-                                                fill
-                                                className="object-contain p-1"
-                                                sizes="(max-width: 768px) 192px, 224px"
-                                                priority={index < 4}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <div className="w-full h-full flex flex-col items-center justify-center">
-                                            <span className="text-4xl mb-4">📱</span>
-                                            <span className="text-text-secondary text-sm">Screen {index + 1}</span>
-                                        </div>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-
-                        <button
-                            onClick={() => scroll('right')}
-                            className="flex-shrink-0 w-12 h-12 rounded-full bg-background shadow-lg items-center justify-center text-text-secondary hover:text-accent border border-border transition-all hidden md:flex"
-                            aria-label="Scroll right"
-                        >
-                            <ChevronRight className="w-6 h-6" />
-                        </button>
-                    </div>
-
-                    {/* Mobile Hint - Indicators */}
-                    <div className="md:hidden flex justify-center mt-2">
-                        <div className="flex gap-2">
-                            {screenshots.map((_, i) => (
-                                <div
-                                    key={i}
-                                    className={`h-1.5 rounded-full transition-all duration-300 ${i === activeDot ? "w-6 bg-accent" : "w-1.5 bg-border"
-                                        }`}
-                                />
-                            ))}
-                        </div>
-                    </div>
+                    <ScreenshotCarousel
+                        screenshots={screenshots}
+                        title={project.title}
+                        onImageClick={(index) => setSelectedImageIndex(index)}
+                    />
                 </motion.section>
 
                 {/* Lightbox Modal */}
