@@ -59,18 +59,22 @@ export default function HeroSection() {
                             transition={{ duration: 0.6, delay: 0.8 }}
                             className="flex flex-wrap gap-4"
                         >
-                            <a
+                            <motion.a
+                                whileHover={{ scale: 1.05, y: -2 }}
+                                whileTap={{ scale: 0.95 }}
                                 href="#projects"
-                                className="bg-accent hover:bg-accent-hover text-white px-8 py-4 rounded-lg font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                                className="bg-accent hover:bg-accent-hover text-white px-8 py-4 rounded-lg font-semibold transition-colors shadow-lg shadow-accent/20"
                             >
                                 View My Work
-                            </a>
-                            <a
+                            </motion.a>
+                            <motion.a
+                                whileHover={{ scale: 1.05, y: -2 }}
+                                whileTap={{ scale: 0.95 }}
                                 href="#contact"
-                                className="border-2 border-foreground text-foreground hover:bg-foreground hover:text-background px-8 py-4 rounded-lg font-semibold transition-all duration-200"
+                                className="border-2 border-foreground text-foreground hover:bg-foreground hover:text-background px-8 py-4 rounded-lg font-semibold transition-colors"
                             >
                                 Get in Touch
-                            </a>
+                            </motion.a>
                         </motion.div>
                     </motion.div>
 

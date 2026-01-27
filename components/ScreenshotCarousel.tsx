@@ -11,7 +11,6 @@ interface ScreenshotCarouselProps {
 }
 
 export default function ScreenshotCarousel({ screenshots, title, onImageClick }: ScreenshotCarouselProps) {
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [isHovered, setIsHovered] = useState(false);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
@@ -19,10 +18,6 @@ export default function ScreenshotCarousel({ screenshots, title, onImageClick }:
     const [startX, setStartX] = useState(0);
     const [scrollLeft, setScrollLeft] = useState(0);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-    const itemsLength = screenshots.length;
-    const checkInterval = 5000;
-    const autoplayRef = useRef<NodeJS.Timeout | null>(null);
 
     // Mouse drag handlers
     const handleMouseDown = (e: React.MouseEvent) => {
@@ -73,65 +68,24 @@ export default function ScreenshotCarousel({ screenshots, title, onImageClick }:
         if (!scrollContainerRef.current) return;
 
         const container = scrollContainerRef.current;
-        const scrollLeft = container.scrollLeft;
+        const currentScrollLeft = container.scrollLeft;
         const maxScroll = container.scrollWidth - container.clientWidth;
 
-        setCanScrollLeft(scrollLeft > 10); // Small threshold for floating point
-        setCanScrollRight(scrollLeft < maxScroll - 10);
-
-        // Calculate current index based on scroll position
-        if (container.children.length > 0) {
-            const firstChild = container.children[0] as HTMLElement;
-            const itemWidth = firstChild.offsetWidth;
-            const gap = 16; // 1rem gap
-            const newIndex = Math.round(scrollLeft / (itemWidth + gap));
-            setCurrentIndex(Math.min(newIndex, itemsLength - 1));
-        }
-    }, [itemsLength]);
-
-    // Scroll to specific index
-    const scrollToIndex = useCallback((index: number) => {
-        if (!scrollContainerRef.current) return;
-
-        const container = scrollContainerRef.current;
-        if (container.children.length === 0) return;
-
-        const targetChild = container.children[index] as HTMLElement;
-        if (!targetChild) return;
-
-        targetChild.scrollIntoView({
-            behavior: 'smooth',
-            block: 'nearest',
-            inline: 'center'
-        });
+        setCanScrollLeft(currentScrollLeft > 10);
+        setCanScrollRight(currentScrollLeft < maxScroll - 10);
     }, []);
 
-    const nextSlide = useCallback(() => {
-        const nextIndex = Math.min(currentIndex + 1, itemsLength - 1);
-        scrollToIndex(nextIndex);
-    }, [currentIndex, itemsLength, scrollToIndex]);
+    const scroll = (direction: 'left' | 'right') => {
+        if (!scrollContainerRef.current) return;
+        const container = scrollContainerRef.current;
+        const scrollAmount = container.clientWidth * 0.75;
+        const targetScroll = container.scrollLeft + (direction === 'right' ? scrollAmount : -scrollAmount);
 
-    const prevSlide = useCallback(() => {
-        const nextIndex = Math.max(currentIndex - 1, 0);
-        scrollToIndex(nextIndex);
-    }, [currentIndex, scrollToIndex]);
-
-    // Autoplay
-    useEffect(() => {
-        if (!isHovered && canScrollRight) {
-            autoplayRef.current = setInterval(() => {
-                if (canScrollRight) {
-                    nextSlide();
-                } else {
-                    // Loop back to start
-                    scrollToIndex(0);
-                }
-            }, checkInterval);
-        }
-        return () => {
-            if (autoplayRef.current) clearInterval(autoplayRef.current);
-        };
-    }, [isHovered, canScrollRight, nextSlide, scrollToIndex]);
+        container.scrollTo({
+            left: targetScroll,
+            behavior: 'smooth'
+        });
+    };
 
     // Check scroll state on mount and scroll events
     useEffect(() => {
@@ -170,14 +124,17 @@ export default function ScreenshotCarousel({ screenshots, title, onImageClick }:
             onMouseLeave={() => setIsHovered(false)}
         >
             {/* Carousel Container */}
-            <div className="relative">
+            <div className="relative group/carousel">
                 <div
                     ref={scrollContainerRef}
                     onMouseDown={handleMouseDown}
                     onMouseUp={handleMouseUp}
                     onMouseMove={handleMouseMove}
                     onMouseLeave={handleMouseLeave}
-                    className={`flex gap-4 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory hide-scrollbar items-center ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    onTouchMove={handleTouchMove}
+                    className={`flex gap-4 overflow-x-auto py-4 px-4 hide-scrollbar items-center ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                     style={{
                         scrollbarWidth: 'none',
                         msOverflowStyle: 'none',
@@ -191,14 +148,16 @@ export default function ScreenshotCarousel({ screenshots, title, onImageClick }:
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.1 }}
-                            onClick={() => onImageClick(idx)}
-                            className="flex-shrink-0 cursor-pointer group snap-center"
+                            onClick={() => !isDragging && onImageClick(idx)}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="flex-shrink-0 cursor-pointer relative"
                         >
                             {screenshot !== "/placeholder-screenshot.png" ? (
                                 <img
                                     src={screenshot}
                                     alt={`${title} screenshot ${idx + 1}`}
-                                    className="h-[400px] md:h-[480px] w-auto object-contain rounded-2xl border border-border/30 transition-shadow"
+                                    className="h-[400px] md:h-[480px] w-auto object-contain rounded-2xl border border-border/30 transition-shadow shadow-sm hover:shadow-md"
                                     draggable={false}
                                 />
                             ) : (
@@ -210,41 +169,39 @@ export default function ScreenshotCarousel({ screenshots, title, onImageClick }:
                         </motion.button>
                     ))}
                 </div>
+
             </div>
 
-            {/* Controls - Only show if there's navigation */}
-            {showNavigation && (
-                <div className="flex items-center justify-center gap-6">
-                    <button
-                        onClick={prevSlide}
-                        disabled={!canScrollLeft}
-                        className="group bg-surface dark:bg-foreground/10 hover:bg-surface-elevated dark:hover:bg-foreground/20 text-foreground px-5 py-3 rounded-full transition-all active:scale-95 flex items-center gap-2 border border-border shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span className="text-sm font-medium">Previous</span>
-                    </button>
+            {/* Navigation Buttons (Bottom) */}
+            {
+                showNavigation && (
+                    <div className="flex justify-center gap-4 mt-6">
+                        <button
+                            onClick={() => scroll('left')}
+                            disabled={!canScrollLeft}
+                            className="p-3 rounded-full bg-surface border border-border disabled:opacity-50 hover:bg-surface-elevated transition-colors"
+                            aria-label="Scroll left"
+                        >
+                            <ChevronLeft className="w-5 h-5 text-foreground" />
+                        </button>
+                        <button
+                            onClick={() => scroll('right')}
+                            disabled={!canScrollRight}
+                            className="p-3 rounded-full bg-surface border border-border disabled:opacity-50 hover:bg-surface-elevated transition-colors"
+                            aria-label="Scroll right"
+                        >
+                            <ChevronRight className="w-5 h-5 text-foreground" />
+                        </button>
+                    </div>
+                )
+            }
 
-                    <span className="text-base font-bold tracking-wider text-foreground tabular-nums">
-                        {currentIndex + 1} / {itemsLength}
-                    </span>
-
-                    <button
-                        onClick={nextSlide}
-                        disabled={!canScrollRight}
-                        className="group bg-surface dark:bg-foreground/10 hover:bg-surface-elevated dark:hover:bg-foreground/20 text-foreground px-5 py-3 rounded-full transition-all active:scale-95 flex items-center gap-2 border border-border shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <span className="text-sm font-medium">Next</span>
-                        <ChevronRight className="w-4 h-4" />
-                    </button>
-                </div>
-            )}
-
-            {/* Add CSS to hide scrollbar */}
+            {/* CSS to hide scrollbar */}
             <style jsx>{`
                 .hide-scrollbar::-webkit-scrollbar {
                     display: none;
                 }
             `}</style>
-        </div>
+        </div >
     );
 }

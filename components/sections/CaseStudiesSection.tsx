@@ -53,7 +53,7 @@ function CaseStudyCard({ study, index }: { study: CaseStudy; index: number }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="group bg-surface-elevated rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border flex flex-col h-full"
+            className="group bg-surface-elevated rounded-2xl overflow-hidden shadow-sm hover:shadow-xl active:shadow-xl transition-all duration-300 border border-border flex flex-col h-full"
         >
             {/* Thumbnail */}
             <div className="relative aspect-[16/9] overflow-hidden bg-surface">
@@ -61,14 +61,14 @@ function CaseStudyCard({ study, index }: { study: CaseStudy; index: number }) {
                     src={study.thumbnail}
                     alt={study.title}
                     fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105 group-active:scale-105"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
                 />
             </div>
 
             {/* Content */}
             <div className="p-8 flex flex-col flex-grow">
-                <h3 className="text-xl font-bold text-foreground mb-1 group-hover:text-accent transition-colors">
+                <h3 className="text-xl font-bold text-foreground mb-1 group-hover:text-accent group-active:text-accent transition-colors">
                     {study.title}
                 </h3>
                 <p className="text-sm font-medium text-text-secondary mb-4 uppercase tracking-wide">
@@ -85,7 +85,7 @@ function CaseStudyCard({ study, index }: { study: CaseStudy; index: number }) {
                             href={study.links.figma}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-foreground text-background hover:bg-accent hover:text-white border-transparent"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-foreground text-background hover:bg-accent active:bg-accent hover:text-white active:text-white border-transparent"
                         >
                             <Figma className="w-4 h-4" />
                             View Figma
@@ -97,7 +97,7 @@ function CaseStudyCard({ study, index }: { study: CaseStudy; index: number }) {
                             href={study.links.live}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-background text-foreground border-border hover:border-accent"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 border bg-background text-foreground border-border hover:border-accent active:border-accent"
                         >
                             <ExternalLink className="w-4 h-4" />
                             Live Website

@@ -23,10 +23,20 @@ export interface SaveResult {
  * Helper to add a timeout to any promise
  */
 async function withTimeout<T>(promise: Promise<T> | T, timeoutMs: number = 10000): Promise<T> {
-    const timeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('TIMEOUT_ERR')), timeoutMs)
-    );
-    return Promise.race([Promise.resolve(promise), timeout]);
+    let timeoutHandle: NodeJS.Timeout;
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutHandle = setTimeout(() => reject(new Error('TIMEOUT_ERR')), timeoutMs);
+    });
+
+    try {
+        const result = await Promise.race([Promise.resolve(promise), timeoutPromise]);
+        clearTimeout(timeoutHandle!);
+        return result;
+    } catch (error) {
+        clearTimeout(timeoutHandle!);
+        throw error;
+    }
 }
 
 // --- Projects Actions ---
@@ -502,14 +512,14 @@ export async function saveProject(project: Project): Promise<SaveResult> {
         };
 
         if (!existingProject) {
-             const { data: maxOrderData } = await supabaseAdmin
+            const { data: maxOrderData } = await supabaseAdmin
                 .from('projects')
                 .select('display_order')
                 .order('display_order', { ascending: false })
                 .limit(1)
                 .single();
-             
-             row.display_order = (maxOrderData?.display_order ?? -1) + 1;
+
+            row.display_order = (maxOrderData?.display_order ?? -1) + 1;
         }
 
         const { error } = await supabaseAdmin.from('projects').upsert(row);
@@ -521,15 +531,15 @@ export async function saveProject(project: Project): Promise<SaveResult> {
 
         // 5. Revalidate project pages
         // Revalidate homepage
-        revalidateHomePage(); 
-        
+        revalidateHomePage();
+
         // Custom revalidation logic for project pages
         const slugsToRevalidate = [];
         if (project.slug) slugsToRevalidate.push(project.slug);
         if (existingProject?.slug && existingProject.slug !== project.slug) {
             slugsToRevalidate.push(existingProject.slug);
         }
-        
+
         if (slugsToRevalidate.length > 0) {
             revalidateProjectPages(slugsToRevalidate, []);
         }

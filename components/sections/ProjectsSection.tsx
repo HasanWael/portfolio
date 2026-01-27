@@ -164,7 +164,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                             src={project.thumbnail}
                             alt={`${project.title} preview`}
                             fill
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110 group-focus:scale-110 group-active:scale-110"
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                             priority={index < 3}
                         />
@@ -178,10 +178,10 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 </div>
 
                 {/* Content Overlay */}
-                <div className="absolute inset-0 transition-all duration-500 p-8 flex flex-col justify-between pointer-events-none z-10 group-hover:bg-black/60">
+                <div className="absolute inset-0 transition-all duration-500 p-8 flex flex-col justify-between pointer-events-none z-10 group-hover:bg-black/60 group-focus:bg-black/60 group-active:bg-black/60">
                     {/* Contrast Protection for normal state - subtle localized vignettes */}
-                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent opacity-100 group-hover:opacity-0 transition-opacity duration-500" />
-                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/40 to-transparent opacity-100 group-hover:opacity-0 transition-opacity duration-500" />
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent opacity-100 group-hover:opacity-0 group-focus:opacity-0 group-active:opacity-0 transition-opacity duration-500" />
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/40 to-transparent opacity-100 group-hover:opacity-0 group-focus:opacity-0 group-active:opacity-0 transition-opacity duration-500" />
 
                     {/* Top Content */}
                     <div>
@@ -189,7 +189,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                             {project.title}
                         </h3>
                         {/* Description - revealed on hover */}
-                        <p className="text-white/90 text-sm leading-relaxed line-clamp-3 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-75 ease-out">
+                        <p className="text-white/90 text-sm leading-relaxed line-clamp-3 opacity-0 group-hover:opacity-100 group-focus:opacity-100 group-active:opacity-100 transform translate-y-4 group-hover:translate-y-0 group-focus:translate-y-0 group-active:translate-y-0 transition-all duration-500 delay-75 ease-out">
                             {project.shortDescription}
                         </p>
                     </div>
@@ -198,7 +198,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                     <div className="relative">
                         {/* Tech Stack Tags - Always Visible */}
                         {project.techStack && project.techStack.length > 0 && (
-                            <div className="flex flex-wrap gap-2 transform transition-transform duration-500 ease-out group-hover:-translate-y-16 relative z-20 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+                            <div className="flex flex-wrap gap-2 transform transition-transform duration-500 ease-out group-hover:-translate-y-16 group-focus:-translate-y-16 group-active:-translate-y-16 relative z-20 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
                                 {project.techStack.slice(0, 3).map((tech, idx) => (
                                     <span
                                         key={idx}
@@ -217,9 +217,9 @@ function ProjectCard({ project, index }: ProjectCardProps) {
 
                         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between">
                             {/* Buttons - revealed on hover */}
-                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75 ease-out">
+                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 group-focus:opacity-100 group-active:opacity-100 transform translate-y-4 group-hover:translate-y-0 group-focus:translate-y-0 group-active:translate-y-0 transition-all duration-300 delay-75 ease-out">
                                 <div
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-black rounded-full text-sm font-semibold hover:bg-accent hover:text-white hover:scale-105 transition-all duration-300 active:scale-95 shadow-sm"
+                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-black rounded-full text-sm font-semibold hover:bg-accent hover:text-white hover:scale-105 active:scale-95 transition-all duration-300 shadow-sm"
                                 >
                                     View Details
                                 </div>
@@ -238,7 +238,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                             </div>
 
                             {/* Arrow Indicator - Always Visible */}
-                            <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 group-hover:rotate-45 transition-transform duration-500 flex-shrink-0 relative z-20">
+                            <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 group-hover:rotate-45 group-focus:rotate-45 group-active:rotate-45 transition-transform duration-500 flex-shrink-0 relative z-20">
                                 <ArrowUpRight className="w-6 h-6 text-white" />
                             </div>
                         </div>

@@ -174,10 +174,11 @@ function SkillCard({ skill, index }: SkillCardProps) {
                 scale: 1.05,
                 y: -5,
             }}
+            whileTap={{ scale: 0.95 }}
             className="group relative"
         >
             <div
-                className="bg-surface hover:bg-surface-elevated rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 border border-border hover:border-accent/50 hover:shadow-lg cursor-pointer min-h-[140px]"
+                className="bg-surface hover:bg-surface-elevated active:bg-surface-elevated rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 border border-border hover:border-accent/50 active:border-accent/50 hover:shadow-lg cursor-pointer min-h-[140px]"
                 style={{
                     ["--hover-color" as string]: hoverColor,
                 }}

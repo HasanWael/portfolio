@@ -51,12 +51,12 @@ export default function CTASection() {
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
-                                className="flex bg-accent text-white rounded-full transition-all duration-200 group shadow-lg hover:shadow-xl"
+                                className="flex bg-accent text-white rounded-full transition-all duration-200 group shadow-lg hover:shadow-xl active:shadow-xl"
                             >
                                 {/* Mail Action (Primary) */}
                                 <a
                                     href={`mailto:${email}`}
-                                    className="flex items-center gap-3 px-8 py-4 hover:bg-accent-hover transition-colors font-semibold text-lg rounded-l-full"
+                                    className="flex items-center gap-3 px-8 py-4 hover:bg-accent-hover active:bg-accent-hover transition-colors font-semibold text-lg rounded-l-full"
                                     aria-label="Send Email"
                                 >
                                     <Mail className="w-5 h-5" />
@@ -72,7 +72,7 @@ export default function CTASection() {
                                 <div className="relative">
                                     <button
                                         onClick={handleCopyEmail}
-                                        className="cursor-pointer flex items-center justify-center px-6 h-full hover:bg-accent-hover transition-colors peer rounded-r-full"
+                                        className="cursor-pointer flex items-center justify-center px-6 h-full hover:bg-accent-hover active:bg-accent-hover transition-colors peer rounded-r-full"
                                         aria-label="Copy Email Address"
                                     >
                                         {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
@@ -112,7 +112,7 @@ export default function CTASection() {
                                     rel="noopener noreferrer"
                                     whileHover={{ scale: 1.1, rotate: 5 }}
                                     whileTap={{ scale: 0.9 }}
-                                    className="w-12 h-12 flex items-center justify-center rounded-full bg-surface text-foreground hover:bg-background hover:text-accent hover:shadow-md transition-all duration-300 border border-transparent hover:border-border"
+                                    className="w-12 h-12 flex items-center justify-center rounded-full bg-surface text-foreground hover:bg-background active:bg-background hover:text-accent active:text-accent hover:shadow-md active:shadow-md transition-all duration-300 border border-transparent hover:border-border active:border-border"
                                     aria-label={link.name}
                                 >
                                     {link.icon}

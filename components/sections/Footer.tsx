@@ -37,7 +37,7 @@ export default function Footer() {
                                 href={link.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-text-secondary hover:text-accent transition-colors duration-300 flex items-center gap-2"
+                                className="text-text-secondary hover:text-accent active:text-accent transition-colors duration-300 flex items-center gap-2"
                             >
                                 {link.icon}
                                 <span className="hidden sm:inline font-medium">{link.name}</span>
@@ -48,8 +48,9 @@ export default function Footer() {
                     {/* Back to Top */}
                     <motion.button
                         whileHover={{ y: -5 }}
+                        whileTap={{ scale: 0.9 }}
                         onClick={scrollToTop}
-                        className="w-10 h-10 rounded-full bg-surface-elevated border border-border flex items-center justify-center text-foreground hover:bg-accent hover:border-accent hover:text-white transition-all duration-300 md:justify-self-end mx-auto md:mx-0"
+                        className="w-10 h-10 rounded-full bg-surface-elevated border border-border flex items-center justify-center text-foreground hover:bg-accent hover:border-accent hover:text-white active:bg-accent active:border-accent active:text-white transition-all duration-300 md:justify-self-end mx-auto md:mx-0"
                         aria-label="Back to top"
                     >
                         <ArrowUp className="w-5 h-5" />
@@ -58,11 +59,11 @@ export default function Footer() {
 
                 {/* Optional: Navigation Links */}
                 <div className="mt-12 pt-8 border-t border-border flex flex-wrap justify-center gap-8 text-sm text-text-secondary">
-                    <a href="#hero" className="hover:text-foreground transition-colors">Home</a>
-                    <a href="#projects" className="hover:text-foreground transition-colors">Work</a>
-                    <a href="#case-studies" className="hover:text-foreground transition-colors">Designs</a>
-                    <a href="#skills" className="hover:text-foreground transition-colors">Skills</a>
-                    <a href="#contact" className="hover:text-foreground transition-colors">Contact</a>
+                    <a href="#hero" className="hover:text-foreground active:text-foreground transition-colors">Home</a>
+                    <a href="#projects" className="hover:text-foreground active:text-foreground transition-colors">Work</a>
+                    <a href="#case-studies" className="hover:text-foreground active:text-foreground transition-colors">Designs</a>
+                    <a href="#skills" className="hover:text-foreground active:text-foreground transition-colors">Skills</a>
+                    <a href="#contact" className="hover:text-foreground active:text-foreground transition-colors">Contact</a>
                 </div>
             </div>
         </footer>
